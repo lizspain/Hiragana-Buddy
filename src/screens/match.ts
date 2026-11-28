@@ -79,7 +79,9 @@ export function matchScreen(nav: Nav, setId = PATH_SETS[0].id): Screen {
   const el = h(
     "div",
     { class: "screen match", "data-testid": "match", "data-state": "prompt", "data-round": "0" },
-    h("header", { class: "topbar match-top" }, iconButton(ICON.home, "Home", askLeave, "home"), tray),
+    // The top bar holds only navigation; the game's own tray sits under it (Liz, Nov 2026).
+    h("header", { class: "topbar" }, iconButton(ICON.home, "Home", askLeave, "home")),
+    h("div", { class: "game-tray-row" }, tray),
     h("main", { class: "match-stage" }, speaker, board),
   );
 

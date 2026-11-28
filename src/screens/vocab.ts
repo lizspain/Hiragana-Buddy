@@ -94,7 +94,9 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
   const el = h(
     "div",
     { class: "screen vocab", "data-testid": "vocab", "data-state": "prompt", "data-stage": stage.id, "data-index": "0", "data-practice": String(practicing) },
-    h("header", { class: "topbar vocab-top" }, iconButton(ICON.home, "Home", askLeave, "home"), tray),
+    // The top bar holds only navigation; the game's own tray sits under it (Liz, Nov 2026).
+    h("header", { class: "topbar" }, iconButton(ICON.home, "Home", askLeave, "home")),
+    h("div", { class: "game-tray-row" }, tray),
     stageEl,
   );
 

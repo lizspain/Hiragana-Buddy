@@ -86,7 +86,10 @@ the engine got backwards for standard Tokyo pitch: かみ (it said "god"), み�
   landed) is a tap, in both games. The say-it-again button is a play button at
   the picture's lower right (on a phone, under はし's second picture); the
   mascot left the game's top row. Home is the full-size button at the top left
-  on both games and both paths, and the trays shrink to fit beside it. Holding
+  on both games and both paths. Holding
   the old button on an iPad left the game silent: iOS had "interrupted" the
   audio and the app only woke it from "suspended". Now any tap wakes it from
   either, and the game screens turn off the iOS long-press bubble.
+- The top bar holds only navigation and settings, the same on every page; a
+  game's own things stay out of it. So in both games the pebble tray has its
+  own row under the top bar (Liz, Nov 28).

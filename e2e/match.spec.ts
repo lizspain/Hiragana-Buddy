@@ -449,3 +449,14 @@ test("a resting palm on one tile and a fingertip on another: only the fingertip 
   await expect(tile(page, k)).toHaveClass(/gone/);
   await expect(tile(page, other)).not.toHaveClass(/wiggle|gone/);
 });
+
+test("the top bar holds only home; the pebble tray sits under it", async ({ page }) => {
+  await startGame(page);
+  await ready(page, 0);
+  const homeBtn = (await page.getByRole("button", { name: "Home" }).boundingBox())!;
+  const tray = (await page.getByTestId("tray").boundingBox())!;
+  expect(homeBtn.width).toBe(64);
+  expect(tray.y).toBeGreaterThanOrEqual(homeBtn.y + homeBtn.height);
+  await expect(page.locator(".topbar button")).toHaveCount(1);
+  await expect(page.locator(".topbar [data-testid=tray]")).toHaveCount(0);
+});

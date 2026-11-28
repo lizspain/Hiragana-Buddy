@@ -112,13 +112,16 @@ test("spell つき by drag, き first into the second slot", async ({ page }) =>
   throw new Error("つき never came up");
 });
 
-test("layout: home is the full-size button at the top left; the play button sits at the picture's lower right and says the word", async ({ page }) => {
+test("layout: home is alone in the top bar, the tray under it; the play button sits at the picture's lower right and says the word", async ({ page }) => {
   await startGame(page);
   await ready(page, 0);
   const homeBtn = (await page.getByRole("button", { name: "Home" }).boundingBox())!;
   const tray = (await page.getByTestId("tray").boundingBox())!;
   expect(homeBtn.width).toBe(64);
-  expect(homeBtn.x + homeBtn.width).toBeLessThan(tray.x); // left of the tray
+  expect(homeBtn.x).toBeLessThan(40); // top left
+  expect(tray.y).toBeGreaterThanOrEqual(homeBtn.y + homeBtn.height); // the tray is under the top bar
+  await expect(page.locator(".topbar")).not.toContainText(/./); // nothing but the icon button
+  await expect(page.locator(".topbar button")).toHaveCount(1);
   const pic = (await page.getByTestId("picture").boundingBox())!;
   const say = (await page.getByTestId("speaker").boundingBox())!;
   expect(say.x + say.width / 2).toBeGreaterThan(pic.x + pic.width); // its middle is past the picture's right edge

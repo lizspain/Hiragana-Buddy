@@ -1,5 +1,5 @@
-/* Look & Write (docs/VOCAB-SPELLING-DESIGN.md "Game screen"): a top row with
-   the mascot (say it again), the pebble tray and home; the word's picture in
+/* Look & Write (docs/VOCAB-SPELLING-DESIGN.md "Game screen"): home in the top
+   bar, the pebble tray under it; the word's picture with its play button in
    the middle; one slot per kana under it; the tiles in a row below. Tiles and
    slots are 2 cm square where the screen allows, with up to 1 cm between. */
 
@@ -11,20 +11,6 @@
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
-}
-
-.vocab-top {
-  gap: 12px;
-}
-
-/* The tray shares the top row with home: its pebbles shrink to fit. */
-.vocab-top .match-tray {
-  min-width: 0;
-  gap: clamp(3px, 1vw, 10px);
-}
-
-.vocab-top .slot {
-  --slot: clamp(22px, (100vw - 140px) / 9.5, 52px);
 }
 
 /* ---------- say it again: the play button at the picture's lower right ---------- */

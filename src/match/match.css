@@ -29,18 +29,12 @@
   }
 }
 
-.match-top {
-  gap: 12px;
-}
-
-/* The tray shares the top row with the full-size home button: its pebbles
-   shrink to fit on phones (same sizing as Look & Write's). */
-.match-top .match-tray {
-  min-width: 0;
-}
-
-.match-top .slot {
-  --slot: clamp(22px, (100vw - 140px) / 9.5, 52px);
+/* The pebble tray has its own row under the top bar, in both games: the top
+   bar holds only navigation (Liz, Nov 2026). */
+.game-tray-row {
+  display: flex;
+  flex: none;
+  margin-bottom: 6px;
 }
 
 /* ---------- pebble tray ---------- */
