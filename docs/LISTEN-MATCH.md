@@ -28,8 +28,8 @@ kana, pick a sound), and links between the matching and writing games.
 ## Getting in
 
 The home screen gets a third main button, **Listen & Match / きいて えらぼう**, with an ear icon.
-**v1:** the button is hidden behind a grown-ups switch ("Try Listen & Match") until the
-native-speaker clips pass review, then it's on by default.
+The button is always on the home screen. (A grown-ups switch hid it during testing; removed
+for release, Nov 2026.)
 
 It opens the **set path**: stepping stones through the pebble garden, one stone per set, with
 the current set centred, the mascot standing on it and the stone bobbing. The current set is
@@ -146,8 +146,7 @@ Rules for every set:
 
 Behind the press-and-hold settings gate: reset set progress; **Unlock whole path** (opens every
 stone; turning it off closes unearned stones and keeps every star); the sounds the child most
-often mixes up, next to the writing game's list. **v1:** the "Try Listen & Match" switch lives
-here too. Progress is keyed by profile; **v1** has only the built-in profile.
+often mixes up, next to the writing game's list. Progress is keyed by profile; **v1** has only the built-in profile.
 
 ## Audio refinement
 

@@ -31,7 +31,7 @@ async function home(page: Page, settings: Record<string, unknown>, results?: unk
       const q = st.get("settings");
       q.onsuccess = () => r(q.result);
     });
-    st.put({ ...(cur as object), vocabGame: true, ...patch }, "settings");
+    st.put({ ...(cur as object), ...patch }, "settings");
     if (results) st.put(results, "vocabResults");
     await new Promise((r) => (tx.oncomplete = r));
     db.close();

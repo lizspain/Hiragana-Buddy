@@ -23,14 +23,10 @@ export interface Settings {
   sound: boolean;
   inkColor: string;
   iosTipShown: boolean;
-  /** Grown-ups switch: show Listen & Match on the home screen (until the recorded voice passes review). */
-  matchGame: boolean;
   /** Grown-ups switch: every Listen & Match stone open (turning it off closes unearned stones; stars are kept). */
   unlockPath: boolean;
   /** Listen & Match's spoken intro has played (it plays on the very first game only). */
   matchIntroDone: boolean;
-  /** Grown-ups switch: show Look & Write on the home screen (while it is being built and reviewed). */
-  vocabGame: boolean;
   /** Grown-ups switch: every Look & Write stage open (turning it off closes unearned stages; stars are kept). */
   vocabUnlockPath: boolean;
   /** Look & Write's practice word has been played (it plays on the very first game only). */
@@ -82,10 +78,8 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   inkColor: "#d97706",
   iosTipShown: false,
-  matchGame: false,
   unlockPath: false,
   matchIntroDone: false,
-  vocabGame: false,
   vocabUnlockPath: false,
   vocabPracticeDone: false,
 };

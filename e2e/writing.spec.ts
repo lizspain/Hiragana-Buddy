@@ -261,7 +261,7 @@ test.describe("on iPad", () => {
   // The one-time "Add to Home Screen" tip shows first on iOS; a grown-up taps OK.
   async function openOnIPad(page: Page, kana: string) {
     await page.goto("/");
-    await page.getByRole("button", { name: "OK" }).click();
+    await page.getByRole("button", { name: "OK", exact: true }).click();
     await page.getByTestId("go-letter").click();
     await page.locator(`[data-kana="${kana}"]`).click();
     await expect(stage(page)).toHaveAttribute("data-kana", kana);

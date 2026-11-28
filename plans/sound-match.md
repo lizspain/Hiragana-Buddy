@@ -49,7 +49,7 @@ Listen & Match against CLAUDE.md's acceptance checks:
 
 ### Milestone 5 notes (2026-11-26)
 
-- Grown-ups (Settings, shown while "Try Listen & Match" is on): **Unlock whole path**
+- Grown-ups (Settings): **Unlock whole path**
   (`unlockPath`), **Sounds mixed up most** (`topMixUps`, pairs counted at least twice) and
   **Reset set progress** (with a confirm prompt; clears this profile's results and mix-ups).
 - Home: the Listen & Match button shows just its ear and name, like the other game cards (its corner stone and stars came off, Nov 2026).
@@ -248,7 +248,7 @@ These override the design doc where they differ. Mirrored in `docs/LISTEN-MATCH.
 | My word row | The **3 most recently practised** saved words, one stone each. Stars for older words are kept. |
 | Hard pairs (never used as filler) | し/ち, す/つ, る/ろ, ぬ/む, ね/れ. In `config.ts`. |
 | Homophones (never in one set) | じ/ぢ, ず/づ, お/を. |
-| Launch gate | The home button is hidden behind a grown-ups switch ("Try Listen & Match") until the native-speaker clips pass review; then it's on by default. |
+| Launch gate | Removed for release (Liz, Nov 2026): the home button is always shown. The "Try Listen & Match" switch was for testing only. |
 | Delivery | One PR per milestone, merged to `main` (deploys to Pages). |
 | Docs | `docs/LISTEN-MATCH.md` (markdown copy plus these decisions), both `.docx` files and this plan are committed. |
 

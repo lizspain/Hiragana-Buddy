@@ -58,7 +58,7 @@ test("offline after the first visit: Listen & Match plays, its sounds come from 
     .poll(() => page.evaluate(async () => (await (await caches.open("voice-clips")).keys()).length), { timeout: 10_000 })
     .toBeGreaterThanOrEqual(4);
 
-  await setSettings(page, { matchGame: true, matchIntroDone: true });
+  await setSettings(page, { matchIntroDone: true });
 
   // Airplane mode.
   await context.setOffline(true);
@@ -88,7 +88,7 @@ test("frame rate stays at 40+ fps through a whole game at 4× CPU throttling", a
   test.skip(!process.env.PERF, "set PERF=1 to run the frame-rate check");
   test.setTimeout(180_000);
   await page.goto("/");
-  await setSettings(page, { matchGame: true, matchIntroDone: true });
+  await setSettings(page, { matchIntroDone: true });
   await page.reload();
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });

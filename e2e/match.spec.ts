@@ -19,7 +19,7 @@ async function home(page: Page, settings: Record<string, unknown> = {}, items?: 
       const q = st.get("settings");
       q.onsuccess = () => r(q.result);
     });
-    st.put({ ...(cur as object), matchGame: true, ...patch }, "settings");
+    st.put({ ...(cur as object), ...patch }, "settings");
     if (items) st.put(items, "items");
     await new Promise((r) => (tx.oncomplete = r));
     db.close();
@@ -52,10 +52,11 @@ async function wrongTile(page: Page, target: string): Promise<string> {
 
 const positions = (page: Page) => board(page).locator(".match-tile").evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.kana));
 
-test("Listen & Match is hidden until a grown-up turns it on", async ({ page }) => {
+test("both games are on the home screen from the start, with no grown-ups switch", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("go-word")).toBeVisible();
-  await expect(page.getByTestId("go-listen")).toHaveCount(0);
+  await expect(page.getByTestId("go-listen")).toBeVisible();
+  await expect(page.getByTestId("go-vocab")).toBeVisible();
 });
 
 test("eight first-tap finds fill the tray and earn 3 stars; tiles never move", async ({ page }) => {
@@ -313,7 +314,7 @@ test("the very first game opens with the short English intro only (no Japanese i
 });
 
 test("home: the game cards are just an icon and a label, lined up", async ({ page }) => {
-  await home(page, { vocabGame: true });
+  await home(page);
   // The corner stone and its stars came off the Listen & Match card (Nov 2026).
   await expect(page.locator(".big-btn .stars, .big-btn .listen-stone")).toHaveCount(0);
   const cards = page.locator(".big-choices > .big-btn");
