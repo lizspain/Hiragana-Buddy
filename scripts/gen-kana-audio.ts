@@ -8,7 +8,7 @@
 //   node scripts/gen-kana-audio.ts              # synthesize what's missing, process all
 //   node scripts/gen-kana-audio.ts --fresh      # rebuild every clip from scratch
 //   node scripts/gen-kana-audio.ts --only し,ち,つ
-//   options: --speed 0.75 --pre 0.15 --post 0.15 --target -20 --engine http://127.0.0.1:50021
+//   options: --speed 1.0 --pre 0.1 --post 0.1 --target -20 (words: 0.85, 0.15, 0.15) --engine http://127.0.0.1:50021
 //
 //   node scripts/gen-kana-audio.ts --source recorded --voice "a parent at our school"
 //     imports a native speaker's takes from audio-src/recorded/ instead (docs/RECORDING.md):
@@ -52,9 +52,12 @@ function opt(name: string, fallback: string): string {
 const FRESH = process.argv.includes("--fresh");
 const ONLY = new Set(opt("only", "").split(/[,\s]+/).filter(Boolean));
 const ENGINE = opt("engine", "http://127.0.0.1:50021");
-const SPEED = Number(opt("speed", process.argv.includes("--words") ? "0.85" : "0.75"));
-const PRE = Number(opt("pre", "0.15"));
-const POST = Number(opt("post", "0.15"));
+// Kana at the engine's own speed and lead-in (Liz, Nov 28): slowed down, VOICEVOX
+// breathes into the quiet before a lone kana, so あ came out "(h)a" and the k of か
+// and t of た went weak. Words keep 0.85, which never showed it.
+const SPEED = Number(opt("speed", process.argv.includes("--words") ? "0.85" : "1.0"));
+const PRE = Number(opt("pre", process.argv.includes("--words") ? "0.15" : "0.1"));
+const POST = Number(opt("post", process.argv.includes("--words") ? "0.15" : "0.1"));
 /** RMS of the sounding part, dBFS. Clips that would peak over the ceiling at this level are held lower and flagged. */
 const TARGET_DB = Number(opt("target", "-20"));
 const SOURCE = opt("source", "voicevox");

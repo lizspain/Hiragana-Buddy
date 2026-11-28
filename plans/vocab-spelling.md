@@ -93,3 +93,7 @@ the engine got backwards for standard Tokyo pitch: かみ (it said "god"), み�
 - The top bar holds only navigation and settings, the same on every page; a
   game's own things stay out of it. So in both games the pebble tray has its
   own row under the top bar (Liz, Nov 28).
+- A dragged tile counts as a wrong tile only when it is let go right over an
+  empty slot. Let go short of the slots (even within the generous reach that
+  still takes a right tile), or after a short drag back near where it started,
+  a wrong tile just slides home and costs nothing (Liz, Nov 28).

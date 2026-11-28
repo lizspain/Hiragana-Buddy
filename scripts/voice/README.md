@@ -63,7 +63,7 @@ Rebuild every clip from scratch (starts the engine if it isn't running):
 ```bash
 npm run audio:kana                                  # = node scripts/gen-kana-audio.ts --fresh
 node scripts/gen-kana-audio.ts --only し,ち,つ       # just these
-node scripts/gen-kana-audio.ts --speed 0.75 --pre 0.15 --post 0.15 --target -20
+node scripts/gen-kana-audio.ts --speed 1.0 --pre 0.1 --post 0.1 --target -20   # the kana defaults
 ```
 
 Raw engine WAVs and `report.json` go to the git-ignored `audio-src/kana/`. Each kana

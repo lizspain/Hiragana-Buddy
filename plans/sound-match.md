@@ -87,7 +87,7 @@ Listen & Match against CLAUDE.md's acceptance checks:
 - `scripts/gen-kana-audio.ts` (`npm run audio:kana`) writes 71 clips to `public/audio/kana/`
   plus `manifest.json`. The engine and ffmpeg live in `.voicegen/`, raw WAVs in `audio-src/`
   (both git-ignored). Setup is in `scripts/voice/README.md`.
-- Parameters moved off the brief's starting values: speed 0.9 → 0.75 (clips were 120–360 ms),
+- Parameters moved off the brief's starting values (since put back, see "Found" below): speed 0.9 → 0.75 (clips were 120–360 ms),
   pre/post 0.05 → 0.15 s (0.05 clipped eight endings). Asking in katakana fixed
   は = "wa" and へ = "e".
 - Single kana play the new clips everywhere (`sayKana`, preload, review page). A sounded-out
@@ -102,6 +102,15 @@ Listen & Match against CLAUDE.md's acceptance checks:
   devoiced vowels). Suspects to A/B later: the slower speed (0.75 stretches the synthesis,
   and its noise with it), the voice's own breathy end to a lone utterance, and 64 kbps MP3
   on noisy sounds.
+- **Found (2026-11-28):** the slow speed. Liz: あいうえお sounded like "ha hi hu he ho", and
+  the k of か and t of た went weak, next to a site using the same voice. Slowed down, the
+  engine breathes into the quiet before a lone kana: the old あ had about 8 dB more hiss
+  in its first 60 ms than in the vowel, and い and え took 135–150 ms to reach full voice.
+  At the engine's own speed (1.0) and lead-in (0.1 s) the extra hiss is gone and the
+  vowels reach full voice in 10–35 ms. Lengthening only the vowel brought the slow
+  breathy start back, so the clips are simply shorter now (100–280 ms). Words stay at
+  0.85: Liz finds them easy to tell apart. Lengthening は's h to set it further from あ
+  didn't measurably help; left for Liz's ear.
 - Sounded-out words in the kana voice now play each clip whole with `MORA_GAP_S` (60 ms) of
   extra quiet between them, about 120 ms in all. Kokoro's 50 ms crossfade ran the short new
   clips together. Kokoro words keep the crossfade.
