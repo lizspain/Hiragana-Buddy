@@ -44,7 +44,7 @@ know, e.g. きゃ comes out as just "a".)
 ## Kana sounds: VOICEVOX 四国めたん (interim, Nov 2026)
 
 Single-kana sounds (the 46 basic + 25 voiced kana) come from VOICEVOX, voice
-四国めたん (ノーマル), not Kokoro. They live in `public/audio/kana/`, one MP3 per
+四国めたん (ツンツン, at 0.85 speed; see plans/sound-match.md "Found"), not Kokoro. They live in `public/audio/kana/`, one MP3 per
 kana named by romaji (ぢ `di`, づ `du`, を `wo`), with `manifest.json`
 (`{"あ": "a.mp3", …, "voice": "VOICEVOX:四国めたん", "interim": true}`). A
 native-speaker recording will replace the files under the same names. Kokoro
@@ -63,7 +63,7 @@ Rebuild every clip from scratch (starts the engine if it isn't running):
 ```bash
 npm run audio:kana                                  # = node scripts/gen-kana-audio.ts --fresh
 node scripts/gen-kana-audio.ts --only し,ち,つ       # just these
-node scripts/gen-kana-audio.ts --speed 1.0 --pre 0.1 --post 0.1 --target -20   # the kana defaults
+node scripts/gen-kana-audio.ts --speed 0.85 --pre 0.1 --post 0.1 --target -20   # the kana defaults
 ```
 
 Raw engine WAVs and `report.json` go to the git-ignored `audio-src/kana/`. Each kana

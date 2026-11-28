@@ -111,6 +111,16 @@ Listen & Match against CLAUDE.md's acceptance checks:
   breathy start back, so the clips are simply shorter now (100–280 ms). Words stay at
   0.85: Liz finds them easy to tell apart. Lengthening は's h to set it further from あ
   didn't measurably help; left for Liz's ear.
+- **Then (same day): the style.** Liz: better, but still far from japanese50sounds.com,
+  which credits the same voice. A screen recording she made of that site (its audio was
+  not downloaded) put its voice at about 220-250 Hz, with the same pitch per kana as
+  四国めたん ツンツン (ひ 245/251, ほ 253/246, へ 242/240), and as clear: cepstral peak
+  prominence 20-24 dB, where ノーマル said alone is about 14 at any pitch or speed
+  (breathy, hissy) and ツンツン is 22-26. The kana are now ツンツン at 0.85 speed:
+  vowels still start clean, the h of はひふへほ is a real h, and the clips run nearer the
+  site's length. Words stay ノーマル (Liz finds them clear). The recording still shows
+  15-20 dB less above 4 kHz than ours; it had an echo Liz doesn't hear live, so the
+  recording path may have dulled it. A softened-highs version waits for her ear.
 - Sounded-out words in the kana voice now play each clip whole with `MORA_GAP_S` (60 ms) of
   extra quiet between them, about 120 ms in all. Kokoro's 50 ms crossfade ran the short new
   clips together. Kokoro words keep the crossfade.

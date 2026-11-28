@@ -1,4 +1,4 @@
-// Interim kana clips with VOICEVOX (四国めたん, ノーマル), processed to the
+// Interim kana clips with VOICEVOX (四国めたん, ツンツン), processed to the
 // recording spec in docs/LISTEN-MATCH.md ("Audio refinement"). Dev-time only:
 // the engine and ffmpeg live in the git-ignored .voicegen/ folder, raw WAVs in
 // the git-ignored audio-src/kana/. Only the finished MP3s and the manifest go
@@ -8,7 +8,7 @@
 //   node scripts/gen-kana-audio.ts              # synthesize what's missing, process all
 //   node scripts/gen-kana-audio.ts --fresh      # rebuild every clip from scratch
 //   node scripts/gen-kana-audio.ts --only し,ち,つ
-//   options: --speed 1.0 --pre 0.1 --post 0.1 --target -20 (words: 0.85, 0.15, 0.15) --engine http://127.0.0.1:50021
+//   options: --speed 0.85 --pre 0.1 --post 0.1 --target -20 (words: 0.85, 0.15, 0.15) --engine http://127.0.0.1:50021
 //
 //   node scripts/gen-kana-audio.ts --source recorded --voice "a parent at our school"
 //     imports a native speaker's takes from audio-src/recorded/ instead (docs/RECORDING.md):
@@ -35,7 +35,11 @@ const REC_DIR = join(ROOT, "audio-src", "recorded");
 const VOICEGEN = join(ROOT, ".voicegen");
 
 const VOICE_NAME = "四国めたん";
-const STYLE_NAME = "ノーマル";
+/** Kana: ツンツン, the style japanese50sounds.com's chart uses, judged from Liz's
+ *  screen recording (same pitch per kana, about 220–250 Hz, and as clear). Said
+ *  alone, ノーマル is breathy and hissy: CPP about 14 dB against ツンツン's 22–26.
+ *  Words stay ノーマル, which Liz finds clear. */
+const STYLE_NAME = process.argv.includes("--words") ? "ノーマル" : "ツンツン";
 const CREDIT = `VOICEVOX:${VOICE_NAME}`;
 const RATE = 48000;
 const PAD_S = 0.03; // quiet kept before and after the sound
@@ -52,10 +56,10 @@ function opt(name: string, fallback: string): string {
 const FRESH = process.argv.includes("--fresh");
 const ONLY = new Set(opt("only", "").split(/[,\s]+/).filter(Boolean));
 const ENGINE = opt("engine", "http://127.0.0.1:50021");
-// Kana at the engine's own speed and lead-in (Liz, Nov 28): slowed down, VOICEVOX
-// breathes into the quiet before a lone kana, so あ came out "(h)a" and the k of か
-// and t of た went weak. Words keep 0.85, which never showed it.
-const SPEED = Number(opt("speed", process.argv.includes("--words") ? "0.85" : "1.0"));
+// Kana at 0.85 with the engine's default lead-in (Liz, Nov 28). ノーマル slowed to
+// 0.75 breathed into the quiet before a lone kana (あ came out "(h)a"); ツンツン
+// stays clear at 0.85 and runs closer to the site's clip length.
+const SPEED = Number(opt("speed", "0.85"));
 const PRE = Number(opt("pre", process.argv.includes("--words") ? "0.15" : "0.1"));
 const POST = Number(opt("post", process.argv.includes("--words") ? "0.15" : "0.1"));
 /** RMS of the sounding part, dBFS. Clips that would peak over the ceiling at this level are held lower and flagged. */
