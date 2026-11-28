@@ -119,7 +119,8 @@ test("layout: home is alone in the top bar, the tray under it; the play button s
   const tray = (await page.getByTestId("tray").boundingBox())!;
   expect(homeBtn.width).toBe(64);
   expect(homeBtn.x).toBeLessThan(40); // top left
-  expect(tray.y).toBeGreaterThanOrEqual(homeBtn.y + homeBtn.height); // the tray is under the top bar
+  // The tray is under the top bar, at least 8px clear of home's raised edge and shadow (10px below its box).
+  expect(tray.y).toBeGreaterThanOrEqual(homeBtn.y + homeBtn.height + 10 + 8);
   await expect(page.locator(".topbar")).not.toContainText(/./); // nothing but the icon button
   await expect(page.locator(".topbar button")).toHaveCount(1);
   const pic = (await page.getByTestId("picture").boundingBox())!;

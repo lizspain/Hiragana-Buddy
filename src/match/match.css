@@ -34,6 +34,9 @@
 .game-tray-row {
   display: flex;
   flex: none;
+  /* At least 8px clear below home's raised edge and shadow (lift + 4px), on
+     top of the top bar's own 6px padding (Liz, Nov 2026). */
+  margin-top: calc(var(--lift) + 4px + 8px - 6px);
   margin-bottom: 6px;
 }
 

@@ -456,7 +456,8 @@ test("the top bar holds only home; the pebble tray sits under it", async ({ page
   const homeBtn = (await page.getByRole("button", { name: "Home" }).boundingBox())!;
   const tray = (await page.getByTestId("tray").boundingBox())!;
   expect(homeBtn.width).toBe(64);
-  expect(tray.y).toBeGreaterThanOrEqual(homeBtn.y + homeBtn.height);
+  // The tray is under the top bar, at least 8px clear of home's raised edge and shadow (10px below its box).
+  expect(tray.y).toBeGreaterThanOrEqual(homeBtn.y + homeBtn.height + 10 + 8);
   await expect(page.locator(".topbar button")).toHaveCount(1);
   await expect(page.locator(".topbar [data-testid=tray]")).toHaveCount(0);
 });
