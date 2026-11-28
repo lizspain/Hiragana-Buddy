@@ -120,7 +120,8 @@ Listen & Match against CLAUDE.md's acceptance checks:
   vowels still start clean, the h of はひふへほ is a real h, and the clips run nearer the
   site's length. Words stay ノーマル (Liz finds them clear). The recording still shows
   15-20 dB less above 4 kHz than ours; it had an echo Liz doesn't hear live, so the
-  recording path may have dulled it. A softened-highs version waits for her ear.
+  recording path may have dulled it. Liz compared a softened-highs version by ear and
+  chose plain ツンツン (Nov 28).
 - Sounded-out words in the kana voice now play each clip whole with `MORA_GAP_S` (60 ms) of
   extra quiet between them, about 120 ms in all. Kokoro's 50 ms crossfade ran the short new
   clips together. Kokoro words keep the crossfade.
