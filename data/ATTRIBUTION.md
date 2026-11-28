@@ -39,7 +39,7 @@ scripts/art/cutout.py.
 
 ## public/audio/kana — kana sounds (interim)
 Synthesized locally with VOICEVOX (https://voicevox.hiroshiba.jp/), voice
-四国めたん (ツンツン; the Look & Write word clips use ノーマル), by scripts/gen-kana-audio.ts. Use follows the 四国めたん
+四国めたん (ツンツン; the Look & Write word clips in public/audio/words too), by scripts/gen-kana-audio.ts. Use follows the 四国めたん
 voice terms: https://zunko.jp/con_ongen_kiyaku.html. Nothing was downloaded;
 every clip was rendered by the engine on the developer's machine.
 

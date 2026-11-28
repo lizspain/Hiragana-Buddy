@@ -18,7 +18,8 @@
 //   node scripts/gen-kana-audio.ts --words     # Make a Word's word clips (data/vocab-words.json)
 //     → public/audio/words/, one per picture (はし has two), the pitch set by hand
 //     where the list gives an accent. Same processing; --only takes word ids
-//     (--only hashi,ame). Default speed for words is 0.85.
+//     (--only hashi,ame). Default speed for words is 0.85. One-kana words get
+//     no clip: they play their kana's clip.
 //
 // Never downloads audio: every clip is synthesized locally or recorded by us.
 
@@ -35,11 +36,11 @@ const REC_DIR = join(ROOT, "audio-src", "recorded");
 const VOICEGEN = join(ROOT, ".voicegen");
 
 const VOICE_NAME = "四国めたん";
-/** Kana: ツンツン, the style japanese50sounds.com's chart uses, judged from Liz's
- *  screen recording (same pitch per kana, about 220–250 Hz, and as clear). Said
- *  alone, ノーマル is breathy and hissy: CPP about 14 dB against ツンツン's 22–26.
- *  Words stay ノーマル, which Liz finds clear. */
-const STYLE_NAME = process.argv.includes("--words") ? "ノーマル" : "ツンツン";
+/** ツンツン, the style japanese50sounds.com's chart uses, judged from Liz's screen
+ *  recording (same pitch per kana, about 220–250 Hz, and as clear). Said alone,
+ *  ノーマル is breathy and hissy: CPP about 14 dB against ツンツン's 22–26. Words
+ *  use it too, so a word sounds like its letters (Liz, Nov 28). */
+const STYLE_NAME = "ツンツン";
 const CREDIT = `VOICEVOX:${VOICE_NAME}`;
 const RATE = 48000;
 const PAD_S = 0.03; // quiet kept before and after the sound
@@ -317,7 +318,9 @@ async function synthesizeWord(w: VocabWord, sense: VocabSense, speaker: number, 
 }
 
 async function wordsMain() {
-  const words = (JSON.parse(readFileSync(join(ROOT, "data", "vocab-words.json"), "utf8")) as { words: VocabWord[] }).words;
+  // A one-kana word (め, て …) plays its kana clip, so every single kana sounds the
+  // same everywhere (Liz, Nov 28): only words of two or more kana get a clip.
+  const words = (JSON.parse(readFileSync(join(ROOT, "data", "vocab-words.json"), "utf8")) as { words: VocabWord[] }).words.filter((w) => w.kana.length > 1);
   const rawDir = join(ROOT, "audio-src", "words");
   mkdirSync(rawDir, { recursive: true });
   mkdirSync(OUT_DIR, { recursive: true });

@@ -118,7 +118,9 @@ Listen & Match against CLAUDE.md's acceptance checks:
   prominence 20-24 dB, where ノーマル said alone is about 14 at any pitch or speed
   (breathy, hissy) and ツンツン is 22-26. The kana are now ツンツン at 0.85 speed:
   vowels still start clean, the h of はひふへほ is a real h, and the clips run nearer the
-  site's length. Words stay ノーマル (Liz finds them clear). The recording still shows
+  site's length. Look & Write's words followed in ツンツン, and its one-kana words
+  (め, て, き, か, は) now play the kana clip, so every single kana sounds the same
+  everywhere (Liz). The recording still shows
   15-20 dB less above 4 kHz than ours; it had an echo Liz doesn't hear live, so the
   recording path may have dulled it. Liz compared a softened-highs version by ear and
   chose plain ツンツン (Nov 28).

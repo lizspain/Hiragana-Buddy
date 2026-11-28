@@ -525,10 +525,15 @@ function moraFiles(kana: string[]): { files: (string | null)[]; kanaVoice: boole
 /** The file for one Look & Write clip ("tsuki.mp3" → "words/tsuki.mp3"), if it shipped. */
 export const vocabClipFile = (clip: string): string | undefined => wordClips[clip.replace(/.mp3$/, "")];
 
-/** A Look & Write word, said for one of its pictures: its own clip, else sounded out like any word. */
+/**
+ * A Look & Write word, said for one of its pictures: its own clip, else sounded
+ * out like any word. A one-kana word (め) is its kana's clip, so a single kana
+ * sounds the same everywhere (Liz, Nov 28).
+ */
 export function sayVocab(clip: string, kana: string[], interrupt = true): Promise<void> {
+  if (kana.length === 1) return sayKana(kana[0], interrupt);
   const f = vocabClipFile(clip);
-  if (!f) return kana.length === 1 ? sayLine({ text: kana[0], lang: "ja" }, interrupt) : sayWord(kana, interrupt);
+  if (!f) return sayWord(kana, interrupt);
   return enqueue(clipJob([f], speechJob(kana.join(""), "ja")), interrupt);
 }
 

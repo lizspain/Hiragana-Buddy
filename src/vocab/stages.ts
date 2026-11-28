@@ -11,7 +11,7 @@ export interface VocabSense {
   meaning?: string;
   /** File in public/vocab/. */
   picture: string;
-  /** File in public/audio/words/. */
+  /** File in public/audio/words/. One-kana words have none shipped: they play their kana's clip. */
   clip: string;
   /** VOICEVOX accent position (1 = high-low; the kana count = low-high), set by hand where pitch decides the meaning. */
   accent?: number;

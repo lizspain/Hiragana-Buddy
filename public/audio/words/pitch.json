@@ -1,20 +1,4 @@
 {
- "te.mp3": {
-  "pitch": "H",
-  "handSet": false
- },
- "ki.mp3": {
-  "pitch": "H",
-  "handSet": false
- },
- "me.mp3": {
-  "pitch": "H",
-  "handSet": false
- },
- "ka.mp3": {
-  "pitch": "H",
-  "handSet": false
- },
  "kutsu.mp3": {
   "pitch": "LH",
   "handSet": false
@@ -61,10 +45,6 @@
  },
  "tsume.mp3": {
   "pitch": "LH",
-  "handSet": false
- },
- "ha.mp3": {
-  "pitch": "H",
   "handSet": false
  },
  "ashi.mp3": {
