@@ -205,3 +205,16 @@ describe("the stage path", () => {
     expect(currentStone(pathState(ids, best({ "1A": 3 })))).toBe(1);
   });
 });
+
+describe("fits: asking costs nothing", () => {
+  it("says whether a tile would be taken, without counting a wrong tile", () => {
+    const g = new VocabGame(S1A, seeded(7));
+    g.unlock();
+    expect(g.fits(misfit(g))).toBe(false);
+    expect(g.fits(fits(g, 0))).toBe(true);
+    if (g.word!.kana.length > 1) expect(g.fits(fits(g, 1), 1)).toBe(true);
+    expect(g.wrongTiles[0]).toBe(0);
+    g.lock();
+    expect(g.fits(fits(g, 0))).toBe(false); // locked: nothing fits
+  });
+});

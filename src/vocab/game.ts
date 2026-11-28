@@ -111,6 +111,12 @@ export class VocabGame {
     this.locked = false;
   }
 
+  /** Would this tile be taken in this slot (default: the leftmost empty one)? Counts nothing. */
+  fits(tileId: number, slot: number = this.leftmostEmpty): boolean {
+    const t = this.tiles.find((x) => x.id === tileId);
+    return !this.isLocked && !!t && t.slot === null && slot >= 0 && this.slots[slot] === null && t.kana === this.word!.kana[slot];
+  }
+
   /** A tap: the tile goes to the leftmost empty slot if it fits there. */
   tap(tileId: number): PlaceResult {
     return this.place(tileId, this.leftmostEmpty);

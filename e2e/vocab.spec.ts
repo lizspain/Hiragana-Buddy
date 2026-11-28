@@ -178,6 +178,47 @@ test("a wrong tile wiggles back and the word is said again; a drag dropped nowhe
   await expect(page.locator(".match-tray .slot").first()).toHaveAttribute("data-clean", "false", { timeout: 15_000 });
 });
 
+test("a wrong tile let go before it reaches the slots costs nothing; let go right over a slot it counts", async ({ page }) => {
+  await startGame(page);
+  const word = await ready(page, 0);
+  const extra = (await tiles(page).locator(".match-tile").evaluateAll((els, w) => els.map((e) => (e as HTMLElement).dataset.kana!).find((k) => !w.includes(k)), word))!;
+  const dragTo = async (x: number, y: number) => {
+    await tile(page, extra).click({ trial: true }); // waits until it is still
+    const a = (await tile(page, extra).boundingBox())!;
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x, y, { steps: 10 });
+    await page.mouse.up();
+  };
+  const s0 = (await slot(page, 0).boundingBox())!;
+  const a = (await tile(page, extra).boundingBox())!;
+  // Just under the slot row, inside the generous reach but not over the slot.
+  await dragTo(s0.x + s0.width / 2, s0.y + s0.height + s0.width * 0.25);
+  await expect(page.locator(".vocab-slot.filled")).toHaveCount(0);
+  await expect(game(page)).toHaveAttribute("data-state", "await");
+  // A short drag that comes back near where it started: not a wrong tap either.
+  await dragTo(a.x + a.width / 2 + 5, a.y + a.height / 2 - 24);
+  await expect(game(page)).toHaveAttribute("data-state", "await");
+  // Neither said the word again (a wrong tile does).
+  const before = (await said(page)).length;
+  await page.waitForTimeout(400);
+  expect((await said(page)).length).toBe(before);
+  // Spelled now, the word is still clean.
+  for (const k of word) await tile(page, k).click();
+  await expect(page.locator(".match-tray .slot").first()).toHaveAttribute("data-clean", "true", { timeout: 15_000 });
+});
+
+test("a wrong tile dropped right on a slot counts", async ({ page }) => {
+  await startGame(page);
+  const word = await ready(page, 0);
+  const extra = (await tiles(page).locator(".match-tile").evaluateAll((els, w) => els.map((e) => (e as HTMLElement).dataset.kana!).find((k) => !w.includes(k)), word))!;
+  await drag(page, extra, 0);
+  await expect(game(page)).toHaveAttribute("data-state", /wrong|prompt/);
+  await expect(game(page)).toHaveAttribute("data-state", "await", { timeout: 10_000 });
+  for (const k of word) await tile(page, k).click();
+  await expect(page.locator(".match-tray .slot").first()).toHaveAttribute("data-clean", "false", { timeout: 15_000 });
+});
+
 test("three wrong tiles make the next letter glow", async ({ page }) => {
   await startGame(page);
   const word = await ready(page, 0);

@@ -185,7 +185,8 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
   // wherever the finger wandered (a wobbly tap is still a tap). Moved past
   // DRAG_PX the tile follows the finger; released over a slot (generously),
   // it's offered to that slot; anywhere else, far away, it slides home and
-  // counts as nothing.
+  // counts as nothing. A dragged tile that doesn't fit counts as a wrong tile
+  // only when let go right over the slot; short of it, it just slides home.
   // pointercancel slides it home too, never counted.
 
   let held: { id: number; tile: HTMLButtonElement; x0: number; y0: number; dragging: boolean; over: HTMLElement | null } | null = null;
@@ -230,12 +231,18 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
     h0.over?.classList.remove("over");
     const id = Number(h0.tile.dataset.tile);
     const slot = h0.dragging ? slotAt(e.clientX, e.clientY) : null;
+    // A dragged tile counts against the word only when it is let go right over
+    // an empty slot (Liz, Nov 28). Let go short of the slots, a wrong one just
+    // slides home; a right one is still taken (a wobbly tap, or near its slot).
     if (!slot && isTapDistance(h0.x0, h0.y0, e.clientX, e.clientY)) {
+      if (h0.dragging && !game.fits(id)) return slideBack(h0.tile);
       h0.tile.classList.remove("dragging");
       return onPlace(h0.tile, game.tap(id));
     }
     if (!slot) return slideBack(h0.tile);
-    const r = game.drop(id, Number(slot.dataset.slot));
+    const n = Number(slot.dataset.slot);
+    if (!game.fits(id, n) && !isOver(slot, e.clientX, e.clientY)) return slideBack(h0.tile);
+    const r = game.drop(id, n);
     if (r.kind === "ignored") return slideBack(h0.tile);
     onPlace(h0.tile, r);
   });
@@ -252,6 +259,11 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
     const tile = (e.target as Element).closest<HTMLButtonElement>(".match-tile");
     if (tile && e.detail === 0) onPlace(tile, game.tap(Number(tile.dataset.tile)));
   });
+
+  const isOver = (el: HTMLElement, x: number, y: number) => {
+    const r = el.getBoundingClientRect();
+    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  };
 
   /** The empty slot under (or close to) a point. */
   function slotAt(x: number, y: number): HTMLElement | null {
