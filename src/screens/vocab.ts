@@ -9,6 +9,8 @@
 // wrong tile the tile for the leftmost empty slot glows. A finished word says
 // each letter, then the word, bounces, sprays stars, drops a pebble in the
 // tray (gold when no tile was wrong) and the next word starts by itself.
+// Home leaves at once; the game is kept after every tile, and the same stage
+// picks up where it stopped (Liz, Nov 2026).
 
 import "../match/match.css";
 import "../vocab/vocab.css";
@@ -17,9 +19,9 @@ import { showResults } from "../match/results";
 import { boop, clink, onVoiceTrouble, pop, preloadKana, preloadVocab, sayKana, sayVocab, stepChime, thunk, twinkle, unlockAudio } from "../ui/audio";
 import { pageBurst } from "../ui/burst";
 import { preloadDance } from "../ui/dance";
-import { h, ICON, iconButton, kanaSvg, modal } from "../ui/dom";
+import { h, ICON, iconButton, kanaSvg } from "../ui/dom";
 import { isPalmContact, isTapDistance } from "../ui/pen";
-import { getSettings, recordVocab, saveSettings, vocabBestStars } from "../store";
+import { getInProgress, getSettings, recordVocab, saveInProgress, saveSettings, vocabBestStars } from "../store";
 import { VocabGame, type PlaceResult } from "../vocab/game";
 import { setKana, stageById, VOCAB_STAGES, VOCAB_WORDS, type VocabSense, type VocabStage, type VocabWord } from "../vocab/stages";
 
@@ -53,9 +55,16 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
   const stage = stageById(stageId) ?? VOCAB_STAGES[0];
   /** For the path: this stage's best before this game, so new stars can fly onto its stone. */
   const bestBefore = vocabBestStars(stage.id);
-  const realGame = new VocabGame(stage);
+  const saved = getInProgress("vocab", stage.id);
+  const realGame = new VocabGame(stage, undefined, saved);
+  /** Carrying on a game left part way. */
+  const resumed = !!saved && VocabGame.fits(saved, stage);
+  /** The finished game's result has been saved. */
+  let recorded = false;
+  /** Keep the game as it stands, so this stage picks up here next time. */
+  const keep = () => void saveInProgress("vocab", stage.id, realGame.save());
   /** The very first game opens with the practice word. */
-  let practicing = !getSettings().vocabPracticeDone && PRACTICE.words.length === 1;
+  let practicing = !getSettings().vocabPracticeDone && PRACTICE.words.length === 1 && !resumed;
   let game = practicing ? new VocabGame(PRACTICE) : realGame;
   const timers = new Set<number>();
   const later = (fn: () => void, ms: number) => {
@@ -95,7 +104,7 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
     "div",
     { class: "screen vocab", "data-testid": "vocab", "data-state": "prompt", "data-stage": stage.id, "data-index": "0", "data-practice": String(practicing) },
     // The top bar holds only navigation; the game's own tray sits under it (Liz, Nov 2026).
-    h("header", { class: "topbar" }, iconButton(ICON.home, "Home", askLeave, "home")),
+    h("header", { class: "topbar" }, iconButton(ICON.home, "Home", () => nav.home(), "home")),
     h("div", { class: "game-tray-row" }, tray),
     stageEl,
   );
@@ -299,6 +308,7 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
   function onPlace(tile: HTMLButtonElement, r: PlaceResult) {
     unlockAudio();
     if (r.kind === "ignored") return slideBack(tile);
+    if (game === realGame) keep();
     if (r.kind === "wrong") {
       slideBack(tile);
       restart(tile, "wiggle");
@@ -398,13 +408,19 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
     } else results();
   }
 
+  /** A word's pebble sitting in its tray slot: gold when it was clean. */
+  function setPebble(i: number, word: VocabWord, clean: boolean) {
+    const slot = traySlots[i];
+    slot.replaceChildren(h("span", { class: clean ? "pebble gold" : "pebble" }, h("img", { src: pictureUrl(word.senses[0]), alt: "" })));
+    slot.classList.add("filled");
+    slot.dataset.clean = String(clean);
+  }
+
   /** The word's pebble flies from the picture into its tray slot: gold when it was clean. */
   async function dropPebble(i: number, word: VocabWord, clean: boolean) {
     const slot = traySlots[i];
     const put = () => {
-      slot.replaceChildren(h("span", { class: clean ? "pebble gold" : "pebble" }, h("img", { src: pictureUrl(word.senses[0]), alt: "" })));
-      slot.classList.add("filled");
-      slot.dataset.clean = String(clean);
+      setPebble(i, word, clean);
       clink(clean);
     };
     const from = pictureEls[0]?.getBoundingClientRect();
@@ -493,11 +509,18 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
 
   // ---------- results ----------
 
+  function record() {
+    if (recorded) return;
+    recorded = true;
+    void recordVocab(stage.id, realGame.cleanWords, realGame.stars);
+    void saveInProgress("vocab", stage.id, undefined);
+  }
+
   function results() {
     setState("results");
     el.dataset.stars = String(game.stars);
     el.dataset.clean = String(game.cleanWords);
-    void recordVocab(stage.id, game.cleanWords, game.stars);
+    record();
     showResults({
       screen: el,
       stage: stageEl,
@@ -510,26 +533,10 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
     });
   }
 
-  // ---------- leaving ----------
+  // ---------- carrying on a game left part way ----------
 
-  function askLeave() {
-    const m = modal(
-      h(
-        "div",
-        { class: "leave-ask" },
-        iconButton(ICON.play, "Keep playing", () => m.close(), "big-round"),
-        iconButton(
-          ICON.home,
-          "Leave",
-          () => {
-            m.close();
-            nav.home();
-          },
-          "big-round",
-        ),
-      ),
-    );
-  }
+  // The finished words' pebbles are back in the tray.
+  if (resumed) realGame.words.slice(0, realGame.index).forEach((w, i) => setPebble(i, w, realGame.wrongTiles[i] === 0));
 
   return {
     el,
@@ -539,11 +546,19 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
       later(() => void preloadDance(), 1500);
       if (UNDER_TEST) (window as unknown as { vocabSaid?: string[] }).vocabSaid = [];
       deal(game.word!);
+      // Carrying on a word that already earned its glow (three wrong tiles).
+      const glow = game.hintTile;
+      if (glow !== null) tileEls.get(glow)?.classList.add("glow");
       later(() => void prompt(), 600);
     },
     destroy() {
       alive = false;
       seq++;
+      // Left after the last word was spelled, before the stars: the game still counts.
+      if (!recorded && realGame.wordDone && realGame.index === realGame.words.length - 1) {
+        realGame.next();
+        record();
+      }
       game.lock();
       timers.forEach(clearTimeout);
       cleanups.forEach((f) => f());

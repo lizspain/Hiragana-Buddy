@@ -3,7 +3,8 @@
 import { createStore, get, set } from "idb-keyval";
 import type { Pt, Stars } from "./engine/matcher";
 import { inkOrDefault } from "./ui/palette";
-import type { TapLog } from "./match/game";
+import type { MatchSave, TapLog } from "./match/game";
+import type { VocabSave } from "./vocab/game";
 import {
   addMixUps,
   addResult,
@@ -96,16 +97,20 @@ let items: Item[] = [];
 let matchResults: MatchResult[] = [];
 let kanaProgress: KanaProgress[] = [];
 let vocabResults: VocabResult[] = [];
+/** Games left part way, one per level: "p1:match:class-1", "p1:vocab:1A". */
+let inProgress: Record<string, MatchSave | VocabSave> = {};
 
 export async function loadStore(): Promise<void> {
   try {
-    const [s, i, mr, kp, vr] = await Promise.all([
+    const [s, i, mr, kp, vr, ip] = await Promise.all([
       get<Partial<Settings>>("settings", store),
       get<Item[]>("items", store),
       get<MatchResult[]>("matchResults", store),
       get<KanaProgress[]>("kanaProgress", store),
       get<VocabResult[]>("vocabResults", store),
+      get<Record<string, MatchSave | VocabSave>>("inProgress", store),
     ]);
+    inProgress = ip && typeof ip === "object" ? ip : {};
     settings = { ...DEFAULT_SETTINGS, ...(s ?? {}) };
     settings.inkColor = inkOrDefault(settings.inkColor); // older saves used colours no longer offered
     items = i ?? [];
@@ -203,12 +208,13 @@ export async function resetMatchProgress(): Promise<void> {
   const p = currentProfile();
   matchResults = matchResults.filter((r) => r.profileId !== p);
   kanaProgress = kanaProgress.filter((r) => r.profileId !== p);
-  await Promise.all([set("matchResults", matchResults, store), set("kanaProgress", kanaProgress, store)]).catch(() => undefined);
+  inProgress = Object.fromEntries(Object.entries(inProgress).filter(([k]) => !k.startsWith(`${p}:match:`)));
+  await Promise.all([set("matchResults", matchResults, store), set("kanaProgress", kanaProgress, store), set("inProgress", inProgress, store)]).catch(() => undefined);
 }
 
 // ---------- Look & Write ----------
 
-/** Save a finished game (a game left unfinished is never saved). */
+/** Save a finished game's result (a game left part way is kept apart, in inProgress). */
 export async function recordVocab(stageId: string, cleanWords: number, stars: VocabResult["stars"]): Promise<void> {
   vocabResults = addVocabResult(vocabResults, { profileId: currentProfile(), stageId, playedAt: new Date().toISOString(), cleanWords, stars });
   await set("vocabResults", vocabResults, store).catch(() => undefined);
@@ -220,6 +226,31 @@ export async function recordVocab(stageId: string, cleanWords: number, stars: Vo
 
 export const vocabBestStars = (stageId: string) => bestVocabStars(vocabResults, currentProfile(), stageId);
 export const getVocabResults = (): readonly VocabResult[] => vocabResults;
+
+// ---------- games left part way ----------
+//
+// Home leaves a game at once (Liz, Nov 2026); the level picks up where it
+// stopped next time. Saved after every change, so closing the app keeps it too.
+// A finished game clears its level's save.
+
+const progressKey = (game: "match" | "vocab", id: string) => `${currentProfile()}:${game}:${id}`;
+
+export function getInProgress(game: "match", id: string): MatchSave | undefined;
+export function getInProgress(game: "vocab", id: string): VocabSave | undefined;
+export function getInProgress(game: "match" | "vocab", id: string): MatchSave | VocabSave | undefined {
+  return inProgress[progressKey(game, id)];
+}
+
+/** Keep (or, given undefined, forget) a level's game in progress. */
+export async function saveInProgress(game: "match" | "vocab", id: string, save: MatchSave | VocabSave | undefined): Promise<void> {
+  const key = progressKey(game, id);
+  if (save) inProgress = { ...inProgress, [key]: save };
+  else if (key in inProgress) {
+    const { [key]: _, ...rest } = inProgress;
+    inProgress = rest;
+  } else return;
+  await set("inProgress", inProgress, store).catch(() => undefined);
+}
 
 // ---------- backup ----------
 

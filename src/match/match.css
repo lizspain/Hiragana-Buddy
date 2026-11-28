@@ -362,12 +362,6 @@
   color: #fff;
 }
 
-.leave-ask {
-  display: flex;
-  gap: 28px;
-  padding: 12px 8px;
-}
-
 /* ---------- home button ---------- */
 
 /* Same card as the other games: icon, then label, nothing else (the corner

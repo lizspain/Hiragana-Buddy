@@ -163,3 +163,57 @@ describe("sets", () => {
     expect(HOMOPHONES.map((p) => p.join("")).sort()).toEqual(["おを", "じぢ", "ずづ"]);
   });
 });
+
+describe("a game left part way", () => {
+  /** Play rounds: the right tile, with `wrong` wrong taps first. */
+  const play = (g: MatchGame, rounds: number, wrong = 0) => {
+    for (let r = 0; r < rounds; r++) {
+      g.unlock();
+      for (let i = 0; i < wrong; i++) g.tap(g.tiles.find((k) => k !== g.target && !g.found.includes(k))!);
+      g.unlock();
+      g.tap(g.target!);
+      g.next();
+    }
+  };
+
+  it("carries on at the same round with the same board, pebbles and scores", () => {
+    const g = new MatchGame(SET, seeded(3));
+    play(g, 2);
+    play(g, 1, 1); // round 3: one wrong tap first
+    g.unlock();
+    g.tap(g.tiles.find((k) => k !== g.target && !g.found.includes(k))!); // round 4: a wrong tap, then leave
+    const s = JSON.parse(JSON.stringify(g.save()));
+    const r = new MatchGame(SET, seeded(99), undefined, s);
+    expect(r.tiles).toEqual(g.tiles);
+    expect(r.prompts).toEqual(g.prompts);
+    expect(r.round).toBe(3);
+    expect(r.found).toEqual(g.found);
+    expect(r.hits).toBe(2);
+    expect(r.wrongTaps[3]).toBe(1);
+    // That round's first tap was wrong, so finding it now is not a first-pick hit.
+    r.unlock();
+    expect(r.tap(r.target!)).toMatchObject({ kind: "found", firstTry: false });
+  });
+
+  it("a tile found but still flying counts as its round done", () => {
+    const g = new MatchGame(SET, seeded(4));
+    g.unlock();
+    g.tap(g.target!); // found; next() not called yet
+    const s = g.save()!;
+    expect(s.round).toBe(1);
+    expect(new MatchGame(SET, seeded(5), undefined, s).round).toBe(1);
+  });
+
+  it("nothing to keep once every tile is found; a save for other kana is ignored", () => {
+    const g = new MatchGame(SET, seeded(6));
+    play(g, 7);
+    expect(g.save()).toBeDefined();
+    g.unlock();
+    g.tap(g.target!);
+    expect(g.save()).toBeUndefined();
+    const other = new MatchGame(["さ", "し", "す", "せ", "そ", "た", "ち", "つ"], seeded(1));
+    const fresh = new MatchGame(SET, seeded(7), undefined, other.save());
+    expect(fresh.round).toBe(0);
+    expect([...fresh.tiles].sort()).toEqual([...SET].sort());
+  });
+});

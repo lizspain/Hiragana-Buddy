@@ -136,8 +136,10 @@ Rules for every set:
 - Steady beat: about 2 s from a correct tap to the next sound.
 - Can't be played silent: if mute is on, the button shows a crossed-out speaker and tapping it
   turns sound on before the path opens.
-- A small home button in a top corner shows two pictures: keep playing, or leave. An unfinished
-  game isn't scored.
+- The home button in the top corner goes straight home, no question asked. The game in progress
+  is kept (after every tap, so closing the app keeps it too), and the same stone picks up where
+  it stopped: same board, same pebbles, same scores so far. It is scored once finished. Changed
+  from a keep-playing-or-leave prompt (Liz, Nov 2026).
 - Reduced motion: hops and bobs become fades.
 
 ## Grown-ups

@@ -5,17 +5,19 @@
 // the others never move. A wrong tap only wiggles the tile and replays the
 // sound; the third wrong tap in a round makes the right tile glow. After the
 // eighth pebble: cheer for everyone, then 1–3 stars, then play again / go on.
+// Home leaves at once; the game is kept after every tap, and the same stone
+// picks up where it stopped (Liz, Nov 2026).
 
 import "../match/match.css";
 import type { Nav, Screen } from "../app";
 import { HINT_AFTER_WRONG, IDLE_PULSE_MS, NEXT_ROUND_MS } from "../match/config";
 import { MatchGame } from "../match/game";
 import { PATH_SETS, pathSetById, wordSet, type KanaSet } from "../match/sets";
-import { getSettings, matchBestStars, matchPlayed, recordMatch, saveSettings } from "../store";
+import { getInProgress, getSettings, matchBestStars, matchPlayed, recordMatch, saveInProgress, saveSettings } from "../store";
 import { showResults } from "../match/results";
 import { boop, line, onVoiceTrouble, pop, preloadKana, sayKana, stepChime, unlockAudio } from "../ui/audio";
 import { preloadDance } from "../ui/dance";
-import { h, ICON, iconButton, kanaSvg, mascot, modal } from "../ui/dom";
+import { h, ICON, iconButton, kanaSvg, mascot } from "../ui/dom";
 import { isPalmContact, isTapDistance } from "../ui/pen";
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -29,12 +31,21 @@ function resolveSet(id: string): KanaSet {
 }
 
 export function matchScreen(nav: Nav, setId = PATH_SETS[0].id): Screen {
-  const set = resolveSet(setId);
+  const saved = getInProgress("match", setId);
+  const fresh = resolveSet(setId);
+  // A My word set is padded afresh each game: carry on with the saved game's own tiles.
+  const set: KanaSet = saved && fresh.kind === "word" && Array.isArray(saved.tiles) ? { ...fresh, kana: saved.tiles } : fresh;
   /** For the path: this set's best before this game, so new stars can fly onto its stone. */
   const bestBefore = matchBestStars(set.id);
-  /** A set's first game opens with each tile saying its sound. */
-  const firstTime = !matchPlayed(set.id);
-  const game = new MatchGame(set.kana);
+  const game = new MatchGame(set.kana, undefined, undefined, saved);
+  /** Carrying on a game left part way. */
+  const resumed = !!saved && MatchGame.fits(saved, set.kana);
+  /** A set's first game opens with each tile saying its sound (not again when it carries on). */
+  const firstTime = !matchPlayed(set.id) && !resumed;
+  /** The finished game's result has been saved. */
+  let recorded = false;
+  /** Keep the game as it stands, so this stone picks up here next time. */
+  const keep = () => void saveInProgress("match", set.id, game.save());
   const timers = new Set<number>();
   const later = (fn: () => void, ms: number) => {
     const t = window.setTimeout(() => {
@@ -80,7 +91,7 @@ export function matchScreen(nav: Nav, setId = PATH_SETS[0].id): Screen {
     "div",
     { class: "screen match", "data-testid": "match", "data-state": "prompt", "data-round": "0" },
     // The top bar holds only navigation; the game's own tray sits under it (Liz, Nov 2026).
-    h("header", { class: "topbar" }, iconButton(ICON.home, "Home", askLeave, "home")),
+    h("header", { class: "topbar" }, iconButton(ICON.home, "Home", () => nav.home(), "home")),
     h("div", { class: "game-tray-row" }, tray),
     h("main", { class: "match-stage" }, speaker, board),
   );
@@ -170,6 +181,7 @@ export function matchScreen(nav: Nav, setId = PATH_SETS[0].id): Screen {
     const k = tile.dataset.kana!;
     const r = game.tap(k);
     if (r.kind === "ignored") return;
+    keep();
     clearTimeout(idle);
     speaker.classList.remove("nudge");
     if (r.kind === "wrong") {
@@ -264,10 +276,17 @@ export function matchScreen(nav: Nav, setId = PATH_SETS[0].id): Screen {
 
   // ---------- results ----------
 
+  function record() {
+    if (recorded) return;
+    recorded = true;
+    void recordMatch(set.id, game.hits, game.stars, game.taps);
+    void saveInProgress("match", set.id, undefined);
+  }
+
   function results() {
     setState("results");
     el.dataset.stars = String(game.stars);
-    void recordMatch(set.id, game.hits, game.stars, game.taps);
+    record();
     clearTimeout(idle);
     showResults({
       screen: el,
@@ -322,26 +341,24 @@ export function matchScreen(nav: Nav, setId = PATH_SETS[0].id): Screen {
     later(prompt, 500);
   }
 
-  // ---------- leaving ----------
+  // ---------- carrying on a game left part way ----------
 
-  function askLeave() {
-    const m = modal(
-      h(
-        "div",
-        { class: "leave-ask" },
-        iconButton(ICON.play, "Keep playing", () => m.close(), "big-round"),
-        iconButton(ICON.home, "Leave", () => {
-          m.close();
-          nav.home();
-        }, "big-round"),
-      ),
-    );
+  /** Found tiles are pebbles already, their board gaps empty; a glow already earned is back on. */
+  function restore() {
+    game.found.forEach((k, i) => {
+      tileEls.get(k)?.classList.add("gone");
+      slots[i].replaceChildren(h("span", { class: "pebble" }, kanaSvg(k)));
+      slots[i].classList.add("filled");
+    });
+    setState("prompt");
   }
+  if (resumed) restore();
 
   return {
     el,
     mounted() {
       preloadKana(set.kana);
+      if (resumed && game.hinting) later(hint, 400);
       // Decode the results dance now, not on the frame it starts.
       later(() => void preloadDance(), 1500);
       void (async () => {
@@ -353,6 +370,8 @@ export function matchScreen(nav: Nav, setId = PATH_SETS[0].id): Screen {
     },
     destroy() {
       alive = false;
+      // Left after the last find, before the stars: the game still counts.
+      if (game.found.length === game.tiles.length) record();
       game.lock();
       clearTimeout(idle);
       timers.forEach(clearTimeout);

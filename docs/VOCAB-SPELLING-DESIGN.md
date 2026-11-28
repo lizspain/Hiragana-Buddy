@@ -136,7 +136,7 @@ Both pictures show side by side. The audio says はし for the bridge while the 
 
 - Taps and drags are accepted only after the word has finished playing.
 
-- No timers, no lives, and no game over. A small home button sits in a top corner, and a game left unfinished isn't scored.
+- No timers, no lives, and no game over. The home button in the top corner goes straight home. The game in progress is kept after every tile, and the same stage picks up at the same word with the same pebbles; the word being spelled starts again with fresh tiles, keeping its wrong tiles. It is scored once finished (Liz, Nov 2026).
 
 - With reduced motion switched on, the bounce and the star spray become a short fade.
 

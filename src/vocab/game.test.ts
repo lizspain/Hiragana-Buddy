@@ -218,3 +218,39 @@ describe("fits: asking costs nothing", () => {
     expect(g.fits(fits(g, 0))).toBe(false); // locked: nothing fits
   });
 });
+
+describe("a game left part way", () => {
+  it("carries on at the same word with the same order and clean words; the current word keeps its wrong tiles", () => {
+    const g = new VocabGame(S1A, seeded(11));
+    spell(g);
+    spell(g, 2);
+    g.unlock();
+    expect(g.tap(misfit(g)).kind).toBe("wrong"); // word 3: one wrong, then leave
+    const s = JSON.parse(JSON.stringify(g.save()));
+    const r = new VocabGame(S1A, seeded(42), s);
+    expect(r.words.map((w) => w.id)).toEqual(g.words.map((w) => w.id));
+    expect(r.index).toBe(2);
+    expect(r.clean).toEqual([true, false]);
+    expect(r.wrongTiles[2]).toBe(1);
+    expect(r.tiles.every((t) => t.slot === null)).toBe(true); // the word starts again with fresh tiles
+  });
+
+  it("a spelled word counts as finished even mid-finish; nothing to keep after the last", () => {
+    const g = new VocabGame(S1A, seeded(12));
+    g.unlock();
+    for (let i = 0; i < g.word!.kana.length; i++) g.tap(fits(g, i)); // spelled, next() not called yet
+    expect(g.save()!.index).toBe(1);
+    g.next();
+    for (let w = 1; w < 7; w++) spell(g);
+    g.unlock();
+    for (let i = 0; i < g.word!.kana.length; i++) g.tap(fits(g, i));
+    expect(g.save()).toBeUndefined();
+  });
+
+  it("a save for another stage is ignored", () => {
+    const other = new VocabGame(S1B, seeded(1));
+    const g = new VocabGame(S1A, seeded(2), other.save());
+    expect(g.index).toBe(0);
+    expect(new Set(g.words.map((w) => w.stage))).toEqual(new Set(["1A"]));
+  });
+});

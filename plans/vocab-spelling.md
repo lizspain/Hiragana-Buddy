@@ -97,6 +97,10 @@ the engine got backwards for standard Tokyo pitch: かみ (it said "god"), み�
   empty slot. Let go short of the slots (even within the generous reach that
   still takes a right tile), or after a short drag back near where it started,
   a wrong tile just slides home and costs nothing (Liz, Nov 28).
+- Home goes straight home in both games, no prompt. A game left part way is
+  kept per level in IndexedDB (`inProgress`, after every tile or tap) and the
+  same stone carries on there; a finished game clears it. Left after the last
+  find or word but before the stars, the game is still scored (Liz, Nov 28).
 - Word clips are 四国めたん ツンツン, like the kana. A one-kana word (め, て, き,
   か, は) plays its kana's clip and has no word clip, so a single kana sounds
   the same in every game (Liz, Nov 28).

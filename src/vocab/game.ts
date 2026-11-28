@@ -25,6 +25,17 @@ export interface VocabTile {
   slot: number | null;
 }
 
+/**
+ * A game left part way (Liz, Nov 2026): the words in this game's order, how
+ * many are finished, and the wrong tiles per word. The current word starts
+ * again with fresh tiles, keeping its wrong tiles so far.
+ */
+export interface VocabSave {
+  order: string[];
+  index: number;
+  wrongTiles: number[];
+}
+
 export type PlaceResult =
   | { kind: "ignored" }
   | { kind: "wrong"; wrongs: number; hint: boolean }
@@ -57,12 +68,38 @@ export class VocabGame {
   private locked = true;
   private readonly rand: () => number;
 
-  constructor(stage: VocabStage, rand: () => number = Math.random) {
+  constructor(stage: VocabStage, rand: () => number = Math.random, saved?: VocabSave) {
     this.stage = stage;
     this.rand = rand;
-    this.words = shuffle(stage.words, rand);
-    this.wrongTiles = this.words.map(() => 0);
+    const order = saved && VocabGame.fits(saved, stage) ? saved.order.map((id) => stage.words.find((w) => w.id === id)!) : null;
+    this.words = order ?? shuffle(stage.words, rand);
+    this.wrongTiles = order ? [...saved!.wrongTiles] : this.words.map(() => 0);
+    if (order) this.index = saved!.index;
     this.deal();
+  }
+
+  /** A saved game this stage can carry on: the same words, sane counts. */
+  static fits(s: VocabSave, stage: VocabStage): boolean {
+    const ids = stage.words.map((w) => w.id);
+    return (
+      !!s &&
+      Array.isArray(s.order) &&
+      s.order.length === ids.length &&
+      [...s.order].sort().join() === [...ids].sort().join() &&
+      Number.isInteger(s.index) &&
+      s.index >= 0 &&
+      s.index < ids.length &&
+      Array.isArray(s.wrongTiles) &&
+      s.wrongTiles.length === ids.length &&
+      s.wrongTiles.every((n) => Number.isInteger(n) && n >= 0)
+    );
+  }
+
+  /** What to keep if the child leaves now; undefined once the last word is spelled. */
+  save(): VocabSave | undefined {
+    const index = this.wordDone ? this.index + 1 : this.index; // a spelled word is finished, even mid-finish
+    if (index >= this.words.length) return undefined;
+    return { order: this.words.map((w) => w.id), index, wrongTiles: [...this.wrongTiles] };
   }
 
   get word(): VocabWord | undefined {

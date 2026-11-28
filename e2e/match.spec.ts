@@ -185,15 +185,32 @@ test("a finished game is saved on the device, with its mix-ups, and goes into th
   expect(backup.kanaProgress).toHaveLength(1);
 });
 
-test("leaving mid-game asks with two pictures", async ({ page }) => {
+test("home leaves at once; the same stone carries on where it stopped, even after the app is closed", async ({ page }) => {
   await startGame(page);
+  const first = await ready(page, 0);
+  await tile(page, first).click();
+  const second = await ready(page, 1);
+  await tile(page, await wrongTile(page, second)).click(); // a wrong tap in round 2, then leave
+  await expect(screen(page)).toHaveAttribute("data-state", "await", { timeout: 10_000 });
+  const board = await positions(page);
   await page.getByRole("button", { name: "Home" }).click();
-  await page.getByRole("button", { name: "Keep playing" }).click();
-  await expect(page.locator(".modal-back")).toHaveCount(0);
-  await expect(screen(page)).toBeVisible();
-  await page.getByRole("button", { name: "Home" }).click();
-  await page.getByRole("button", { name: "Leave" }).click();
+  await expect(page.locator(".modal-back")).toHaveCount(0); // no question asked
   await expect(page.getByTestId("go-listen")).toBeVisible();
+  expect(await readStore(page, "matchResults")).toBeUndefined(); // not a finished game
+  await page.reload(); // closed and opened again
+  await page.getByTestId("go-listen").click();
+  await page.locator('[data-testid=stone][data-set="class-1"]').click({ force: true });
+  await expect(screen(page)).toHaveAttribute("data-round", "1");
+  expect(await positions(page)).toEqual(board); // the same board
+  await expect(page.locator(".match-tray .pebble")).toHaveCount(1);
+  await expect(tile(page, first)).toHaveClass(/gone/);
+  expect(await ready(page, 1)).toBe(second); // still asking for the same kana
+  // Round 2 already had a wrong tap, so it isn't a first-pick hit: 7 at best.
+  await tile(page, second).click();
+  for (let r = 2; r < 8; r++) await tile(page, await ready(page, r)).click();
+  await expect(screen(page)).toHaveAttribute("data-state", "results", { timeout: 20_000 });
+  await expect.poll(() => readStore(page, "matchResults")).toEqual([expect.objectContaining({ setId: "class-1", hits: 7 })]);
+  expect(await readStore(page, "inProgress")).toEqual({}); // finished: nothing left to carry on
 });
 
 const stone = (page: Page, id: string) => page.locator(`[data-testid=stone][data-set="${id}"]`);
@@ -288,7 +305,6 @@ test("the very first game opens with the short English intro only (no Japanese i
   await ready(page, 0); // then the preview, then round 1
   expect(fetched).not.toContain("intro-ja.mp3");
   await page.getByRole("button", { name: "Home" }).click();
-  await page.getByRole("button", { name: "Leave" }).click();
   await page.getByTestId("go-listen").click();
   await page.locator('[data-testid=stone][data-set="class-1"]').click({ force: true });
   await expect(screen(page)).toBeVisible();

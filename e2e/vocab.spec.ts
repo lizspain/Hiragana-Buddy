@@ -306,14 +306,27 @@ test("stage 2B: はし shows both pictures and says bridge then chopsticks, at t
   await expect.poll(() => readStore(page, "vocabResults")).toEqual([expect.objectContaining({ profileId: "p1", stageId: "2B", cleanWords: 8, stars: 3 })]);
 });
 
-test("a game left unfinished is not saved", async ({ page }) => {
+test("home leaves at once; the same stage carries on where it stopped, even after the app is closed", async ({ page }) => {
   await startGame(page);
-  await spellByTap(page, 0);
-  await ready(page, 1);
+  const firstWord = await spellByTap(page, 0);
+  const word = await ready(page, 1);
+  const extra = (await tiles(page).locator(".match-tile").evaluateAll((els, w) => els.map((e) => (e as HTMLElement).dataset.kana!).find((k) => !w.includes(k)), word))!;
+  await tile(page, extra).click(); // a wrong tile on word 2, then leave
+  await expect(game(page)).toHaveAttribute("data-state", "await", { timeout: 10_000 });
   await page.getByRole("button", { name: "Home" }).click();
-  await page.getByRole("button", { name: "Leave" }).click();
+  await expect(page.locator(".modal-back")).toHaveCount(0); // no question asked
   await expect(page.getByTestId("go-vocab")).toBeVisible();
-  expect(await readStore(page, "vocabResults")).toBeUndefined();
+  expect(await readStore(page, "vocabResults")).toBeUndefined(); // not a finished game
+  await page.reload(); // closed and opened again
+  await page.getByTestId("go-vocab").click();
+  await stone(page, "1A").click({ force: true });
+  expect(await ready(page, 1)).toBe(word); // the same word, after the same first one
+  await expect(page.locator(".match-tray .slot").first()).toHaveAttribute("data-clean", "true");
+  await expect(page.locator(".match-tray .pebble")).toHaveCount(1);
+  expect(firstWord).not.toBe(word);
+  // Word 2 already had a wrong tile: spelled now, its pebble is not gold.
+  for (const k of word) await tile(page, k).click();
+  await expect(page.locator(".match-tray .slot").nth(1)).toHaveAttribute("data-clean", "false", { timeout: 15_000 });
 });
 
 // ---------- the stage path ----------
@@ -396,7 +409,6 @@ test("first visit: the practice word つき, with a hand showing tap then drag; 
   await ready(page, 0); // the real game's first word
   // Only once.
   await page.getByRole("button", { name: "Home" }).click();
-  await page.getByRole("button", { name: "Leave" }).click();
   await page.getByTestId("go-vocab").click();
   await stone(page, "1A").click({ force: true });
   await expect(game(page)).toHaveAttribute("data-practice", "false");
