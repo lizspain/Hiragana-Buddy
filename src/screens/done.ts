@@ -8,11 +8,15 @@ import { pageBurst } from "../ui/burst";
 import { dance } from "../ui/dance";
 import { h, ICON, iconButton, quiet, stars } from "../ui/dom";
 import { getSettings } from "../store";
+import { letterSize, MAX_LETTER } from "./fit-letters";
 
 export function drawingCanvas(strokes: Pt[][], color: string, cls = "my-letter"): HTMLCanvasElement {
   const c = h("canvas", { class: cls });
+  let painted = -1;
   const paint = () => {
     const size = c.clientWidth || 120;
+    if (size === painted) return;
+    painted = size;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     c.width = c.height = Math.round(size * dpr);
     const ctx = c.getContext("2d")!;
@@ -36,6 +40,8 @@ export function drawingCanvas(strokes: Pt[][], color: string, cls = "my-letter")
     for (const s of strokes) traceSmooth(ctx, s.map(([x, y]) => [x * size, y * size] as Pt));
   };
   requestAnimationFrame(paint);
+  // Redraw sharp when the letter is resized (the summary screen fits letters to the window).
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => c.isConnected && paint()).observe(c);
   return c;
 }
 
@@ -82,10 +88,37 @@ export function doneScreen(nav: Nav, r: WordResult): Screen {
     ),
   );
 
+  // The letters get the height the octopus, stars and buttons leave free.
+  const fitLetters = () => {
+    const body = myWord.parentElement;
+    if (!body) return;
+    el.classList.remove("scroll");
+    const rowGap = parseFloat(getComputedStyle(body).rowGap) || 0;
+    let used = rowGap * (body.children.length - 1);
+    for (const c of Array.from(body.children) as HTMLElement[]) {
+      if (c === myWord) continue;
+      const m = getComputedStyle(c);
+      used += c.offsetHeight + parseFloat(m.marginTop) + parseFloat(m.marginBottom);
+    }
+    const gap = window.innerHeight < 600 ? 10 : 14;
+    const w = Math.min(900, body.clientWidth);
+    const max = Math.min(MAX_LETTER, Math.max(72, window.innerWidth * 0.22));
+    const tile = myWord.firstElementChild as HTMLElement | null;
+    const frame = tile ? tile.offsetWidth - (tile.firstElementChild as HTMLElement).offsetWidth : 0;
+    myWord.style.setProperty("--letter-gap", `${gap}px`);
+    const size = letterSize(word.length, w, body.clientHeight - used, gap, max, frame);
+    // Too short a screen even for small letters (a phone on its side): scroll, as before.
+    el.classList.toggle("scroll", !size);
+    myWord.style.setProperty("--letter", `${size || 64}px`);
+  };
+  const fitObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fitLetters) : null;
+
   let stopBurst = () => {};
   return {
     el,
     mounted() {
+      fitLetters();
+      fitObserver?.observe(el);
       fanfare();
       // The burst comes from the last star earned, once it has filled with gold
       // (stars pop in one after another: styles star-in, 0.35 s apart, 0.6 s each).
@@ -104,6 +137,7 @@ export function doneScreen(nav: Nav, r: WordResult): Screen {
       timers.push(window.setTimeout(() => praise(), 2000));
     },
     destroy() {
+      fitObserver?.disconnect();
       timers.forEach(clearTimeout);
       stopBurst();
       octo.stop();

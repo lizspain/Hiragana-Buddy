@@ -1528,21 +1528,62 @@ body[data-screen="write"] {
 
 /* ---------- done ---------- */
 
+/* Exactly one screen tall, so Home is never cut off (iPad landscape, Nov
+   2026): the octopus and stars shrink with the height, and the drawn letters
+   take what is left (fitLetters in screens/done.ts sets --letter). */
+.screen.done {
+  height: 100dvh;
+  overflow: hidden;
+}
+
 .done-body {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: clamp(6px, 1.8dvh, 16px);
+}
+
+.screen.done.scroll {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+.screen.done.scroll .done-body,
+.screen.done.scroll .my-word {
+  flex: none;
+}
+
+.done-body > * {
+  flex: none;
+}
+
+.done .dance {
+  width: clamp(80px, min(34vw, 22dvh), 190px);
+}
+
+.done .stars.big .star {
+  width: clamp(44px, min(18vw, 11dvh), 110px);
+  height: clamp(44px, min(18vw, 11dvh), 110px);
+}
+
+.done-body > .my-word {
+  flex: 0 1 auto;
+  min-height: 0;
+  align-self: stretch;
 }
 
 .my-word {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px;
+  align-content: center;
+  gap: var(--letter-gap, 14px);
   max-width: 900px;
+  margin: 0 auto;
 }
 
 .my-letter-wrap {
@@ -1556,8 +1597,8 @@ body[data-screen="write"] {
 
 .my-letter {
   display: block;
-  width: clamp(72px, 22vw, 150px);
-  height: clamp(72px, 22vw, 150px);
+  width: var(--letter, clamp(72px, 22vw, 150px));
+  height: var(--letter, clamp(72px, 22vw, 150px));
 }
 
 .done-corners {
