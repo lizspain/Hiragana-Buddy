@@ -367,10 +367,10 @@ Children in Japan usually say オレンジ for orange, but that is katakana, whi
 | うさぎ | rabbit   | 3    |
 | ぞう   | elephant | 2    |
 | さる   | monkey   | 2    |
-| かえる | frog     | 3    |
+| さかな | fish     | 3    |
 | ぶた   | pig      | 2    |
 
-None of these repeat an animal from the class lists (うし, うま, くま, さめ, かめ, しか, たつ). *(Nov 2026: the picture sheet drew a frog where this list had さかな, fish, so the word is かえる. It also avoids さかな sitting next to さめ, shark, from stage 2A.)*
+None of these repeat an animal from the class lists (うし, うま, くま, さめ, かめ, しか, たつ). さかな (fish) is a different word from さめ (shark) in stage 2A, though both start with さ.
 
 ### Rule changes for theme stages
 

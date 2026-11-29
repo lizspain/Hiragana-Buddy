@@ -113,7 +113,7 @@ the engine got backwards for standard Tokyo pitch: かみ (it said "god"), み�
   together when 2B reaches 3 stars (`opensAfter`); the mascot goes to the first
   without 3 stars. A theme stage's extra tile comes from its own words' kana.
   Tiles size for the stage's longest word (`--n`), so 5 tiles fit a phone.
-  The animals sheet has a frog where the spec had さかな, so the word is かえる.
+  The first animals sheet drew a frog; Liz sent a new one with the fish, さかな.
   The shapes and animals sheets are cut with a margin and keep only each
   cell's own drawing (the elephant's trunk and the monkey's tail cross their
   cells). Colour splats are SVGs drawn by scripts/make-colour-pictures.mjs.

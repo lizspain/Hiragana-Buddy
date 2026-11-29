@@ -73,7 +73,7 @@
     { "id": "usagi", "kana": ["う", "さ", "ぎ"], "meaning": "rabbit", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 4, "senses": [{ "picture": "usagi.webp", "clip": "usagi.mp3" }] },
     { "id": "zou", "kana": ["ぞ", "う"], "meaning": "elephant", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 5, "senses": [{ "picture": "zou.webp", "clip": "zou.mp3" }] },
     { "id": "saru", "kana": ["さ", "る"], "meaning": "monkey", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 6, "senses": [{ "picture": "saru.webp", "clip": "saru.mp3" }] },
-    { "id": "kaeru", "kana": ["か", "え", "る"], "meaning": "frog", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 7, "senses": [{ "picture": "kaeru.webp", "clip": "kaeru.mp3" }] },
+    { "id": "sakana", "kana": ["さ", "か", "な"], "meaning": "fish", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 7, "senses": [{ "picture": "sakana.webp", "clip": "sakana.mp3" }] },
     { "id": "buta", "kana": ["ぶ", "た"], "meaning": "pig", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 8, "senses": [{ "picture": "buta.webp", "clip": "buta.mp3" }] }
   ]
 }

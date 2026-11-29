@@ -27,8 +27,7 @@ describe("the word list", () => {
     expect(VOCAB_STAGES[3].words.map((w) => w.kana.join(""))).toEqual(["うみ", "しか", "とまと", "こま", "はし", "はさみ", "かさ", "した"]);
     expect(VOCAB_STAGES[4].words.map((w) => w.kana.join(""))).toEqual(["あか", "だいだい", "きいろ", "みどり", "あお", "むらさき", "くろ", "しろ"]);
     expect(VOCAB_STAGES[5].words.map((w) => w.kana.join(""))).toEqual(["まる", "しかく", "さんかく", "ほし", "せん", "はこ", "たま", "わ"]);
-    // The animals sheet drew a frog where the spec had a fish, so the word is かえる (Nov 2026).
-    expect(VOCAB_STAGES[6].words.map((w) => w.kana.join(""))).toEqual(["いぬ", "ねこ", "とり", "うさぎ", "ぞう", "さる", "かえる", "ぶた"]);
+    expect(VOCAB_STAGES[6].words.map((w) => w.kana.join(""))).toEqual(["いぬ", "ねこ", "とり", "うさぎ", "ぞう", "さる", "さかな", "ぶた"]);
     expect(VOCAB_STAGES.filter((s) => s.kind === "theme").every((s) => s.branch === "2B")).toBe(true);
   });
 
