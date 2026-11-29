@@ -216,12 +216,22 @@ const MAX_TAIL_S = 0.06;
  * (むらさき said "murasa", Liz, Nov 28). Kana keep the short tail above.
  */
 const WORD_TAIL_S = 0.35;
+/**
+ * A word's first consonant can build up slowly: the s of さる rose from 40 dB
+ * under the peak and the trim kept only its sharp end, so さる was heard as
+ * "taru" (Liz, Nov 28). Words that start with a hiss (s, sh, z, ts, ch, j, f)
+ * keep their lead-in from this lower level, still no further back than
+ * MAX_LEAD_S. Others keep the usual edge: before a vowel or m, the quiet
+ * lead-in is breath, and an "h" before a vowel is what the spec cuts.
+ */
+const WORD_LEAD_DB = -42;
+const HISS_START = new Set([..."さしすせそざじずぜぞつちぢづふ"]);
 
 /**
  * Cut the sound out of the engine's output, fade its edges, put exactly
  * PAD_S of silence each side, then set its loudness.
  */
-function processClip(d: Float32Array, warn: (w: string) => void): { pcm: Float32Array; gainDb: number } {
+function processClip(d: Float32Array, warn: (w: string) => void, hissStart = false): { pcm: Float32Array; gainDb: number } {
   const w = Math.floor(RATE * 0.005);
   const rms: number[] = [];
   let peak = 0;
@@ -242,7 +252,15 @@ function processClip(d: Float32Array, warn: (w: string) => void): { pcm: Float32
   if (last === rms.length - 1) warn("sound runs to the very end of the input (clipped?)");
   const maxLead = Math.round(MAX_LEAD_S / 0.005);
   const maxTail = Math.round(MAX_TAIL_S / 0.005);
-  for (let n = 0; first > 0 && rms[first - 1] > edge && n < maxLead; n++) first--;
+  if (hissStart) {
+    const lead = peak * 10 ** (WORD_LEAD_DB / 20);
+    const start = Math.max(0, first - maxLead);
+    for (let j = start; j < first; j++)
+      if (rms[j] > lead) {
+        first = j;
+        break;
+      }
+  } else for (let n = 0; first > 0 && rms[first - 1] > edge && n < maxLead; n++) first--;
   if (WORDS) {
     const end = Math.min(rms.length - 1, last + Math.round(WORD_TAIL_S / 0.005));
     for (let j = end; j > last; j--)
@@ -377,7 +395,7 @@ async function wordsMain() {
         accents[s.clip] = accent;
         process.stdout.write(w.kana.join("") + " ");
       }
-      const { pcm } = processClip(decode(raw(s.clip)), warn);
+      const { pcm } = processClip(decode(raw(s.clip)), warn, HISS_START.has(w.kana[0]));
       encodeMp3(pcm, join(OUT_DIR, s.clip));
     }
   }
