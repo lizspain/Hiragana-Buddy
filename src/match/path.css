@@ -161,32 +161,6 @@
   --wander: -0.75;
 }
 
-/* A side branch (Look & Write's theme stages): its stones side by side on a
-   sandy patch below the stone it comes off, opening together. */
-.stone-spot.branch {
-  --wander: 0;
-  gap: clamp(8px, 2.5vw, 18px);
-  align-items: flex-start;
-  padding: clamp(10px, 2vw, 16px) clamp(8px, 2vw, 16px) 14px;
-  margin-inline: auto;
-  border-radius: 40px;
-  background: rgb(214 190 156 / 30%);
-  border: 3px dashed rgb(160 128 96 / 35%);
-}
-
-.branch-spot {
-  position: relative;
-  display: flex;
-}
-
-.branch-spot.unseen {
-  display: none;
-}
-
-.stone-spot.branch .stone {
-  width: clamp(92px, 25vw, 124px);
-}
-
 /* Little pebbles between stones, like a path. */
 .stone-spot + .stone-spot::before {
   content: "";

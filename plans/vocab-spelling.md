@@ -108,8 +108,8 @@ the engine got backwards for standard Tokyo pitch: かみ (it said "god"), み�
   the same in every game (Liz, Nov 28).
 - Theme stages, Colours, Shapes and Animals (spec "Expansion stages", Nov 28):
   stage ids `colours`, `shapes`, `animals` (not 3A–3C, so class set 3 can
-  have those), `set: 0`, `kind: "theme"`, `branch: "2B"`. They follow 2B in
-  path order, sit side by side in one row on a sandy patch below it, and open
+  have those), `set: 0`, `kind: "theme"`, `branch: "2B"`. They follow 2B as
+  three more stones along the path (Liz: not side by side), and open
   together when 2B reaches 3 stars (`opensAfter`); the mascot goes to the first
   without 3 stars. A theme stage's extra tile comes from its own words' kana.
   Tiles size for the stage's longest word (`--n`), so 5 tiles fit a phone.

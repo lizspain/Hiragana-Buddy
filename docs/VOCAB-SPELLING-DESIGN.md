@@ -317,9 +317,9 @@ Three theme stages extend the game beyond the class lists: Colours, Shapes and A
 
 ### Where they sit
 
-- The three stones sit on a side branch of the path, below the main path, so future class sets can keep extending the main path.
+- The three stones follow 2B along the path, one after another like the class stones: Colours, Shapes, then Animals. *(Liz, Nov 2026: separate stones along the path, not side by side on a branch.)*
 
-- The branch opens when stage 2B first reaches 3 stars. The three theme stones then open together, in any order, because they don't build on each other.
+- They open when stage 2B first reaches 3 stars. The three theme stones open together and can be played in any order, because they don't build on each other.
 
 - The parent switch Unlock whole path opens them too.
 
@@ -378,7 +378,7 @@ None of these repeat an animal from the class lists (うし, うま, くま, さ
 
 - **Validation:** theme stages skip the "kana within the class sets" check and allow 1–4 kana per word.
 
-- **Data:** each stage gets kind: "class" \| "theme" and a branch field, so the path knows where to draw it.
+- **Data:** each stage gets kind: "class" \| "theme" and a branch field: the class stage they follow on the path and that opens them.
 
 - **Audio:** 23 more word clips with VOICEVOX:四国めたん (わ plays its kana clip, like the other one-kana words), reviewed with the others. The pitch is set by hand where VOICEVOX guessed it wrong for standard Tokyo speech: あか falls; きいろ, ほし, はこ and たま rise.
 

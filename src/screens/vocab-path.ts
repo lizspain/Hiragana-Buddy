@@ -2,8 +2,8 @@
 // "Unlocking", "Expansion stages"). 1A → 1B → 2A → 2B, each stone showing its
 // first word's picture and the best stars earned. 1A is open from the start; a
 // stage opens when the one before has a best of 3 stars, or when a grown-up
-// unlocks the whole path. Colours, Shapes and Animals sit side by side on a
-// branch below 2B and open together when 2B reaches 3 stars. Independent of Listen & Match. The stones, mascot and arrival
+// unlocks the whole path. Colours, Shapes and Animals follow 2B as three more
+// stones along the path; they open together when 2B reaches 3 stars. Independent of Listen & Match. The stones, mascot and arrival
 // animations are the shared stone path.
 
 import "../vocab/vocab.css";
@@ -22,7 +22,6 @@ export function vocabPathScreen(nav: Nav, arrival?: PathArrival): Screen {
       best: vocabBestStars,
       unlockAll: getSettings().vocabUnlockPath,
       opensAfter: (id) => opensAfter(VOCAB_STAGES, id),
-      branchOf: (id) => stageById(id)?.branch ?? null,
       play: (id) => nav.vocab(id),
       name: (id) => (stageById(id)?.kind === "theme" ? `${id} stage` : `stage ${id}`),
       testId: "vocab-path",

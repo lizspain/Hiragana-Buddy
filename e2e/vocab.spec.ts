@@ -456,7 +456,7 @@ test("every word has its picture: all 57 files load at 512 px", async ({ page })
 
 const CLASS_DONE = ["1A", "1B", "2A"].map((id) => result(id, 3));
 
-test("theme stages are hidden until 2B has 3 stars, then sit side by side on a branch below it", async ({ page }) => {
+test("theme stages are hidden until 2B has 3 stars, then follow it as three stones along the path", async ({ page }) => {
   await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 2)]);
   await page.getByTestId("go-vocab").click();
   for (const id of ["colours", "shapes", "animals"]) await expect(stone(page, id)).toBeHidden();
@@ -469,10 +469,10 @@ test("theme stages are hidden until 2B has 3 stars, then sit side by side on a b
     await expect(stone(page, id)).toHaveAttribute("data-open", "true");
     boxes.push((await stone(page, id).boundingBox())!);
   }
+  // One after another down the path, below 2B, like the class stones (Liz: not side by side).
   const b2 = (await stone(page, "2B").boundingBox())!;
-  expect(boxes.every((b) => b.y > b2.y + b2.height)).toBe(true); // below 2B
-  expect(Math.abs(boxes[0].y - boxes[2].y)).toBeLessThan(4); // one row
-  expect(boxes[0].x < boxes[1].x && boxes[1].x < boxes[2].x).toBe(true);
+  const tops = [b2, ...boxes].map((b) => b.y);
+  for (let i = 1; i < tops.length; i++) expect(tops[i]).toBeGreaterThan(tops[i - 1] + b2.height * 0.8);
   for (const b of boxes) expect(b.x + b.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await expect(stone(page, "colours").locator("img.stone-picture")).toHaveAttribute("src", "vocab/aka.svg");
   await expect(stone(page, "colours")).toHaveClass(/current/); // the mascot waits on the first theme stone

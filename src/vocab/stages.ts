@@ -1,8 +1,8 @@
 // Look & Write: the word list and its stages (docs/VOCAB-SPELLING-DESIGN.md
 // "Words and stages", "Expansion stages"). Each class set's 16 words become
 // two stages of 8, in worksheet order. Theme stages (Colours, Shapes, Animals)
-// are 8 words each on a side branch off a class stage: they open together when
-// that stage reaches 3 stars. The list is checked when the module loads in
+// are 8 words each, following a class stage on the path: they open together
+// when that stage reaches 3 stars. The list is checked when the module loads in
 // development and by the unit tests.
 
 import raw from "../../data/vocab-words.json";
@@ -31,7 +31,7 @@ export interface VocabWord {
   stage: string;
   /** Theme words only. */
   kind?: "theme";
-  /** Theme words only: the class stage their branch comes off. */
+  /** Theme words only: the class stage they follow on the path, which opens them. */
   branch?: string;
   order: number;
   senses: VocabSense[];
@@ -41,7 +41,7 @@ export interface VocabStage {
   id: string;
   set: number;
   kind: StageKind;
-  /** Theme stages: the class stage their branch comes off (and that opens them). */
+  /** Theme stages: the class stage they follow on the path (and that opens them). */
   branch?: string;
   /** In worksheet order. */
   words: VocabWord[];
@@ -103,7 +103,7 @@ export function validateWords(words: readonly VocabWord[]): string[] {
 
 /**
  * Stages in path order (1A, 1B, 2A, 2B …), each with its words in worksheet
- * order. Theme stages follow the class stage their branch comes off, in list order.
+ * order. Theme stages follow their `branch` class stage, in list order.
  */
 export function buildStages(words: readonly VocabWord[]): VocabStage[] {
   const make = (id: string): VocabStage => {

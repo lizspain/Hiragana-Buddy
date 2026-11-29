@@ -45,8 +45,6 @@ export interface PathSpec {
   testId: string;
   /** The stone that must reach 3 stars before this one opens (default: the one before; null: always open). */
   opensAfter?: (id: string, i: number) => string | null;
-  /** Stones on a side branch: the id of the stone the branch comes off. A branch's stones sit side by side below it. */
-  branchOf?: (id: string) => string | null;
   /** Anything above the path (Listen & Match's My word row). Stones it makes get `stone(...)`. */
   top?: (tools: PathTools) => HTMLElement | null;
   home: () => void;
@@ -110,35 +108,15 @@ export function stonePath(spec: PathSpec, arrival?: PathArrival): Screen {
     );
     stoneEls.set(s.id, b);
     // Not open yet: not shown (it appears when the stone before reaches 3 stars).
-    if (spec.branchOf?.(s.id)) return h("div", { class: s.open ? "branch-spot" : "branch-spot unseen" }, b);
     return h("li", { class: s.open ? "stone-spot" : "stone-spot unseen", style: `--i:${i}` }, b);
   }
 
-  /** Main stones in a column; a branch's stones side by side in one row after the stone it comes off. */
-  function trailItems(states: StoneState[]): HTMLElement[] {
-    const out: HTMLElement[] = [];
-    const rows = new Map<string, HTMLElement>();
-    states.forEach((s, i) => {
-      const from = spec.branchOf?.(s.id);
-      const el = pathStone(s, i);
-      if (!from) return void out.push(el);
-      let row = rows.get(from);
-      if (!row) {
-        row = h("li", { class: "stone-spot branch unseen", "data-branch": from });
-        rows.set(from, row);
-        out.push(row);
-      }
-      row.appendChild(el);
-      if (s.open) row.classList.remove("unseen");
-    });
-    return out;
-  }
 
   const top = spec.top?.({ shown, best: real, starSlots, register: (id, b) => stoneEls.set(id, b) }) ?? null;
 
   // ---------- the path ----------
 
-  const trail = h("ol", { class: "trail" }, trailItems(before));
+  const trail = h("ol", { class: "trail" }, before.map(pathStone));
   const buddy = mascot("path-mascot");
   const placeBuddy = (i: number) => stoneEls.get(ids[i])!.parentElement!.appendChild(buddy);
   const markCurrent = (i: number) => {
@@ -226,7 +204,6 @@ export function stonePath(spec: PathSpec, arrival?: PathArrival): Screen {
       b.dataset.open = "true";
       b.setAttribute("aria-label", `Play ${spec.name(ids[i], i)}`);
       b.parentElement!.classList.remove("unseen");
-      b.closest(".stone-spot")?.classList.remove("unseen"); // a branch row appears with its first stone
       b.classList.add("appearing");
       b.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
       await wait(reducedMotion() ? 320 : 620);
