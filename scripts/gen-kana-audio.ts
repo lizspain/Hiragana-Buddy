@@ -209,6 +209,13 @@ const EDGE_DB = -32;
 /** … but no further than this. Past it is the engine's inhale or trailing breath, which the spec cuts. */
 const MAX_LEAD_S = 0.15;
 const MAX_TAIL_S = 0.06;
+/**
+ * A word's last mora can be soft and low: the き of むらさき, the く of さんかく,
+ * after a silent "k" closure. Within this long after the loud part, the last
+ * sound above EDGE_DB is kept, gaps and all, so the word is never cut short
+ * (むらさき said "murasa", Liz, Nov 28). Kana keep the short tail above.
+ */
+const WORD_TAIL_S = 0.35;
 
 /**
  * Cut the sound out of the engine's output, fade its edges, put exactly
@@ -236,7 +243,14 @@ function processClip(d: Float32Array, warn: (w: string) => void): { pcm: Float32
   const maxLead = Math.round(MAX_LEAD_S / 0.005);
   const maxTail = Math.round(MAX_TAIL_S / 0.005);
   for (let n = 0; first > 0 && rms[first - 1] > edge && n < maxLead; n++) first--;
-  for (let n = 0; last < rms.length - 1 && rms[last + 1] > edge && n < maxTail; n++) last++;
+  if (WORDS) {
+    const end = Math.min(rms.length - 1, last + Math.round(WORD_TAIL_S / 0.005));
+    for (let j = end; j > last; j--)
+      if (rms[j] > edge) {
+        last = j;
+        break;
+      }
+  } else for (let n = 0; last < rms.length - 1 && rms[last + 1] > edge && n < maxTail; n++) last++;
 
   const sound = d.slice(first * w, (last + 1) * w);
   const fade = Math.round(FADE_S * RATE);
