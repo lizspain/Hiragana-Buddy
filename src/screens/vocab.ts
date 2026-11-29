@@ -109,7 +109,7 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
       "data-stage": stage.id,
       "data-index": "0",
       "data-practice": String(practicing),
-      // Tiles are sized for the stage's longest word, so 5 tiles (だいだい + the extra) fit a phone.
+      // Tiles are sized for the stage's longest word, so 5 tiles (むらさき + the extra) fit a phone.
       style: `--n:${Math.max(4, ...stage.words.map((w) => w.kana.length + 1))}`,
     },
     // The top bar holds only navigation; the game's own tray sits under it (Liz, Nov 2026).

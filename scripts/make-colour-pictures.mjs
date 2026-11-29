@@ -13,7 +13,7 @@ const OUTLINE = "#1c1917"; // the app's ink, like the drawn pictures' outlines
 /** The colour for each word: plain crayon colours a child would name. */
 const COLOURS = {
   aka: "#e53935", // red
-  daidai: "#fb8c00", // orange
+  chairo: "#8d5a2b", // brown (orange, だいだい, is out until the teacher picks a word: Liz, Nov 28)
   kiiro: "#fdd835", // yellow
   midori: "#43a047", // green
   ao: "#1e88e5", // blue

@@ -26,7 +26,7 @@ Listen & Match teaches one sound for one kana. This game is the next step: sever
 
 - A native speaker approves every word clip, including the pitch of the two-meaning words.
 
-**Out of scope for v1:** words longer than three kana (except だいだい, むらさき and さんかく in the theme stages), katakana words, typing or handwriting the word, timers, and links into the writing game.
+**Out of scope for v1:** words longer than three kana (except ちゃいろ, むらさき and さんかく in the theme stages), katakana words, typing or handwriting the word, timers, and links into the writing game.
 
 ## Words and stages
 
@@ -330,7 +330,7 @@ Three theme stages extend the game beyond the class lists: Colours, Shapes and A
 | Word     | Meaning | Kana |
 |----------|---------|------|
 | あか     | red     | 2    |
-| だいだい | orange  | 4    |
+| ちゃいろ | brown   | 4    |
 | きいろ   | yellow  | 3    |
 | みどり   | green   | 3    |
 | あお     | blue    | 2    |
@@ -338,7 +338,9 @@ Three theme stages extend the game beyond the class lists: Colours, Shapes and A
 | くろ     | black   | 2    |
 | しろ     | white   | 2    |
 
-Children in Japan usually say オレンジ for orange, but that is katakana, which the app doesn't teach. だいだい is the hiragana colour word, as in だいだいいろ on crayon boxes. だいだい and むらさき have 4 kana, so they show 5 tiles.
+ちゃいろ and むらさき have 4 kana (ちゃいろ's small ゃ is its own tile), so they show 5 tiles.
+
+*Orange (Liz, Nov 28): brown, ちゃいろ, stands in for now while Liz asks the teacher. Children in Japan usually say オレンジ, but that is katakana, which the app doesn't teach; the hiragana colour word だいだい (as in だいだいいろ on crayon boxes) is less familiar.*
 
 **Pictures are drawn in code, not generated.** Each colour is a large paint splat in the exact colour, with a thick dark outline, so the colour is always true. On the stage's stone and in its preview, the colours run in the order listed above. White sits on a light cream background with a dark outline so it shows.
 
@@ -355,7 +357,7 @@ Children in Japan usually say オレンジ for orange, but that is katakana, whi
 | たま     | ball     | 2    |
 | わ       | ring     | 1    |
 
-さんかく has 4 kana, like だいだい and むらさき in Colours. These are too basic to leave out, so stage validation allows up to 4 kana in theme stages, and these words show 5 tiles.
+さんかく has 4 kana, like ちゃいろ and むらさき in Colours. These are too basic to leave out, so stage validation allows up to 4 kana in theme stages, and these words show 5 tiles.
 
 ### Animals
 

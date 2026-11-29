@@ -509,6 +509,6 @@ test("Colours: a 4-kana word shows 4 slots and 5 tiles, all on screen, and spell
     }
     for (const k of word) await tile(page, k).click();
   }
-  expect(long).toBe(2); // だいだい and むらさき
+  expect(long).toBe(2); // ちゃいろ and むらさき
   await expect(game(page)).toHaveAttribute("data-stars", "3", { timeout: 20_000 });
 });

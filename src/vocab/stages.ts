@@ -51,7 +51,7 @@ export interface VocabStage {
 
 export const WORDS_PER_STAGE = 8;
 export const MAX_WORD_KANA = 3;
-/** だいだい, むらさき and さんかく are too basic to leave out. */
+/** ちゃいろ, むらさき and さんかく are too basic to leave out. */
 export const MAX_THEME_WORD_KANA = 4;
 
 /** Class set n's kana (1-based), from the same cards Listen & Match uses. */

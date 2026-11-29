@@ -52,7 +52,7 @@
     { "id": "kasa", "kana": ["か", "さ"], "meaning": "umbrella", "set": 2, "stage": "2B", "order": 7, "senses": [{ "picture": "kasa.webp", "clip": "kasa.mp3" }] },
     { "id": "shita", "kana": ["し", "た"], "meaning": "down", "set": 2, "stage": "2B", "order": 8, "senses": [{ "picture": "shita.webp", "clip": "shita.mp3", "accent": 2, "pitch": "low-high (down; tongue drops after)" }] },
     { "id": "aka", "kana": ["あ", "か"], "meaning": "red", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 1, "senses": [{ "picture": "aka.svg", "clip": "aka.mp3", "accent": 1 }] },
-    { "id": "daidai", "kana": ["だ", "い", "だ", "い"], "meaning": "orange", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 2, "senses": [{ "picture": "daidai.svg", "clip": "daidai.mp3" }] },
+    { "id": "chairo", "kana": ["ち", "ゃ", "い", "ろ"], "meaning": "brown", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 2, "senses": [{ "picture": "chairo.svg", "clip": "chairo.mp3" }] },
     { "id": "kiiro", "kana": ["き", "い", "ろ"], "meaning": "yellow", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 3, "senses": [{ "picture": "kiiro.svg", "clip": "kiiro.mp3", "accent": 3 }] },
     { "id": "midori", "kana": ["み", "ど", "り"], "meaning": "green", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 4, "senses": [{ "picture": "midori.svg", "clip": "midori.mp3" }] },
     { "id": "ao", "kana": ["あ", "お"], "meaning": "blue", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 5, "senses": [{ "picture": "ao.svg", "clip": "ao.mp3" }] },

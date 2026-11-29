@@ -25,7 +25,7 @@ describe("the word list", () => {
     expect(VOCAB_STAGES[1].words.map((w) => w.kana.join(""))).toEqual(["みみ", "つみき", "かみ", "かき", "かめ", "みて", "つきみ", "つめ"]);
     expect(VOCAB_STAGES[2].words.map((w) => w.kana.join(""))).toEqual(["は", "あし", "さめ", "うし", "うま", "くま", "うた", "あめ"]);
     expect(VOCAB_STAGES[3].words.map((w) => w.kana.join(""))).toEqual(["うみ", "しか", "とまと", "こま", "はし", "はさみ", "かさ", "した"]);
-    expect(VOCAB_STAGES[4].words.map((w) => w.kana.join(""))).toEqual(["あか", "だいだい", "きいろ", "みどり", "あお", "むらさき", "くろ", "しろ"]);
+    expect(VOCAB_STAGES[4].words.map((w) => w.kana.join(""))).toEqual(["あか", "ちゃいろ", "きいろ", "みどり", "あお", "むらさき", "くろ", "しろ"]);
     expect(VOCAB_STAGES[5].words.map((w) => w.kana.join(""))).toEqual(["まる", "しかく", "さんかく", "ほし", "せん", "はこ", "たま", "わ"]);
     expect(VOCAB_STAGES[6].words.map((w) => w.kana.join(""))).toEqual(["いぬ", "ねこ", "とり", "うさぎ", "ぞう", "さる", "さかな", "ぶた"]);
     expect(VOCAB_STAGES.filter((s) => s.kind === "theme").every((s) => s.branch === "2B")).toBe(true);
@@ -48,7 +48,7 @@ describe("the word list", () => {
 
   it("uses each stage's own class set for the extra tile; a theme stage, its own words' kana", () => {
     expect(VOCAB_STAGES.slice(0, 4).map((s) => s.setKana.join(""))).toEqual(["かてくみきつため", "かてくみきつため", "しまうはあこさと", "しまうはあこさと"]);
-    expect(stageById("colours")!.setKana.join("")).toBe("あかだいきろみどりおむらさくし");
+    expect(stageById("colours")!.setKana.join("")).toBe("あかちゃいろきみどりおむらさくし");
     for (const s of VOCAB_STAGES.filter((x) => x.kind === "theme")) for (const w of s.words) expect(s.setKana.some((k) => !w.kana.includes(k))).toBe(true);
   });
 });
