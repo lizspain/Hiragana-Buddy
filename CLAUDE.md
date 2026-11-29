@@ -6,12 +6,23 @@ name in hiragana, one character at a time. Full design doc: `docs/DESIGN.md`
 (read the relevant sections before each milestone). This file is the working
 summary; if the two disagree, ask before guessing.
 
+Second mini game, Listen & Match (hear a kana, tap its tile): design in
+`docs/LISTEN-MATCH.md`, build plan and decisions in `plans/sound-match.md`.
+The non-negotiables below apply to it too.
+
+Third mini game, Look & Write (see a picture, hear its word, spell it with
+kana tiles): design in `docs/VOCAB-SPELLING-DESIGN.md`, build plan and
+decisions in `plans/vocab-spelling.md`. Same non-negotiables.
+
 ## Non-negotiables
 
 - Never discouraging. No red, no X marks, no buzzers, no "wrong", no timers,
   no lives. Every finished word earns at least 1 star, unless "Oops" filled in
   every stroke of every letter: a letter the app traced itself gets 0 (agreed
   Nov 2026).
+- Show only the stars earned, everywhere (results, cards, chart, path
+  stones, home). Never draw empty or grey outlines for stars missed: 1 star
+  must not read as "1 out of 3" (playtest, Nov 2026).
 - Stroke order is enforced: only the next expected stroke can be accepted.
 - Ink appears under the finger on the next frame, in every phase.
 - 40 fps minimum, 60 target, on a mid-tier phone and a base iPad.

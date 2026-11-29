@@ -23,6 +23,9 @@ export const LINES = {
   together: en("Let's do it together!"),
   togetherDone: en("We did it together!"),
   movedOn: en("Oops. We'll try that one together another time."),
+  // Listen & Match, very first game only: Japanese first, then English. The
+  // Japanese line is rendered in the kana voice (scripts/gen-kana-audio.ts).
+  matchIntroEn: en("Listen, then tap the one you hear!"),
 } satisfies Record<string, Line>;
 
 export type LineId = keyof typeof LINES;
@@ -38,6 +41,17 @@ export function allOrderLines(maxStrokes = 4): Line[] {
   for (let e = 1; e < maxStrokes; e++) for (let d = e + 1; d <= maxStrokes; d++) out.push(orderLine(d, e));
   return out;
 }
+
+/**
+ * Kana that modern Japanese pronounces exactly like another kana. Their own
+ * clips are never played: they borrow the other kana's clip, so the voice
+ * can't teach a "wo" or a "dzu" that isn't there, and Listen & Match never
+ * puts both in one set.
+ */
+export const SOUNDS_LIKE: Readonly<Record<string, string>> = { を: "お", ぢ: "じ", づ: "ず" };
+
+/** The kana whose clip plays for `k`. */
+export const soundOf = (k: string): string => SOUNDS_LIKE[k] ?? k;
 
 /** Japanese vowel kana for ー, by the vowel of the mora before it. */
 export const VOWEL_OF: Record<string, string> = { a: "あ", i: "い", u: "う", e: "え", o: "お" };

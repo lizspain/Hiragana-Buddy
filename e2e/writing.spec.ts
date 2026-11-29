@@ -71,12 +71,18 @@ test("draw あ correctly with a mouse in all three phases → 3 stars", async ({
   await page.waitForTimeout(350);
   expect(await frame()).not.toBe(a);
 
-  // Saved to history: the big blue Home goes back, and the shelf shows it with a Play it button.
+  // Saved to history: the big blue Home goes back; the One kana chart shows あ's stars on its card.
   await page.getByTestId("done-home").click();
-  await expect(page.getByTestId("shelf-card")).toHaveCount(1);
-  await expect(page.getByTestId("shelf-card").getByRole("button", { name: "Play it" })).toBeVisible();
-  await expect(page.getByTestId("shelf-card")).toContainText("a");
-  await page.screenshot({ path: `test-results/shelf-letter-${test.info().project.name}.png` });
+  await page.getByTestId("go-letter").click();
+  const cell = page.locator('.chart-cell[data-kana="あ"]');
+  await expect(cell.locator(".star.on")).toHaveCount(3);
+  await expect(page.locator(".chart-cell .stars")).toHaveCount(1); // only the letter practised
+  await page.screenshot({ path: `test-results/chart-stars-${test.info().project.name}.png` });
+  // Letters get no card on the word page; that shelf is for words.
+  await page.getByRole("button", { name: "Home" }).click();
+  await page.getByTestId("go-word").click();
+  await expect(page.locator("body")).toHaveAttribute("data-screen", "entry");
+  await expect(page.getByTestId("shelf-card")).toHaveCount(0);
 });
 
 test("a practised word's card shows what was typed and plays it", async ({ page }) => {
@@ -105,13 +111,16 @@ test("a practised word's card shows what was typed and plays it", async ({ page 
   }
   await expect(page.getByTestId("my-word")).toBeVisible({ timeout: 10_000 });
   await page.getByRole("button", { name: "Home" }).first().click();
+  await page.getByTestId("go-word").click();
   const card = page.getByTestId("shelf-card");
   await expect(card).toContainText("neko");
   await page.screenshot({ path: `test-results/shelf-${test.info().project.name}.png` });
   const before = await page.evaluate(() => (window as unknown as { clipStarts: number }).clipStarts);
   await card.getByRole("button", { name: "Play it" }).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { clipStarts: number }).clipStarts)).toBeGreaterThan(before);
-  await expect(page.locator("body")).toHaveAttribute("data-screen", "home"); // playing doesn't start practice
+  await expect(page.locator("body")).toHaveAttribute("data-screen", "entry"); // playing doesn't start practice
+  await card.getByRole("button", { name: /Practise/ }).click(); // the card itself does
+  await expect(page.locator("body")).toHaveAttribute("data-screen", "write");
 });
 
 test("drawing stroke 2 first gives the order message, not a failure", async ({ page }) => {
@@ -252,7 +261,7 @@ test.describe("on iPad", () => {
   // The one-time "Add to Home Screen" tip shows first on iOS; a grown-up taps OK.
   async function openOnIPad(page: Page, kana: string) {
     await page.goto("/");
-    await page.getByRole("button", { name: "OK" }).click();
+    await page.getByRole("button", { name: "OK", exact: true }).click();
     await page.getByTestId("go-letter").click();
     await page.locator(`[data-kana="${kana}"]`).click();
     await expect(stage(page)).toHaveAttribute("data-kana", kana);
@@ -539,6 +548,53 @@ test("a letter finished by \"Oops\" on the do-it-yourself step gets 0 stars, not
   const word = page.getByTestId("my-word");
   await expect(word).toBeVisible({ timeout: 15_000 });
   await expect(word).toHaveAttribute("data-stars", "0");
-  await expect(page.locator(".stars.big .star")).toHaveCount(3); // three grey stars
+  await expect(page.locator(".stars.big .star:not(.ghost)")).toHaveCount(0); // no stars, and no empty outlines
   await expect(page.locator(".stars.big .star.on")).toHaveCount(0);
+});
+
+test("tapping a tile in the tile editor plays that kana's VOICEVOX clip", async ({ page }) => {
+  const played: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/audio/kana/") && r.url().endsWith(".mp3")) played.push(new URL(r.url()).pathname.split("/").pop()!);
+  });
+  await page.goto("/");
+  await page.getByTestId("go-word").click();
+  await page.getByTestId("word-input").fill("neko");
+  await expect(page.getByTestId("tiles").locator(".tile:not(.add)")).toHaveCount(2);
+  await page.getByTestId("tiles").locator(".tile").first().click(); // ね
+  await expect.poll(() => played).toContain("ne.mp3");
+  await page.getByTestId("tiles").locator(".tile").nth(1).click(); // こ
+  await expect.poll(() => played).toContain("ko.mp3");
+});
+
+test("the About screen credits the kana voice, as its terms require", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Settings/ }).focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Enter"); // the hold gate's keyboard route
+  const credit = page.getByTestId("kana-voice-credit");
+  await expect(credit).toContainText("VOICEVOX:四国めたん");
+  await expect(credit.getByRole("link", { name: "VOICEVOX:四国めたん" })).toHaveAttribute("href", "https://voicevox.hiroshiba.jp/");
+  await expect(credit.getByRole("link", { name: "voice terms" })).toHaveAttribute("href", "https://zunko.jp/con_ongen_kiyaku.html");
+});
+
+test("a sounded-out word leaves space between the kana voice's sounds", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { starts: { when: number; dur: number }[] };
+    w.starts = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (when = 0, ...rest: number[]) {
+      if ((this.buffer?.duration ?? 0) > 0.1) w.starts.push({ when, dur: this.buffer!.duration }); // voice, not the button "tok"
+      return start.call(this, when, ...rest);
+    };
+  });
+  await page.goto("/");
+  await page.getByTestId("go-word").click();
+  await page.getByTestId("word-input").fill("kasa"); // no whole-word clip: sounded out as か・さ
+  await expect(page.getByTestId("tiles").locator(".tile:not(.add)")).toHaveCount(2);
+  await page.getByRole("button", { name: "Hear it" }).click();
+  const starts = () => page.evaluate(() => (window as unknown as { starts: { when: number; dur: number }[] }).starts);
+  await expect.poll(async () => (await starts()).length).toBe(2);
+  const [ka, sa] = await starts();
+  // さ starts only after the whole か clip (with its 30 ms of quiet) plus a gap: no overlap.
+  expect(sa.when - (ka.when + ka.dur)).toBeGreaterThanOrEqual(0.05);
 });

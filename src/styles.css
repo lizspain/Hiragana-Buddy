@@ -425,12 +425,11 @@ input:focus-visible {
   stroke: var(--gold-edge);
 }
 
-.star.off {
-  color: var(--muted-star);
-}
-
-.star.off svg path {
-  stroke: var(--muted-star-edge);
+/* Never drawn: a placeholder that keeps a row's height (no stars yet), or a
+   star still to be revealed by an animation. Unearned stars are never shown. */
+.star.ghost,
+.star.pending {
+  visibility: hidden;
 }
 
 .stars.small .star {
@@ -605,12 +604,25 @@ input:focus-visible {
   white-space: nowrap;
 }
 
+/* Two cards a row on phones (a third one centred under them), three a row on
+   wide screens. The row gap allows for each card's raised edge (lift + cast
+   shadow, 12px), so the space you see between rows matches the space between
+   columns. */
 .big-choices {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  --col-gap: 16px;
+  --per-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--col-gap);
+  row-gap: calc(var(--col-gap) + 12px);
   width: 100%;
   max-width: 920px;
+}
+
+.big-choices > .big-btn {
+  flex: 0 0 calc((100% - (var(--per-row) - 1) * var(--col-gap)) / var(--per-row));
+  min-width: 0;
 }
 
 .big-btn {
@@ -647,6 +659,20 @@ input:focus-visible {
   background: var(--peach);
 }
 
+/* Look & Write: the same card, in a soft purple, with the eye from its pictures. */
+.big-btn.vocab {
+  --edge: #6d4f9c;
+  background: #c9b2ec;
+  color: #2e1a52;
+}
+
+.big-icon.picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
 .big-btn.letter {
   --edge: var(--cyan-edge);
   background: var(--cyan);
@@ -666,6 +692,17 @@ input:focus-visible {
   height: 100%;
 }
 
+/* The four drawings have different shapes inside the same square, so each is
+   nudged until its ink is about the same size and centred at the same height
+   on every card. The eye picture needs nothing beyond fitting its box. */
+.big-btn.word .big-icon svg {
+  transform: translateY(-2%) scale(1.06);
+}
+
+.big-btn.listen .big-icon svg {
+  transform: translateY(-1.5%) scale(1.12);
+}
+
 .big-btn.word .big-icon svg {
   color: #4b2017;
 }
@@ -681,7 +718,7 @@ input:focus-visible {
 .big-icon.tile {
   width: 80px;
   height: 80px;
-  margin-top: 4px;
+  margin-top: 6px; /* centres it where the other icons sit (box 92 vs 80) */
   background: var(--surface);
   border: 6px solid var(--ink);
   border-radius: 22px;
@@ -877,6 +914,37 @@ input:focus-visible {
   stroke-width: 7;
 }
 
+/* A letter practised before (One kana): two rows, the kana on top and its
+   best stars in their own row below, so they never overlap (a button's own
+   centring differs between Safari and Chrome, so nothing here relies on it). */
+.chart-cell.done {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  row-gap: 3%;
+  padding: 4% 8% 8%;
+}
+
+.chart-cell.done .kana {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  min-height: 0;
+}
+
+.chart-cell .stars.tiny {
+  width: 100%;
+  gap: 1px;
+}
+
+.chart-cell .stars.tiny .star {
+  width: 23%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
 .chart-cell.empty {
   background: none;
   border: none;
@@ -900,6 +968,20 @@ input:focus-visible {
   font-size: 1.35rem;
   font-weight: 900;
   color: var(--brand);
+}
+
+/* The practised-words shelf sits below Start on the entry page. */
+.shelf-title {
+  margin: 22px 0 -4px;
+  padding-top: 18px;
+  border-top: 3px dotted rgb(101 71 49 / 22%);
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--muted);
+}
+
+.entry-body .shelf {
+  margin-top: 0;
 }
 
 .for-grownups {
@@ -1503,7 +1585,7 @@ body[data-screen="write"] {
   gap: 20px;
 }
 
-/* Big blue Home, styled like the home page's "One letter" card. */
+/* Big blue Home, styled like the home page's "One kana" card. */
 .home-big {
   --lift: 7px;
   --edge: var(--cyan-edge);
@@ -1760,6 +1842,18 @@ body[data-screen="write"] {
 
 /* ---------- wider screens (tablets) ---------- */
 
+/* Three game cards a row once "Listen & Match" fits at tablet size (iPad portrait and up);
+   four cards stay 2 × 2. */
+@media (min-width: 700px) {
+  .big-choices {
+    --per-row: 3;
+  }
+
+  .big-choices:has(> .big-btn:nth-child(4)) {
+    --per-row: 2;
+  }
+}
+
 @media (min-width: 600px) {
   .screen {
     padding-inline: 30px;
@@ -1790,7 +1884,7 @@ body[data-screen="write"] {
   }
 
   .big-choices {
-    gap: 20px;
+    --col-gap: 22px;
   }
 
   .big-btn {
@@ -1808,6 +1902,7 @@ body[data-screen="write"] {
   .big-icon.tile {
     width: 92px;
     height: 92px;
+    margin-top: 8px;
     border-width: 7px;
   }
 
@@ -1817,6 +1912,7 @@ body[data-screen="write"] {
 }
 
 @media (min-width: 860px) {
+
   .screen {
     padding-inline: 40px;
   }

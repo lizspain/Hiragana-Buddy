@@ -3,6 +3,19 @@
 import { createStore, get, set } from "idb-keyval";
 import type { Pt, Stars } from "./engine/matcher";
 import { inkOrDefault } from "./ui/palette";
+import type { MatchSave, TapLog } from "./match/game";
+import type { VocabSave } from "./vocab/game";
+import {
+  addMixUps,
+  addResult,
+  bestStars as bestMatchStars,
+  hasPlayed,
+  mergeProgress,
+  mergeResults,
+  type KanaProgress,
+  type MatchResult,
+} from "./match/progress";
+import { addVocabResult, bestVocabStars, mergeVocabResults, type VocabResult } from "./vocab/progress";
 
 export interface Settings {
   expandLongVowel: boolean;
@@ -10,6 +23,14 @@ export interface Settings {
   sound: boolean;
   inkColor: string;
   iosTipShown: boolean;
+  /** Grown-ups switch: every Listen & Match stone open (turning it off closes unearned stones; stars are kept). */
+  unlockPath: boolean;
+  /** Listen & Match's spoken intro has played (it plays on the very first game only). */
+  matchIntroDone: boolean;
+  /** Grown-ups switch: every Look & Write stage open (turning it off closes unearned stages; stars are kept). */
+  vocabUnlockPath: boolean;
+  /** Look & Write's practice word has been played (it plays on the very first game only). */
+  vocabPracticeDone: boolean;
 }
 
 export interface Profile {
@@ -57,19 +78,39 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   inkColor: "#d97706",
   iosTipShown: false,
+  unlockPath: false,
+  matchIntroDone: false,
+  vocabUnlockPath: false,
+  vocabPracticeDone: false,
 };
 
 const store = createStore("hiragana-buddy", "data");
 
 let settings: Settings = { ...DEFAULT_SETTINGS };
 let items: Item[] = [];
+let matchResults: MatchResult[] = [];
+let kanaProgress: KanaProgress[] = [];
+let vocabResults: VocabResult[] = [];
+/** Games left part way, one per level: "p1:match:class-1", "p1:vocab:1A". */
+let inProgress: Record<string, MatchSave | VocabSave> = {};
 
 export async function loadStore(): Promise<void> {
   try {
-    const [s, i] = await Promise.all([get<Partial<Settings>>("settings", store), get<Item[]>("items", store)]);
+    const [s, i, mr, kp, vr, ip] = await Promise.all([
+      get<Partial<Settings>>("settings", store),
+      get<Item[]>("items", store),
+      get<MatchResult[]>("matchResults", store),
+      get<KanaProgress[]>("kanaProgress", store),
+      get<VocabResult[]>("vocabResults", store),
+      get<Record<string, MatchSave | VocabSave>>("inProgress", store),
+    ]);
+    inProgress = ip && typeof ip === "object" ? ip : {};
     settings = { ...DEFAULT_SETTINGS, ...(s ?? {}) };
     settings.inkColor = inkOrDefault(settings.inkColor); // older saves used colours no longer offered
     items = i ?? [];
+    matchResults = mr ?? [];
+    kanaProgress = kp ?? [];
+    vocabResults = vr ?? [];
   } catch {
     // Private mode or storage blocked: run with defaults, in memory only.
   }
@@ -134,25 +175,103 @@ export function isMastered(kana: string): boolean {
   return items.some((i) => i.sessions.some((s) => s.perKana.some((p) => p.kana === kana && p.score >= 80)));
 }
 
+// ---------- Listen & Match ----------
+
+/** v1 has one built-in profile; every match row carries it so siblings can come later. */
+export const currentProfile = (): string => DEFAULT_PROFILE;
+
+/** Save a finished game: its result, and which kana were tapped for which. */
+export async function recordMatch(setId: string, hits: number, stars: MatchResult["stars"], taps: readonly TapLog[]): Promise<void> {
+  const profileId = currentProfile();
+  matchResults = addResult(matchResults, { profileId, setId, playedAt: new Date().toISOString(), hits, stars });
+  kanaProgress = addMixUps(kanaProgress, profileId, taps);
+  await Promise.all([set("matchResults", matchResults, store), set("kanaProgress", kanaProgress, store)]).catch(() => undefined);
+  if (!persistAsked) {
+    persistAsked = true;
+    void navigator.storage?.persist?.().catch(() => false);
+  }
+}
+
+export const matchBestStars = (setId: string) => bestMatchStars(matchResults, currentProfile(), setId);
+export const matchPlayed = (setId: string) => hasPlayed(matchResults, currentProfile(), setId);
+export const getMatchResults = (): readonly MatchResult[] => matchResults;
+export const getKanaProgress = (): readonly KanaProgress[] => kanaProgress;
+
+/** Grown-ups: forget every Listen & Match game and mix-up for this profile (the path starts over). */
+export async function resetMatchProgress(): Promise<void> {
+  const p = currentProfile();
+  matchResults = matchResults.filter((r) => r.profileId !== p);
+  kanaProgress = kanaProgress.filter((r) => r.profileId !== p);
+  inProgress = Object.fromEntries(Object.entries(inProgress).filter(([k]) => !k.startsWith(`${p}:match:`)));
+  await Promise.all([set("matchResults", matchResults, store), set("kanaProgress", kanaProgress, store), set("inProgress", inProgress, store)]).catch(() => undefined);
+}
+
+// ---------- Look & Write ----------
+
+/** Save a finished game's result (a game left part way is kept apart, in inProgress). */
+export async function recordVocab(stageId: string, cleanWords: number, stars: VocabResult["stars"]): Promise<void> {
+  vocabResults = addVocabResult(vocabResults, { profileId: currentProfile(), stageId, playedAt: new Date().toISOString(), cleanWords, stars });
+  await set("vocabResults", vocabResults, store).catch(() => undefined);
+  if (!persistAsked) {
+    persistAsked = true;
+    void navigator.storage?.persist?.().catch(() => false);
+  }
+}
+
+export const vocabBestStars = (stageId: string) => bestVocabStars(vocabResults, currentProfile(), stageId);
+export const getVocabResults = (): readonly VocabResult[] => vocabResults;
+
+// ---------- games left part way ----------
+//
+// Home leaves a game at once (Liz, Nov 2026); the level picks up where it
+// stopped next time. Saved after every change, so closing the app keeps it too.
+// A finished game clears its level's save.
+
+const progressKey = (game: "match" | "vocab", id: string) => `${currentProfile()}:${game}:${id}`;
+
+export function getInProgress(game: "match", id: string): MatchSave | undefined;
+export function getInProgress(game: "vocab", id: string): VocabSave | undefined;
+export function getInProgress(game: "match" | "vocab", id: string): MatchSave | VocabSave | undefined {
+  return inProgress[progressKey(game, id)];
+}
+
+/** Keep (or, given undefined, forget) a level's game in progress. */
+export async function saveInProgress(game: "match" | "vocab", id: string, save: MatchSave | VocabSave | undefined): Promise<void> {
+  const key = progressKey(game, id);
+  if (save) inProgress = { ...inProgress, [key]: save };
+  else if (key in inProgress) {
+    const { [key]: _, ...rest } = inProgress;
+    inProgress = rest;
+  } else return;
+  await set("inProgress", inProgress, store).catch(() => undefined);
+}
+
 // ---------- backup ----------
 
 interface Backup {
   app: "hiragana-buddy";
-  version: 1;
+  /** 2 added Listen & Match (matchResults, kanaProgress), 3 Look & Write (vocabResults). Older files still restore. */
+  version: 1 | 2 | 3;
   exportedAt: string;
   profiles: Profile[];
   items: Item[];
   settings: Settings;
+  matchResults?: MatchResult[];
+  kanaProgress?: KanaProgress[];
+  vocabResults?: VocabResult[];
 }
 
 export function exportBackup(): string {
   const data: Backup = {
     app: "hiragana-buddy",
-    version: 1,
+    version: 3,
     exportedAt: new Date().toISOString(),
     profiles: [{ id: DEFAULT_PROFILE, name: "", inkColor: settings.inkColor, createdAt: items[0]?.createdAt ?? new Date().toISOString() }],
     items,
     settings,
+    matchResults,
+    kanaProgress,
+    vocabResults,
   };
   return JSON.stringify(data);
 }
@@ -175,6 +294,10 @@ export async function importBackup(json: string): Promise<number> {
     if (incoming.lastPracticedAt > existing.lastPracticedAt) existing.lastPracticedAt = incoming.lastPracticedAt;
   }
   if (data.settings) await saveSettings({ ...data.settings, iosTipShown: settings.iosTipShown });
+  matchResults = mergeResults(matchResults, data.matchResults);
+  kanaProgress = mergeProgress(kanaProgress, data.kanaProgress);
+  vocabResults = mergeVocabResults(vocabResults, data.vocabResults);
+  await Promise.all([set("matchResults", matchResults, store), set("kanaProgress", kanaProgress, store), set("vocabResults", vocabResults, store)]).catch(() => undefined);
   await persistItems();
   return data.items.length;
 }

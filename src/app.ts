@@ -7,6 +7,10 @@ import { chartScreen } from "./screens/chart";
 import { doneScreen } from "./screens/done";
 import { entryScreen } from "./screens/entry";
 import { homeScreen } from "./screens/home";
+import { matchScreen } from "./screens/match";
+import { pathScreen, type PathArrival } from "./screens/path";
+import { vocabScreen } from "./screens/vocab";
+import { vocabPathScreen } from "./screens/vocab-path";
 import { parentScreen } from "./screens/parent";
 import { writeScreen } from "./screens/write";
 
@@ -38,6 +42,14 @@ export interface Nav {
   write(plan: PracticePlan): void;
   done(result: WordResult): void;
   parent(): void;
+  /** Listen & Match, one game on a set. */
+  match(setId?: string): void;
+  /** The Listen & Match set path; `arrival` animates a just-finished game's stars onto its stone. */
+  path(arrival?: PathArrival): void;
+  /** Look & Write, one game on a stage. */
+  vocab(stageId?: string): void;
+  /** The Look & Write stage path; `arrival` animates a just-finished game's stars onto its stone. */
+  vocabPath(arrival?: PathArrival): void;
 }
 
 let current: Screen | null = null;
@@ -71,4 +83,8 @@ export const nav: Nav = {
   write: (plan) => show(writeScreen(nav, plan), "write"),
   done: (result) => show(doneScreen(nav, result), "done"),
   parent: () => show(parentScreen(nav), "parent"),
+  match: (setId) => show(matchScreen(nav, setId), "match"),
+  path: (arrival) => show(pathScreen(nav, arrival), "path"),
+  vocab: (stageId) => show(vocabScreen(nav, stageId), "vocab"),
+  vocabPath: (arrival) => show(vocabPathScreen(nav, arrival), "vocab-path"),
 };
