@@ -155,9 +155,19 @@ export interface StoneState {
  * is always open; each next one opens when the one before reaches
  * UNLOCK_STARS, or when a grown-up has unlocked the whole path. Opening is
  * one-way: stars are never taken away, so an open stone stays open.
+ * `opensAfter` names a different stone to wait for (Look & Write's theme
+ * stages wait for the class stage their branch comes off); null means always open.
  */
-export function pathState(ids: readonly string[], best: (id: string) => 0 | 1 | 2 | 3, unlockAll = false): StoneState[] {
-  return ids.map((id, i) => ({ id, best: best(id), open: unlockAll || i === 0 || best(ids[i - 1]) >= UNLOCK_STARS }));
+export function pathState(
+  ids: readonly string[],
+  best: (id: string) => 0 | 1 | 2 | 3,
+  unlockAll = false,
+  opensAfter: (id: string, i: number) => string | null = (_, i) => (i ? ids[i - 1] : null),
+): StoneState[] {
+  return ids.map((id, i) => {
+    const prev = opensAfter(id, i);
+    return { id, best: best(id), open: unlockAll || prev === null || best(prev) >= UNLOCK_STARS };
+  });
 }
 
 /** The stone the mascot stands on: the first open one without full stars (else the last open one). */
