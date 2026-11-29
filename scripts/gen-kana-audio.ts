@@ -325,10 +325,30 @@ async function synthesizeWord(w: VocabWord, sense: VocabSense, speaker: number, 
     if (!m.ok) throw new Error(`mora_data ${w.id}: ${m.status} ${await m.text()}`);
     q.accent_phrases = (await m.json()) as Query["accent_phrases"];
   }
+  liftLastMora(q.accent_phrases[0].moras as PitchedMora[]);
   Object.assign(q, { speedScale: SPEED, prePhonemeLength: PRE, postPhonemeLength: POST, outputSamplingRate: RATE, outputStereo: false });
   const r = await fetch(`${ENGINE}/synthesis?speaker=${speaker}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(q) });
   if (!r.ok) throw new Error(`synthesis ${w.id}: ${r.status} ${await r.text()}`);
   return { wav: Buffer.from(await r.arrayBuffer()), accent: q.accent_phrases[0].accent };
+}
+
+type PitchedMora = Mora & { pitch: number };
+
+/** Most a word's last mora is raised, in VOICEVOX pitch units (log Hz). */
+const LAST_MORA_LIFT = 0.25;
+
+/**
+ * VOICEVOX lets a word's last mora sink low and quiet when the pitch falls
+ * onto it: the く of さんかく came out 37 dB under the peak and the word was
+ * heard as "sanka" (Liz, Nov 28). A slightly higher last mora is about 10 dB
+ * louder. It stays below the mora before, so the fall (the accent) is kept.
+ */
+function liftLastMora(moras: PitchedMora[]): void {
+  if (moras.length < 2) return;
+  const last = moras[moras.length - 1];
+  const prev = moras[moras.length - 2];
+  if (last.pitch <= 0 || prev.pitch <= last.pitch) return; // whispered, or rising onto it: leave it
+  last.pitch += Math.min(LAST_MORA_LIFT, prev.pitch - last.pitch - 0.05);
 }
 
 async function wordsMain() {
