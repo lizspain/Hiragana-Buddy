@@ -4,9 +4,14 @@
    slots are 2 cm square where the screen allows, with up to 1 cm between. */
 
 .screen.vocab {
-  /* 4 tiles is the most a word shows (3 kana + the extra). */
-  --gap: clamp(10px, min(1cm, (100vw - 32px - 4 * 2cm) / 3), 1cm);
-  --tile: clamp(64px, min((100vw - 32px - 3 * var(--gap)) / 4, (100dvh - 420px) / 2), 130px);
+  /* --n: the most tiles a word in this stage shows (its kana + the extra): 4 in
+     the class stages, 5 where a theme stage has a 4-kana word (set by screens/vocab.ts). */
+  --gap: clamp(10px, min(1cm, (100vw - 32px - var(--n, 4) * 2cm) / (var(--n, 4) - 1)), 1cm);
+  --tile: clamp(
+    min(64px, (100vw - 32px - (var(--n, 4) - 1) * var(--gap)) / var(--n, 4)),
+    min((100vw - 32px - (var(--n, 4) - 1) * var(--gap)) / var(--n, 4), (100dvh - 420px) / 2),
+    130px
+  );
   height: 100dvh;
   overflow: hidden;
   user-select: none;

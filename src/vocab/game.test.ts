@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { STAR_THRESHOLDS } from "../match/config";
 import { pathState, currentStone } from "../match/progress";
 import { extraKana, tilesFor, VocabGame } from "./game";
-import { stageById, VOCAB_STAGES } from "./stages";
+import { opensAfter, stageById, VOCAB_STAGES } from "./stages";
 
 /** Small seeded PRNG (mulberry32) so shuffles are repeatable. */
 function seeded(seed: number) {
@@ -190,7 +190,7 @@ describe("a game", () => {
 
 describe("the stage path", () => {
   it("1A opens first; each next stage opens at a best of 3 stars; the parent switch opens all", () => {
-    const ids = VOCAB_STAGES.map((s) => s.id);
+    const ids = VOCAB_STAGES.filter((s) => s.kind === "class").map((s) => s.id);
     const best = (b: Record<string, 0 | 1 | 2 | 3>) => (id: string) => b[id] ?? 0;
     expect(pathState(ids, best({})).map((s) => s.open)).toEqual([true, false, false, false]);
     expect(pathState(ids, best({ "1A": 2 })).map((s) => s.open)).toEqual([true, false, false, false]);
@@ -203,6 +203,21 @@ describe("the stage path", () => {
     expect(off.map((s) => s.open)).toEqual([true, false, false, true]);
     expect(off.map((s) => s.best)).toEqual([0, 2, 3, 0]);
     expect(currentStone(pathState(ids, best({ "1A": 3 })))).toBe(1);
+  });
+
+  it("opens Colours, Shapes and Animals together when 2B reaches 3 stars, whatever 1A–2A have", () => {
+    const ids = VOCAB_STAGES.map((s) => s.id);
+    expect(ids).toEqual(["1A", "1B", "2A", "2B", "colours", "shapes", "animals"]);
+    const after = (id: string) => opensAfter(VOCAB_STAGES, id);
+    const open = (b: Record<string, 0 | 1 | 2 | 3>, all = false) => pathState(ids, (id) => b[id] ?? 0, all, after).map((s) => s.open);
+    expect(open({ "1A": 3, "1B": 3, "2A": 3 })).toEqual([true, true, true, true, false, false, false]);
+    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 2 })).toEqual([true, true, true, true, false, false, false]);
+    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 3 })).toEqual([true, true, true, true, true, true, true]);
+    // A theme stage doesn't open the next one: they wait on 2B only.
+    expect(open({ colours: 3 })).toEqual([true, false, false, false, false, false, false]);
+    expect(open({}, true).every(Boolean)).toBe(true);
+    // The mascot goes to the first theme stage without 3 stars.
+    expect(currentStone(pathState(ids, (id) => (({ "1A": 3, "1B": 3, "2A": 3, "2B": 3, colours: 3 }) as Record<string, 3>)[id] ?? 0, false, after))).toBe(5);
   });
 });
 

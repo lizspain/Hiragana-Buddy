@@ -367,10 +367,10 @@ Children in Japan usually say オレンジ for orange, but that is katakana, whi
 | うさぎ | rabbit   | 3    |
 | ぞう   | elephant | 2    |
 | さる   | monkey   | 2    |
-| さかな | fish     | 3    |
+| かえる | frog     | 3    |
 | ぶた   | pig      | 2    |
 
-None of these repeat an animal from the class lists (うし, うま, くま, さめ, かめ, しか, たつ). さかな (fish) is a different word from さめ (shark) in stage 2A, though both start with さ.
+None of these repeat an animal from the class lists (うし, うま, くま, さめ, かめ, しか, たつ). *(Nov 2026: the picture sheet drew a frog where this list had さかな, fish, so the word is かえる. It also avoids さかな sitting next to さめ, shark, from stage 2A.)*
 
 ### Rule changes for theme stages
 
@@ -380,9 +380,9 @@ None of these repeat an animal from the class lists (うし, うま, くま, さ
 
 - **Data:** each stage gets kind: "class" \| "theme" and a branch field, so the path knows where to draw it.
 
-- **Audio:** 24 more word clips with VOICEVOX:四国めたん, reviewed with the others.
+- **Audio:** 23 more word clips with VOICEVOX:四国めたん (わ plays its kana clip, like the other one-kana words), reviewed with the others. The pitch is set by hand where VOICEVOX guessed it wrong for standard Tokyo speech: あか falls; きいろ, ほし, はこ and たま rise.
 
-- **Pictures:** 16 generated pictures for Shapes and Animals, plus 8 colour pictures drawn in code.
+- **Pictures:** 16 pictures for Shapes and Animals, cut from two sheets (art-source/vocab/vocab-3B-shapes-sheet.jpg, vocab-3C-animals-sheet.jpg), plus 8 colour pictures drawn in code (scripts/make-colour-pictures.mjs).
 
 ## Open questions and risks
 
