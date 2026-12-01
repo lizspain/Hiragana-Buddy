@@ -21,8 +21,19 @@ describe("pebbleSpots", () => {
 
   it("ends on top of the next stone", () => {
     const last = spots[spots.length - 1];
-    expect(last.x).toBeCloseTo(b.x);
+    expect(Math.abs(last.x - b.x)).toBeLessThan(3);
     expect(last.y).toBeLessThan(b.y - b.ry);
+  });
+
+  it("spaces stone to pebble about like pebble to pebble", () => {
+    // From where the path leaves stone a (its side) and meets stone b (its top), edge to edge.
+    const gap = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.hypot(p.x - q.x, p.y - q.y) - 5;
+    // The stone's curved side at the first pebble's height.
+    const leave = { x: a.x + a.rx * Math.sqrt(1 - ((spots[0].y - a.y) / a.ry) ** 2), y: spots[0].y };
+    const meet = { x: spots[2].x, y: b.y - b.ry };
+    const ends = [gap(leave, spots[0]), gap(spots[2], meet)];
+    const between = gap(spots[0], spots[1]) - 5;
+    for (const e of ends) expect(Math.abs(e - between)).toBeLessThan(4);
   });
 
   it("steps downward and keeps every pebble off both stones", () => {
@@ -43,7 +54,7 @@ describe("pebbleSpots", () => {
   it("mirrors when the next stone is to the left", () => {
     const left = pebbleSpots(b, stone(188, 467));
     expect(left[0].x).toBeLessThan(b.x - b.rx);
-    expect(left[left.length - 1].x).toBeCloseTo(188);
+    expect(Math.abs(left[left.length - 1].x - 188)).toBeLessThan(3);
   });
 
   it("runs bottom to top when a stone is straight below, one pebble if tight, none if they touch", () => {

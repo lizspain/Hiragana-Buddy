@@ -25,6 +25,8 @@ export const MIN_SPACING = 16;
 export const MAX_PEBBLES = 3;
 /** How far the middle of three pebbles bows out to the side, in px. */
 export const BOW = 7;
+/** The first and last of several pebbles sit this share of the way in from the stones, so the gaps from stone to pebble and pebble to pebble look alike. */
+export const INSET = 0.15;
 
 /** Pebble centres from stone `a` (above) to stone `b` (below), first to last. */
 export function pebbleSpots(a: Oval, b: Oval): { x: number; y: number }[] {
@@ -42,9 +44,10 @@ export function pebbleSpots(a: Oval, b: Oval): { x: number; y: number }[] {
     // The middle pebble bows out, away from the stone it left, so the
     // stretches join into one winding path (Liz, Dec 2026).
     const middle = n === 3 && k === 1;
+    const t = INSET + ((1 - 2 * INSET) * k) / (n - 1);
     return {
-      x: from.x + ((to.x - from.x) * k) / (n - 1) + (middle ? side * BOW : 0),
-      y: from.y + ((to.y - from.y) * k) / (n - 1),
+      x: from.x + (to.x - from.x) * t + (middle ? side * BOW : 0),
+      y: from.y + (to.y - from.y) * t,
     };
   });
 }
