@@ -3,6 +3,7 @@
 // stone, so the path reads as a walk from stone to stone (Liz, Dec 2026: they
 // used to sit in a flat row across the gap). When a stone sits straight below
 // the one before (reduced motion), they run from one's bottom to the other's top.
+// The middle pebble of three bows outward, so the whole path snakes.
 
 export interface Oval {
   /** Centre. */
@@ -22,6 +23,8 @@ export const SIDE_DROP = 0.4;
 /** Pebbles closer than this are dropped: 3 at most, 1 when the stones nearly touch. */
 export const MIN_SPACING = 16;
 export const MAX_PEBBLES = 3;
+/** How far the middle of three pebbles bows out to the side, in px. */
+export const BOW = 7;
 
 /** Pebble centres from stone `a` (above) to stone `b` (below), first to last. */
 export function pebbleSpots(a: Oval, b: Oval): { x: number; y: number }[] {
@@ -35,8 +38,13 @@ export function pebbleSpots(a: Oval, b: Oval): { x: number; y: number }[] {
   const dist = Math.hypot(to.x - from.x, to.y - from.y);
   const n = Math.min(MAX_PEBBLES, 1 + Math.floor(dist / MIN_SPACING));
   if (n === 1) return [{ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }];
-  return Array.from({ length: n }, (_, k) => ({
-    x: from.x + ((to.x - from.x) * k) / (n - 1),
-    y: from.y + ((to.y - from.y) * k) / (n - 1),
-  }));
+  return Array.from({ length: n }, (_, k) => {
+    // The middle pebble bows out, away from the stone it left, so the
+    // stretches join into one winding path (Liz, Dec 2026).
+    const middle = n === 3 && k === 1;
+    return {
+      x: from.x + ((to.x - from.x) * k) / (n - 1) + (middle ? side * BOW : 0),
+      y: from.y + ((to.y - from.y) * k) / (n - 1),
+    };
+  });
 }

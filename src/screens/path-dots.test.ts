@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_PEBBLES, pebbleSpots, type Oval } from "./path-dots";
+import { BOW, MAX_PEBBLES, pebbleSpots, type Oval } from "./path-dots";
 
 // A phone's stones (measured at 375 px wide): 130 × 113, the next one 73 px across and 140 px down.
 const stone = (x: number, y: number): Oval => ({ x, y, rx: 65, ry: 56.5 });
@@ -31,6 +31,13 @@ describe("pebbleSpots", () => {
       expect(outside(a, p)).toBe(true);
       expect(outside(b, p)).toBe(true);
     }
+  });
+
+  it("bows the middle pebble outward, past the straight line", () => {
+    const lineX = (spots[0].x + spots[2].x) / 2;
+    expect(spots[1].x - lineX).toBeCloseTo(BOW);
+    const left = pebbleSpots(b, stone(188, 467));
+    expect(left[1].x - (left[0].x + left[2].x) / 2).toBeCloseTo(-BOW);
   });
 
   it("mirrors when the next stone is to the left", () => {
