@@ -301,8 +301,18 @@ const openGrownUps = async (page: Page) => {
 test("the very first game opens with the short English intro only (no Japanese instructions); later games don't", async ({ page }) => {
   const fetched: string[] = [];
   page.on("request", (r) => r.url().includes("/audio/kana/intro-") && fetched.push(r.url().split("/").pop()!));
+  // Note every state the game passes through: with no voice (CI), the intro is over too fast to catch by polling.
+  await page.addInitScript(() => {
+    const seen: string[] = ((window as unknown as { __states: string[] }).__states = []);
+    new MutationObserver((ms) => {
+      for (const m of ms) {
+        const el = m.target as HTMLElement;
+        if (el.dataset?.testid === "match" && el.dataset.state && seen.at(-1) !== el.dataset.state) seen.push(el.dataset.state);
+      }
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-state"] });
+  });
   await startGame(page);
-  await expect(screen(page)).toHaveAttribute("data-state", "intro");
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __states: string[] }).__states[0])).toBe("intro");
   await ready(page, 0); // then the preview, then round 1
   expect(fetched).not.toContain("intro-ja.mp3");
   await page.getByRole("button", { name: "Home" }).click();
