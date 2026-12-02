@@ -428,12 +428,12 @@ test("reduced motion: a finished word glows and fades instead of bouncing and sp
   expect(await page.evaluate(() => (window as unknown as { bursts: number }).bursts)).toBe(0);
 });
 
-test("every word has its picture: all 33 files load at 512 px", async ({ page }) => {
+test("every word has its picture: all 57 files load at 512 px", async ({ page }) => {
   await startGame(page);
   const files = JSON.parse(readFileSync(fileURLToPath(new URL("../data/vocab-words.json", import.meta.url)), "utf8")).words.flatMap(
     (w: { senses: { picture: string }[] }) => w.senses.map((s) => s.picture),
   ) as string[];
-  expect(files).toHaveLength(33);
+  expect(files).toHaveLength(57); // 33 class pictures, 16 shapes and animals, 8 colour splats
   const sizes = await page.evaluate(
     (fs) =>
       Promise.all(
@@ -450,4 +450,65 @@ test("every word has its picture: all 33 files load at 512 px", async ({ page })
     files,
   );
   expect(sizes).toEqual(files.map(() => 512));
+});
+
+// ---------- theme stages: Colours, Shapes, Animals (docs/VOCAB-SPELLING-DESIGN.md "Expansion stages") ----------
+
+const CLASS_DONE = ["1A", "1B", "2A"].map((id) => result(id, 3));
+
+test("theme stages are hidden until 2B has 3 stars, then follow it as three stones along the path", async ({ page }) => {
+  await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 2)]);
+  await page.getByTestId("go-vocab").click();
+  for (const id of ["colours", "shapes", "animals"]) await expect(stone(page, id)).toBeHidden();
+
+  await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 3)]);
+  await page.getByTestId("go-vocab").click();
+  const boxes = [];
+  for (const id of ["colours", "shapes", "animals"]) {
+    await expect(stone(page, id)).toBeVisible();
+    await expect(stone(page, id)).toHaveAttribute("data-open", "true");
+    boxes.push((await stone(page, id).boundingBox())!);
+  }
+  // One after another down the path, below 2B, like the class stones (Liz: not side by side).
+  const b2 = (await stone(page, "2B").boundingBox())!;
+  const tops = [b2, ...boxes].map((b) => b.y);
+  for (let i = 1; i < tops.length; i++) expect(tops[i]).toBeGreaterThan(tops[i - 1] + b2.height * 0.8);
+  for (const b of boxes) expect(b.x + b.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await expect(stone(page, "colours").locator("img.stone-picture")).toHaveAttribute("src", "vocab/aka.svg");
+  await expect(stone(page, "colours")).toHaveClass(/current/); // the mascot waits on the first theme stone
+});
+
+test("a clean game of 2B opens the branch: all three theme stones appear and the mascot hops on", async ({ page }) => {
+  test.setTimeout(150_000);
+  await home(page, { vocabPracticeDone: true }, CLASS_DONE);
+  await page.getByTestId("go-vocab").click();
+  await stone(page, "2B").click({ force: true });
+  for (let i = 0; i < 8; i++) await spellByTap(page, i);
+  await expect(game(page)).toHaveAttribute("data-stars", "3", { timeout: 20_000 });
+  await page.getByRole("button", { name: "Go on" }).click({ timeout: 10_000 });
+  await expect(page.getByTestId("vocab-path")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
+  for (const id of ["colours", "shapes", "animals"]) await expect(stone(page, id)).toBeVisible();
+  await expect(stone(page, "colours")).toHaveClass(/current/);
+});
+
+test("Colours: a 4-kana word shows 4 slots and 5 tiles, all on screen, and spells like any other", async ({ page }) => {
+  test.setTimeout(150_000);
+  await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 3)]);
+  await page.getByTestId("go-vocab").click();
+  await stone(page, "colours").click({ force: true });
+  await expect(game(page)).toBeVisible();
+  let long = 0;
+  for (let i = 0; i < 8; i++) {
+    const word = await ready(page, i);
+    if (word.length === 4) {
+      long++;
+      await expect(page.locator(".vocab-slot")).toHaveCount(4);
+      await expect(tiles(page).locator(".match-tile:not(.gone)")).toHaveCount(5);
+      for (const t of await tiles(page).locator(".match-tile").all()) await expect(t).toBeInViewport({ ratio: 1 });
+      for (let k = 0; k < 4; k++) await expect(slot(page, k)).toBeInViewport({ ratio: 1 });
+    }
+    for (const k of word) await tile(page, k).click();
+  }
+  expect(long).toBe(2); // ちゃいろ and むらさき
+  await expect(game(page)).toHaveAttribute("data-stars", "3", { timeout: 20_000 });
 });

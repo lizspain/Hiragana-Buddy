@@ -42,7 +42,7 @@ export const pictureUrl = (s: VocabSense) => `vocab/${s.picture}`;
  * shows the two moves on it: tap a tile, then drag one to its slot. Its extra
  * tile comes from class set 1 like any 1A word.
  */
-const PRACTICE: VocabStage = { id: "practice", set: 1, words: VOCAB_WORDS.filter((w) => w.id === "tsuki"), setKana: setKana(1) };
+const PRACTICE: VocabStage = { id: "practice", set: 1, kind: "class", words: VOCAB_WORDS.filter((w) => w.id === "tsuki"), setKana: setKana(1) };
 
 /** Tests read what was said, in order, from here; a child never sees it. */
 function logSaid(what: string) {
@@ -102,7 +102,16 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
 
   const el = h(
     "div",
-    { class: "screen vocab", "data-testid": "vocab", "data-state": "prompt", "data-stage": stage.id, "data-index": "0", "data-practice": String(practicing) },
+    {
+      class: "screen vocab",
+      "data-testid": "vocab",
+      "data-state": "prompt",
+      "data-stage": stage.id,
+      "data-index": "0",
+      "data-practice": String(practicing),
+      // Tiles are sized for the stage's longest word, so 5 tiles (むらさき + the extra) fit a phone.
+      style: `--n:${Math.max(4, ...stage.words.map((w) => w.kana.length + 1))}`,
+    },
     // The top bar holds only navigation; the game's own tray sits under it (Liz, Nov 2026).
     h("header", { class: "topbar" }, iconButton(ICON.home, "Home", () => nav.home(), "home")),
     h("div", { class: "game-tray-row" }, tray),

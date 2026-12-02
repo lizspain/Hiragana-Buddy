@@ -19,6 +19,7 @@ import "../match/path.css";
 import type { Screen } from "../app";
 import { currentStone, pathState, type StoneState } from "../match/progress";
 import { stepChime, unlockAudio } from "../ui/audio";
+import { pebbleSpots } from "./path-dots";
 import { h, ICON, iconButton, mascot } from "../ui/dom";
 
 export interface PathArrival {
@@ -43,6 +44,8 @@ export interface PathSpec {
   name: (id: string, i: number) => string;
   /** The screen's testid ("path", "vocab-path"). */
   testId: string;
+  /** The stone that must reach 3 stars before this one opens (default: the one before; null: always open). */
+  opensAfter?: (id: string, i: number) => string | null;
   /** Anything above the path (Listen & Match's My word row). Stones it makes get `stone(...)`. */
   top?: (tools: PathTools) => HTMLElement | null;
   home: () => void;
@@ -66,8 +69,8 @@ export function stonePath(spec: PathSpec, arrival?: PathArrival): Screen {
   const real = spec.best;
   // Draw the path as it was before the game, then animate it to how it is now.
   const shown: Best = (id) => (arrival && id === arrival.setId ? (Math.min(arrival.before, real(id)) as 0 | 1 | 2 | 3) : real(id));
-  const before = pathState(ids, shown, unlockAll);
-  const after = pathState(ids, real, unlockAll);
+  const before = pathState(ids, shown, unlockAll, spec.opensAfter);
+  const after = pathState(ids, real, unlockAll, spec.opensAfter);
   let alive = true;
 
   const stoneEls = new Map<string, HTMLButtonElement>();
@@ -109,11 +112,18 @@ export function stonePath(spec: PathSpec, arrival?: PathArrival): Screen {
     return h("li", { class: s.open ? "stone-spot" : "stone-spot unseen", style: `--i:${i}` }, b);
   }
 
+
   const top = spec.top?.({ shown, best: real, starSlots, register: (id, b) => stoneEls.set(id, b) }) ?? null;
 
   // ---------- the path ----------
 
   const trail = h("ol", { class: "trail" }, before.map(pathStone));
+  const dots = h("div", { class: "trail-dots", "aria-hidden": "true" });
+  const trailBox = h("div", { class: "trail-box" }, dots, trail);
+  const layDots = () => dots.replaceChildren(...pathDots([...trail.querySelectorAll<HTMLElement>(".stone-spot:not(.unseen)")]));
+  // The trail's size changes when it lays out, the screen turns, or a stone appears.
+  const resize = new ResizeObserver(layDots);
+  resize.observe(trailBox);
   const buddy = mascot("path-mascot");
   const placeBuddy = (i: number) => stoneEls.get(ids[i])!.parentElement!.appendChild(buddy);
   const markCurrent = (i: number) => {
@@ -128,7 +138,7 @@ export function stonePath(spec: PathSpec, arrival?: PathArrival): Screen {
     { class: "screen path", "data-testid": spec.testId, "data-ready": "false" },
     h("header", { class: "topbar" }, iconButton(ICON.home, "Home", spec.home, "home")),
     top,
-    h("main", { class: "trail-wrap" }, trail),
+    h("main", { class: "trail-wrap" }, trailBox),
   );
 
   // ---------- arrival ----------
@@ -223,6 +233,28 @@ export function stonePath(spec: PathSpec, arrival?: PathArrival): Screen {
     },
     destroy() {
       alive = false;
+      resize.disconnect();
     },
   };
+}
+
+/** Where a stone sits in the trail box, from layout (a bobbing or appearing stone's animation doesn't move it). */
+function stoneBox(spot: HTMLElement) {
+  const b = spot.querySelector<HTMLElement>(".stone")!;
+  const wander = new DOMMatrix(getComputedStyle(spot).transform === "none" ? undefined : getComputedStyle(spot).transform).m41;
+  return {
+    x: spot.offsetLeft + wander + b.offsetLeft + b.offsetWidth / 2,
+    y: spot.offsetTop + b.offsetTop + b.offsetHeight / 2,
+    rx: b.offsetWidth / 2,
+    ry: b.offsetHeight / 2,
+  };
+}
+
+/** Pebbles between each pair of shown stones (in trail-box pixels): see `pebbleSpots`. */
+function pathDots(spots: HTMLElement[]): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  for (let i = 1; i < spots.length; i++)
+    for (const p of pebbleSpots(stoneBox(spots[i - 1]), stoneBox(spots[i])))
+      out.push(h("span", { class: "path-dot", style: `left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px` }));
+  return out;
 }

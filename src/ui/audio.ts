@@ -64,6 +64,7 @@ export function primeAudio(): void {
  * button on an iPad (playtest, Nov 2026).
  */
 export function unlockAudio(): void {
+  unlockSpeech();
   const c = audio();
   if (c && c.state !== "running" && c.state !== "closed") void c.resume().catch(() => undefined);
 }
@@ -74,6 +75,7 @@ function installWake(): void {
   if (wakeInstalled || typeof document === "undefined") return;
   wakeInstalled = true;
   const wake = () => {
+    unlockSpeech();
     if (ctx && ctx.state !== "running") unlockAudio();
   };
   for (const ev of ["pointerup", "touchend", "keydown"]) document.addEventListener(ev, wake, { capture: true, passive: true });
@@ -449,6 +451,21 @@ function speechJob(text: string, lang: "ja" | "en"): Job {
   };
 }
 const keep = new Set<SpeechSynthesisUtterance>();
+
+/**
+ * iOS keeps speech synthesis silent until it has spoken once inside a tap, and
+ * the English prompts ("Follow me!") start on timers, so on an iPad they were
+ * never heard (playtest, Nov 2026). The first tap anywhere says nothing,
+ * quietly, which unlocks it for the rest of the visit.
+ */
+let speechUnlocked = false;
+function unlockSpeech(): void {
+  if (speechUnlocked || !synth) return;
+  speechUnlocked = true;
+  const u = new SpeechSynthesisUtterance(" ");
+  u.volume = 0;
+  synth.speak(u);
+}
 
 // ---------- what the app calls ----------
 

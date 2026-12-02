@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildStages, setKana, validateWords, VOCAB_STAGES, VOCAB_WORDS, type VocabWord } from "./stages";
+import { buildStages, setKana, stageById, validateWords, VOCAB_STAGES, VOCAB_WORDS, type VocabWord } from "./stages";
 
 const word = (over: Partial<VocabWord>): VocabWord => ({
   id: "x",
@@ -17,20 +17,25 @@ describe("the word list", () => {
     expect(validateWords(VOCAB_WORDS)).toEqual([]);
   });
 
-  it("has four stages of 8 in path order, in worksheet order", () => {
-    expect(VOCAB_STAGES.map((s) => s.id)).toEqual(["1A", "1B", "2A", "2B"]);
-    expect(VOCAB_STAGES.map((s) => s.words.length)).toEqual([8, 8, 8, 8]);
+  it("has four class stages and three theme stages of 8, in path order, in worksheet order", () => {
+    expect(VOCAB_STAGES.map((s) => s.id)).toEqual(["1A", "1B", "2A", "2B", "colours", "shapes", "animals"]);
+    expect(VOCAB_STAGES.map((s) => s.kind)).toEqual(["class", "class", "class", "class", "theme", "theme", "theme"]);
+    expect(VOCAB_STAGES.map((s) => s.words.length)).toEqual([8, 8, 8, 8, 8, 8, 8]);
     expect(VOCAB_STAGES[0].words.map((w) => w.kana.join(""))).toEqual(["て", "き", "め", "か", "くつ", "つき", "かた", "たつ"]);
     expect(VOCAB_STAGES[1].words.map((w) => w.kana.join(""))).toEqual(["みみ", "つみき", "かみ", "かき", "かめ", "みて", "つきみ", "つめ"]);
     expect(VOCAB_STAGES[2].words.map((w) => w.kana.join(""))).toEqual(["は", "あし", "さめ", "うし", "うま", "くま", "うた", "あめ"]);
     expect(VOCAB_STAGES[3].words.map((w) => w.kana.join(""))).toEqual(["うみ", "しか", "とまと", "こま", "はし", "はさみ", "かさ", "した"]);
+    expect(VOCAB_STAGES[4].words.map((w) => w.kana.join(""))).toEqual(["あか", "ちゃいろ", "きいろ", "みどり", "あお", "むらさき", "くろ", "しろ"]);
+    expect(VOCAB_STAGES[5].words.map((w) => w.kana.join(""))).toEqual(["まる", "しかく", "さんかく", "ほし", "せん", "はこ", "たま", "わ"]);
+    expect(VOCAB_STAGES[6].words.map((w) => w.kana.join(""))).toEqual(["いぬ", "ねこ", "とり", "うさぎ", "ぞう", "さる", "さかな", "ぶた"]);
+    expect(VOCAB_STAGES.filter((s) => s.kind === "theme").every((s) => s.branch === "2B")).toBe(true);
   });
 
   it("gives はし two pictures and every other word one: 33 clips in all", () => {
     const hashi = VOCAB_WORDS.find((w) => w.id === "hashi")!;
     expect(hashi.senses.map((s) => s.picture)).toEqual(["hashi-bridge.webp", "hashi-chopsticks.webp"]);
     expect(VOCAB_WORDS.filter((w) => w.id !== "hashi").every((w) => w.senses.length === 1)).toBe(true);
-    expect(VOCAB_WORDS.flatMap((w) => w.senses).length).toBe(33);
+    expect(VOCAB_WORDS.flatMap((w) => w.senses).length).toBe(57); // 33 class + 24 theme
   });
 
   it("sets the pitch by hand for the words whose meaning depends on it", () => {
@@ -41,8 +46,10 @@ describe("the word list", () => {
     expect(accent("shita")).toEqual([2]); // down low-high
   });
 
-  it("uses each stage's own class set for the extra tile", () => {
-    expect(VOCAB_STAGES.map((s) => s.setKana.join(""))).toEqual(["かてくみきつため", "かてくみきつため", "しまうはあこさと", "しまうはあこさと"]);
+  it("uses each stage's own class set for the extra tile; a theme stage, its own words' kana", () => {
+    expect(VOCAB_STAGES.slice(0, 4).map((s) => s.setKana.join(""))).toEqual(["かてくみきつため", "かてくみきつため", "しまうはあこさと", "しまうはあこさと"]);
+    expect(stageById("colours")!.setKana.join("")).toBe("あかちゃいろきみどりおむらさくし");
+    for (const s of VOCAB_STAGES.filter((x) => x.kind === "theme")) for (const w of s.words) expect(s.setKana.some((k) => !w.kana.includes(k))).toBe(true);
   });
 });
 
@@ -52,6 +59,15 @@ describe("the validator", () => {
 
   it("wants 8 words per stage", () => {
     expect(validateWords(eight({}).slice(0, 7))).toEqual(["stage 1A: 7 words (8 needed)"]);
+  });
+
+  it("lets theme words have 4 kana and any kana, but not 5", () => {
+    const theme = { set: 0, stage: "colours", kind: "theme" as const, branch: "1A" };
+    const ws = [...eight({}), ...eight({ ...theme, kana: [..."むらさき"] }).map((w) => ({ ...w, id: `t${w.id}`, senses: [{ picture: `t${w.senses[0].picture}`, clip: `t${w.senses[0].clip}` }] }))];
+    expect(validateWords(ws)).toEqual([]);
+    ws[8] = { ...ws[8], kana: [..."むらさきいろ"] };
+    expect(validateWords(ws)).toContain("tx0: 6 kana (1 to 4 allowed)");
+    expect(validateWords(eight({ ...theme, branch: "9Z" }))).toContain("x0: branch 9Z is not a class stage");
   });
 
   it("wants 1 to 3 kana per word", () => {

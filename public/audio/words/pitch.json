@@ -110,5 +110,97 @@
  "shita.mp3": {
   "pitch": "LH",
   "handSet": true
+ },
+ "aka.mp3": {
+  "pitch": "HL",
+  "handSet": true
+ },
+ "chairo.mp3": {
+  "pitch": "LHHL",
+  "handSet": false
+ },
+ "kiiro.mp3": {
+  "pitch": "LHH",
+  "handSet": true
+ },
+ "midori.mp3": {
+  "pitch": "HLL",
+  "handSet": false
+ },
+ "ao.mp3": {
+  "pitch": "HL",
+  "handSet": false
+ },
+ "murasaki.mp3": {
+  "pitch": "LHLL",
+  "handSet": false
+ },
+ "kuro.mp3": {
+  "pitch": "HL",
+  "handSet": false
+ },
+ "shiro.mp3": {
+  "pitch": "HL",
+  "handSet": false
+ },
+ "maru.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "shikaku.mp3": {
+  "pitch": "LHH",
+  "handSet": false
+ },
+ "sankaku.mp3": {
+  "pitch": "HLLL",
+  "handSet": false
+ },
+ "hoshi.mp3": {
+  "pitch": "LH",
+  "handSet": true
+ },
+ "sen.mp3": {
+  "pitch": "HL",
+  "handSet": false
+ },
+ "hako.mp3": {
+  "pitch": "LH",
+  "handSet": true
+ },
+ "tama.mp3": {
+  "pitch": "LH",
+  "handSet": true
+ },
+ "inu.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "neko.mp3": {
+  "pitch": "HL",
+  "handSet": false
+ },
+ "tori.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "usagi.mp3": {
+  "pitch": "LHH",
+  "handSet": false
+ },
+ "zou.mp3": {
+  "pitch": "HL",
+  "handSet": false
+ },
+ "saru.mp3": {
+  "pitch": "HL",
+  "handSet": false
+ },
+ "sakana.mp3": {
+  "pitch": "LHH",
+  "handSet": false
+ },
+ "buta.mp3": {
+  "pitch": "LH",
+  "handSet": false
  }
 }

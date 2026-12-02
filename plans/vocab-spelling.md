@@ -106,3 +106,14 @@ the engine got backwards for standard Tokyo pitch: かみ (it said "god"), み�
 - Word clips are 四国めたん ツンツン, like the kana. A one-kana word (め, て, き,
   か, は) plays its kana's clip and has no word clip, so a single kana sounds
   the same in every game (Liz, Nov 28).
+- Theme stages, Colours, Shapes and Animals (spec "Expansion stages", Nov 28):
+  stage ids `colours`, `shapes`, `animals` (not 3A–3C, so class set 3 can
+  have those), `set: 0`, `kind: "theme"`, `branch: "2B"`. They follow 2B as
+  three more stones along the path (Liz: not side by side), and open
+  together when 2B reaches 3 stars (`opensAfter`); the mascot goes to the first
+  without 3 stars. A theme stage's extra tile comes from its own words' kana.
+  Tiles size for the stage's longest word (`--n`), so 5 tiles fit a phone.
+  The first animals sheet drew a frog; Liz sent a new one with the fish, さかな.
+  The shapes and animals sheets are cut with a margin and keep only each
+  cell's own drawing (the elephant's trunk and the monkey's tail cross their
+  cells). Colour splats are SVGs drawn by scripts/make-colour-pictures.mjs.

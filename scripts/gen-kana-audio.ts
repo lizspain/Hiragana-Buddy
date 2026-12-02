@@ -209,12 +209,29 @@ const EDGE_DB = -32;
 /** … but no further than this. Past it is the engine's inhale or trailing breath, which the spec cuts. */
 const MAX_LEAD_S = 0.15;
 const MAX_TAIL_S = 0.06;
+/**
+ * A word's last mora can be soft and low: the き of むらさき, the く of さんかく,
+ * after a silent "k" closure. Within this long after the loud part, the last
+ * sound above EDGE_DB is kept, gaps and all, so the word is never cut short
+ * (むらさき said "murasa", Liz, Nov 28). Kana keep the short tail above.
+ */
+const WORD_TAIL_S = 0.35;
+/**
+ * A word's first consonant can build up slowly: the s of さる rose from 40 dB
+ * under the peak and the trim kept only its sharp end, so さる was heard as
+ * "taru" (Liz, Nov 28). Words that start with a hiss (s, sh, z, ts, ch, j, f)
+ * keep their lead-in from this lower level, still no further back than
+ * MAX_LEAD_S. Others keep the usual edge: before a vowel or m, the quiet
+ * lead-in is breath, and an "h" before a vowel is what the spec cuts.
+ */
+const WORD_LEAD_DB = -42;
+const HISS_START = new Set([..."さしすせそざじずぜぞつちぢづふ"]);
 
 /**
  * Cut the sound out of the engine's output, fade its edges, put exactly
  * PAD_S of silence each side, then set its loudness.
  */
-function processClip(d: Float32Array, warn: (w: string) => void): { pcm: Float32Array; gainDb: number } {
+function processClip(d: Float32Array, warn: (w: string) => void, hissStart = false): { pcm: Float32Array; gainDb: number } {
   const w = Math.floor(RATE * 0.005);
   const rms: number[] = [];
   let peak = 0;
@@ -235,8 +252,23 @@ function processClip(d: Float32Array, warn: (w: string) => void): { pcm: Float32
   if (last === rms.length - 1) warn("sound runs to the very end of the input (clipped?)");
   const maxLead = Math.round(MAX_LEAD_S / 0.005);
   const maxTail = Math.round(MAX_TAIL_S / 0.005);
-  for (let n = 0; first > 0 && rms[first - 1] > edge && n < maxLead; n++) first--;
-  for (let n = 0; last < rms.length - 1 && rms[last + 1] > edge && n < maxTail; n++) last++;
+  if (hissStart) {
+    const lead = peak * 10 ** (WORD_LEAD_DB / 20);
+    const start = Math.max(0, first - maxLead);
+    for (let j = start; j < first; j++)
+      if (rms[j] > lead) {
+        first = j;
+        break;
+      }
+  } else for (let n = 0; first > 0 && rms[first - 1] > edge && n < maxLead; n++) first--;
+  if (WORDS) {
+    const end = Math.min(rms.length - 1, last + Math.round(WORD_TAIL_S / 0.005));
+    for (let j = end; j > last; j--)
+      if (rms[j] > edge) {
+        last = j;
+        break;
+      }
+  } else for (let n = 0; last < rms.length - 1 && rms[last + 1] > edge && n < maxTail; n++) last++;
 
   const sound = d.slice(first * w, (last + 1) * w);
   const fade = Math.round(FADE_S * RATE);
@@ -311,10 +343,30 @@ async function synthesizeWord(w: VocabWord, sense: VocabSense, speaker: number, 
     if (!m.ok) throw new Error(`mora_data ${w.id}: ${m.status} ${await m.text()}`);
     q.accent_phrases = (await m.json()) as Query["accent_phrases"];
   }
+  liftLastMora(q.accent_phrases[0].moras as PitchedMora[]);
   Object.assign(q, { speedScale: SPEED, prePhonemeLength: PRE, postPhonemeLength: POST, outputSamplingRate: RATE, outputStereo: false });
   const r = await fetch(`${ENGINE}/synthesis?speaker=${speaker}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(q) });
   if (!r.ok) throw new Error(`synthesis ${w.id}: ${r.status} ${await r.text()}`);
   return { wav: Buffer.from(await r.arrayBuffer()), accent: q.accent_phrases[0].accent };
+}
+
+type PitchedMora = Mora & { pitch: number };
+
+/** Most a word's last mora is raised, in VOICEVOX pitch units (log Hz). */
+const LAST_MORA_LIFT = 0.25;
+
+/**
+ * VOICEVOX lets a word's last mora sink low and quiet when the pitch falls
+ * onto it: the く of さんかく came out 37 dB under the peak and the word was
+ * heard as "sanka" (Liz, Nov 28). A slightly higher last mora is about 10 dB
+ * louder. It stays below the mora before, so the fall (the accent) is kept.
+ */
+function liftLastMora(moras: PitchedMora[]): void {
+  if (moras.length < 2) return;
+  const last = moras[moras.length - 1];
+  const prev = moras[moras.length - 2];
+  if (last.pitch <= 0 || prev.pitch <= last.pitch) return; // whispered, or rising onto it: leave it
+  last.pitch += Math.min(LAST_MORA_LIFT, prev.pitch - last.pitch - 0.05);
 }
 
 async function wordsMain() {
@@ -343,7 +395,7 @@ async function wordsMain() {
         accents[s.clip] = accent;
         process.stdout.write(w.kana.join("") + " ");
       }
-      const { pcm } = processClip(decode(raw(s.clip)), warn);
+      const { pcm } = processClip(decode(raw(s.clip)), warn, HISS_START.has(w.kana[0]));
       encodeMp3(pcm, join(OUT_DIR, s.clip));
     }
   }

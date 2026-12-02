@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "Class vocabulary lists, sets 1 and 2, in worksheet order (docs/VOCAB-SPELLING-DESIGN.md).",
+    "source": "Class vocabulary lists, sets 1 and 2, in worksheet order, then the Colours, Shapes and Animals theme stages (set 0, kind theme, on a branch off 2B) (docs/VOCAB-SPELLING-DESIGN.md).",
     "accent": "VOICEVOX accent position (1 to the number of kana) for a hand-set pitch: 1 = high then low; equal to the number of kana = low then high. Only set where the pitch decides the meaning.",
     "files": "picture (WebP, cut from art-source/vocab/ by scripts/cut-vocab-art.py) in public/vocab/, clip in public/audio/words/, both named by word id (hashi has one per sense)."
   },
@@ -50,6 +50,30 @@
     },
     { "id": "hasami", "kana": ["は", "さ", "み"], "meaning": "scissors", "set": 2, "stage": "2B", "order": 6, "senses": [{ "picture": "hasami.webp", "clip": "hasami.mp3" }] },
     { "id": "kasa", "kana": ["か", "さ"], "meaning": "umbrella", "set": 2, "stage": "2B", "order": 7, "senses": [{ "picture": "kasa.webp", "clip": "kasa.mp3" }] },
-    { "id": "shita", "kana": ["し", "た"], "meaning": "down", "set": 2, "stage": "2B", "order": 8, "senses": [{ "picture": "shita.webp", "clip": "shita.mp3", "accent": 2, "pitch": "low-high (down; tongue drops after)" }] }
+    { "id": "shita", "kana": ["し", "た"], "meaning": "down", "set": 2, "stage": "2B", "order": 8, "senses": [{ "picture": "shita.webp", "clip": "shita.mp3", "accent": 2, "pitch": "low-high (down; tongue drops after)" }] },
+    { "id": "aka", "kana": ["あ", "か"], "meaning": "red", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 1, "senses": [{ "picture": "aka.svg", "clip": "aka.mp3", "accent": 1 }] },
+    { "id": "chairo", "kana": ["ち", "ゃ", "い", "ろ"], "meaning": "brown", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 2, "senses": [{ "picture": "chairo.svg", "clip": "chairo.mp3" }] },
+    { "id": "kiiro", "kana": ["き", "い", "ろ"], "meaning": "yellow", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 3, "senses": [{ "picture": "kiiro.svg", "clip": "kiiro.mp3", "accent": 3 }] },
+    { "id": "midori", "kana": ["み", "ど", "り"], "meaning": "green", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 4, "senses": [{ "picture": "midori.svg", "clip": "midori.mp3" }] },
+    { "id": "ao", "kana": ["あ", "お"], "meaning": "blue", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 5, "senses": [{ "picture": "ao.svg", "clip": "ao.mp3" }] },
+    { "id": "murasaki", "kana": ["む", "ら", "さ", "き"], "meaning": "purple", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 6, "senses": [{ "picture": "murasaki.svg", "clip": "murasaki.mp3" }] },
+    { "id": "kuro", "kana": ["く", "ろ"], "meaning": "black", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 7, "senses": [{ "picture": "kuro.svg", "clip": "kuro.mp3" }] },
+    { "id": "shiro", "kana": ["し", "ろ"], "meaning": "white", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 8, "senses": [{ "picture": "shiro.svg", "clip": "shiro.mp3" }] },
+    { "id": "maru", "kana": ["ま", "る"], "meaning": "circle", "set": 0, "stage": "shapes", "kind": "theme", "branch": "2B", "order": 1, "senses": [{ "picture": "maru.webp", "clip": "maru.mp3" }] },
+    { "id": "shikaku", "kana": ["し", "か", "く"], "meaning": "square", "set": 0, "stage": "shapes", "kind": "theme", "branch": "2B", "order": 2, "senses": [{ "picture": "shikaku.webp", "clip": "shikaku.mp3" }] },
+    { "id": "sankaku", "kana": ["さ", "ん", "か", "く"], "meaning": "triangle", "set": 0, "stage": "shapes", "kind": "theme", "branch": "2B", "order": 3, "senses": [{ "picture": "sankaku.webp", "clip": "sankaku.mp3" }] },
+    { "id": "hoshi", "kana": ["ほ", "し"], "meaning": "star", "set": 0, "stage": "shapes", "kind": "theme", "branch": "2B", "order": 4, "senses": [{ "picture": "hoshi.webp", "clip": "hoshi.mp3", "accent": 2 }] },
+    { "id": "sen", "kana": ["せ", "ん"], "meaning": "line", "set": 0, "stage": "shapes", "kind": "theme", "branch": "2B", "order": 5, "senses": [{ "picture": "sen.webp", "clip": "sen.mp3" }] },
+    { "id": "hako", "kana": ["は", "こ"], "meaning": "box", "set": 0, "stage": "shapes", "kind": "theme", "branch": "2B", "order": 6, "senses": [{ "picture": "hako.webp", "clip": "hako.mp3", "accent": 2 }] },
+    { "id": "tama", "kana": ["た", "ま"], "meaning": "ball", "set": 0, "stage": "shapes", "kind": "theme", "branch": "2B", "order": 7, "senses": [{ "picture": "tama.webp", "clip": "tama.mp3", "accent": 2 }] },
+    { "id": "wa", "kana": ["わ"], "meaning": "ring", "set": 0, "stage": "shapes", "kind": "theme", "branch": "2B", "order": 8, "senses": [{ "picture": "wa.webp", "clip": "wa.mp3" }] },
+    { "id": "inu", "kana": ["い", "ぬ"], "meaning": "dog", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 1, "senses": [{ "picture": "inu.webp", "clip": "inu.mp3" }] },
+    { "id": "neko", "kana": ["ね", "こ"], "meaning": "cat", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 2, "senses": [{ "picture": "neko.webp", "clip": "neko.mp3" }] },
+    { "id": "tori", "kana": ["と", "り"], "meaning": "bird", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 3, "senses": [{ "picture": "tori.webp", "clip": "tori.mp3" }] },
+    { "id": "usagi", "kana": ["う", "さ", "ぎ"], "meaning": "rabbit", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 4, "senses": [{ "picture": "usagi.webp", "clip": "usagi.mp3" }] },
+    { "id": "zou", "kana": ["ぞ", "う"], "meaning": "elephant", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 5, "senses": [{ "picture": "zou.webp", "clip": "zou.mp3" }] },
+    { "id": "saru", "kana": ["さ", "る"], "meaning": "monkey", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 6, "senses": [{ "picture": "saru.webp", "clip": "saru.mp3" }] },
+    { "id": "sakana", "kana": ["さ", "か", "な"], "meaning": "fish", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 7, "senses": [{ "picture": "sakana.webp", "clip": "sakana.mp3" }] },
+    { "id": "buta", "kana": ["ぶ", "た"], "meaning": "pig", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 8, "senses": [{ "picture": "buta.webp", "clip": "buta.mp3" }] }
   ]
 }

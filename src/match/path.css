@@ -161,20 +161,27 @@
   --wander: -0.75;
 }
 
-/* Little pebbles between stones, like a path. */
-.stone-spot + .stone-spot::before {
-  content: "";
+/* Little pebbles between stones, stepping from one to the next: laid out in
+   code (stone-path.ts, path-dots.ts), behind the stones. */
+.trail-box {
+  position: relative;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.trail-dots {
   position: absolute;
-  top: calc(-0.5 * clamp(14px, 3vh, 28px) - 5px);
-  left: 50%;
+  inset: 0;
+  pointer-events: none;
+}
+
+.path-dot {
+  position: absolute;
   width: 10px;
   height: 10px;
-  margin-left: -5px;
+  margin: -5px 0 0 -5px;
   border-radius: 50%;
   background: rgb(160 128 96 / 45%);
-  box-shadow:
-    -22px 2px 0 rgb(160 128 96 / 35%),
-    22px -2px 0 rgb(160 128 96 / 35%);
 }
 
 .path-mascot {

@@ -110,6 +110,10 @@ test("a practised word's card shows what was typed and plays it", async ({ page 
     }
   }
   await expect(page.getByTestId("my-word")).toBeVisible({ timeout: 10_000 });
+  // The big Home is on screen without scrolling, also in iPad landscape (Safari's bars take ~70 px).
+  await expect(page.getByTestId("done-home")).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1080, height: 740 });
+  await expect(page.getByTestId("done-home")).toBeInViewport({ ratio: 1 });
   await page.getByRole("button", { name: "Home" }).first().click();
   await page.getByTestId("go-word").click();
   const card = page.getByTestId("shelf-card");

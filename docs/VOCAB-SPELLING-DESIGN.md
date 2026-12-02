@@ -26,7 +26,7 @@ Listen & Match teaches one sound for one kana. This game is the next step: sever
 
 - A native speaker approves every word clip, including the pitch of the two-meaning words.
 
-**Out of scope for v1:** words longer than three kana, katakana words, typing or handwriting the word, timers, and links into the writing game.
+**Out of scope for v1:** words longer than three kana (except ちゃいろ, むらさき and さんかく in the theme stages), katakana words, typing or handwriting the word, timers, and links into the writing game.
 
 ## Words and stages
 
@@ -311,6 +311,81 @@ VocabResult { profileId, stageId, playedAt, cleanWords: 0..8, stars: 1..3 }
 
 6.  **Playtest and tune**, then release to families.
 
+## Expansion stages: colours, shapes and animals
+
+Three theme stages extend the game beyond the class lists: Colours, Shapes and Animals. Each is one stage of 8 words and plays exactly like the class stages. The words are our own picks, not from the class, so a teacher or native speaker should check them.
+
+### Where they sit
+
+- The three stones follow 2B along the path, one after another like the class stones: Colours, Shapes, then Animals. *(Liz, Nov 2026: separate stones along the path, not side by side on a branch.)*
+
+- They open when stage 2B first reaches 3 stars. The three theme stones open together and can be played in any order, because they don't build on each other.
+
+- The parent switch Unlock whole path opens them too.
+
+- The theme words use kana the class may not have taught yet, such as ね, ぬ, ろ and ぶ. Every tile says its sound as it lands, so a child can still work these out.
+
+### Colours
+
+| Word     | Meaning | Kana |
+|----------|---------|------|
+| あか     | red     | 2    |
+| ちゃいろ | brown   | 4    |
+| きいろ   | yellow  | 3    |
+| みどり   | green   | 3    |
+| あお     | blue    | 2    |
+| むらさき | purple  | 4    |
+| くろ     | black   | 2    |
+| しろ     | white   | 2    |
+
+ちゃいろ and むらさき have 4 kana (ちゃいろ's small ゃ is its own tile), so they show 5 tiles.
+
+*Orange (Liz, Nov 28): brown, ちゃいろ, stands in for now while Liz asks the teacher. Children in Japan usually say オレンジ, but that is katakana, which the app doesn't teach; the hiragana colour word だいだい (as in だいだいいろ on crayon boxes) is less familiar.*
+
+**Pictures are drawn in code, not generated.** Each colour is a large paint splat in the exact colour, with a thick dark outline, so the colour is always true. On the stage's stone and in its preview, the colours run in the order listed above. White sits on a light cream background with a dark outline so it shows.
+
+### Shapes
+
+| Word     | Meaning  | Kana |
+|----------|----------|------|
+| まる     | circle   | 2    |
+| しかく   | square   | 3    |
+| さんかく | triangle | 4    |
+| ほし     | star     | 2    |
+| せん     | line     | 2    |
+| はこ     | box      | 2    |
+| たま     | ball     | 2    |
+| わ       | ring     | 1    |
+
+さんかく has 4 kana, like ちゃいろ and むらさき in Colours. These are too basic to leave out, so stage validation allows up to 4 kana in theme stages, and these words show 5 tiles.
+
+### Animals
+
+| Word   | Meaning  | Kana |
+|--------|----------|------|
+| いぬ   | dog      | 2    |
+| ねこ   | cat      | 2    |
+| とり   | bird     | 2    |
+| うさぎ | rabbit   | 3    |
+| ぞう   | elephant | 2    |
+| さる   | monkey   | 2    |
+| さかな | fish     | 3    |
+| ぶた   | pig      | 2    |
+
+None of these repeat an animal from the class lists (うし, うま, くま, さめ, かめ, しか, たつ). さかな (fish) is a different word from さめ (shark) in stage 2A, though both start with さ.
+
+### Rule changes for theme stages
+
+- **Extra tile:** theme stages have no class kana set, so the extra tile comes from the kana used by the stage's own 8 words, never a kana in the current word.
+
+- **Validation:** theme stages skip the "kana within the class sets" check and allow 1–4 kana per word.
+
+- **Data:** each stage gets kind: "class" \| "theme" and a branch field: the class stage they follow on the path and that opens them.
+
+- **Audio:** 23 more word clips with VOICEVOX:四国めたん (わ plays its kana clip, like the other one-kana words), reviewed with the others. The pitch is set by hand where VOICEVOX guessed it wrong for standard Tokyo speech: あか falls; きいろ, ほし, はこ and たま rise.
+
+- **Pictures:** 16 pictures for Shapes and Animals, cut from two sheets (art-source/vocab/vocab-3B-shapes-sheet.jpg, vocab-3C-animals-sheet.jpg), plus 8 colour pictures drawn in code (scripts/make-colour-pictures.mjs).
+
 ## Open questions and risks
 
 **Open questions**
@@ -321,7 +396,7 @@ VocabResult { profileId, stageId, playedAt, cleanWords: 0..8, stars: 1..3 }
 
 - [ ] Who draws the 33 pictures, and by when?
 
-- [ ] Which words are in class set 3 onward?
+- [ ] Which words are in class set 3 onward? Should the Colours, Shapes and Animals word lists be checked with Kamata Sensei or another native speaker?
 
 - [ ] Should words a child has spelled cleanly be collected somewhere they can look at, such as a picture shelf? This could wait for a later version.
 
