@@ -56,7 +56,8 @@
 }
 
 .slot {
-  --slot: clamp(26px, 8.2vw, 52px);
+  /* --count: slots in the tray, where it may be more than 8 (Look & Write's Numbers has 10): they shrink to fit a phone. */
+  --slot: clamp(22px, min(8.2vw, (100vw - 64px) / var(--count, 8) - 1.4vw), 52px);
   width: var(--slot);
   height: var(--slot);
   flex: none;

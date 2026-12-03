@@ -17,10 +17,10 @@ describe("the word list", () => {
     expect(validateWords(VOCAB_WORDS)).toEqual([]);
   });
 
-  it("has four class stages and three theme stages of 8, in path order, in worksheet order", () => {
-    expect(VOCAB_STAGES.map((s) => s.id)).toEqual(["1A", "1B", "2A", "2B", "colours", "shapes", "animals"]);
-    expect(VOCAB_STAGES.map((s) => s.kind)).toEqual(["class", "class", "class", "class", "theme", "theme", "theme"]);
-    expect(VOCAB_STAGES.map((s) => s.words.length)).toEqual([8, 8, 8, 8, 8, 8, 8]);
+  it("has four class stages and four theme stages (Numbers has 10 words), in path order, in worksheet order", () => {
+    expect(VOCAB_STAGES.map((s) => s.id)).toEqual(["1A", "1B", "2A", "2B", "colours", "shapes", "animals", "numbers"]);
+    expect(VOCAB_STAGES.map((s) => s.kind)).toEqual(["class", "class", "class", "class", "theme", "theme", "theme", "theme"]);
+    expect(VOCAB_STAGES.map((s) => s.words.length)).toEqual([8, 8, 8, 8, 8, 8, 8, 10]);
     expect(VOCAB_STAGES[0].words.map((w) => w.kana.join(""))).toEqual(["て", "き", "め", "か", "くつ", "つき", "かた", "たつ"]);
     expect(VOCAB_STAGES[1].words.map((w) => w.kana.join(""))).toEqual(["みみ", "つみき", "かみ", "かき", "かめ", "みて", "つきみ", "つめ"]);
     expect(VOCAB_STAGES[2].words.map((w) => w.kana.join(""))).toEqual(["は", "あし", "さめ", "うし", "うま", "くま", "うた", "あめ"]);
@@ -28,6 +28,8 @@ describe("the word list", () => {
     expect(VOCAB_STAGES[4].words.map((w) => w.kana.join(""))).toEqual(["あか", "ちゃいろ", "きいろ", "みどり", "あお", "むらさき", "くろ", "しろ"]);
     expect(VOCAB_STAGES[5].words.map((w) => w.kana.join(""))).toEqual(["まる", "しかく", "さんかく", "ほし", "せん", "はこ", "たま", "わ"]);
     expect(VOCAB_STAGES[6].words.map((w) => w.kana.join(""))).toEqual(["いぬ", "ねこ", "とり", "うさぎ", "ぞう", "さる", "さかな", "ぶた"]);
+    expect(VOCAB_STAGES[7].words.map((w) => w.kana.join(""))).toEqual(["いち", "に", "さん", "し", "ご", "ろく", "しち", "はち", "きゅう", "じゅう"]);
+    expect(stageById("numbers")!.words.find((w) => w.id === "kyuu")!.kana).toEqual(["きゅ", "う"]); // one tile per sound
     expect(VOCAB_STAGES.filter((s) => s.kind === "theme").every((s) => s.branch === "2B")).toBe(true);
   });
 
@@ -35,7 +37,7 @@ describe("the word list", () => {
     const hashi = VOCAB_WORDS.find((w) => w.id === "hashi")!;
     expect(hashi.senses.map((s) => s.picture)).toEqual(["hashi-bridge.webp", "hashi-chopsticks.webp"]);
     expect(VOCAB_WORDS.filter((w) => w.id !== "hashi").every((w) => w.senses.length === 1)).toBe(true);
-    expect(VOCAB_WORDS.flatMap((w) => w.senses).length).toBe(57); // 33 class + 24 theme
+    expect(VOCAB_WORDS.flatMap((w) => w.senses).length).toBe(67); // 33 class + 34 theme
   });
 
   it("sets the pitch by hand for the words whose meaning depends on it", () => {
@@ -81,8 +83,20 @@ describe("the validator", () => {
     expect(validateWords(eight({ kana: ["ね"], set: 2, stage: "2A" }))).toContain("x0: ね is not in class sets 1 to 2");
   });
 
-  it("wants full-size, single kana", () => {
+  it("wants single kana; a theme word may join a kana with its small ゃゅょ", () => {
     expect(validateWords(eight({ kana: ["きゃ"] }))).toContain('x0: tile "きゃ" is not one kana');
+    const theme = { set: 0, stage: "numbers", kind: "theme" as const, branch: "1A" };
+    const ok = [...eight({}), ...eight({ ...theme, kana: ["きゅ", "う"] }).map((w) => ({ ...w, id: `t${w.id}`, senses: [{ picture: `t${w.senses[0].picture}`, clip: `t${w.senses[0].clip}` }] }))];
+    expect(validateWords(ok)).toEqual([]);
+    for (const bad of ["ゅう", "きう", "きゅう"]) expect(validateWords(eight({ ...theme, kana: [bad] }))).toContain(`x0: tile "${bad}" is not one kana`);
+  });
+
+  it("lets a theme stage have 8 to 10 words, a class stage only 8", () => {
+    const theme = { set: 0, stage: "numbers", kind: "theme" as const, branch: "1A" };
+    const run = (n: number) => [...eight({}), ...stage(Array.from({ length: n }, () => word(theme))).map((w) => ({ ...w, id: `t${w.id}`, senses: [{ picture: `t${w.senses[0].picture}`, clip: `t${w.senses[0].clip}` }] }))];
+    expect(validateWords(run(10))).toEqual([]);
+    expect(validateWords(run(11))).toContain("stage numbers: 11 words (8 to 10 needed)");
+    expect(validateWords(stage(Array.from({ length: 10 }, () => word({}))))).toContain("stage 1A: 10 words (8 needed)");
   });
 
   it("catches repeated ids and files, and a stage in the wrong set", () => {

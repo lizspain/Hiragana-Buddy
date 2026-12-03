@@ -83,7 +83,7 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
   // ---------- elements ----------
 
   const traySlots = realGame.words.map((_, i) => h("span", { class: "slot", style: `--i:${i}` }));
-  const tray = h("div", { class: "match-tray", "data-testid": "tray", role: "img", "aria-label": "Pebble tray" }, traySlots);
+  const tray = h("div", { class: "match-tray", style: `--count:${traySlots.length}`, "data-testid": "tray", role: "img", "aria-label": "Pebble tray" }, traySlots);
 
   const soundHint = h("span", { class: "sound-hint", html: ICON.soundOff, "aria-hidden": "true" });
   // The say-it-again button sits at the picture's lower right (Liz, Nov 2026).
@@ -121,7 +121,10 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
   const setState = (s: string) => {
     el.dataset.state = s;
     el.dataset.index = String(game.index);
-    if (UNDER_TEST) el.dataset.word = game.word?.kana.join("") ?? "";
+    if (UNDER_TEST) {
+      el.dataset.word = game.word?.kana.join("") ?? "";
+      el.dataset.tiles = game.word?.kana.join(" ") ?? "";
+    }
   };
 
   let tileEls = new Map<number, HTMLButtonElement>();
@@ -130,7 +133,10 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
 
   /** Lay out the current word: its picture(s), empty slots, and tiles. */
   function deal(word: VocabWord) {
-    if (UNDER_TEST) el.dataset.word = word.kana.join("");
+    if (UNDER_TEST) {
+      el.dataset.word = word.kana.join("");
+      el.dataset.tiles = word.kana.join(" ");
+    }
     pictures.classList.toggle("two", word.senses.length > 1);
     pictures.classList.remove("bounce", "saying");
     pictureEls = word.senses.map((s) =>
