@@ -311,15 +311,15 @@ VocabResult { profileId, stageId, playedAt, cleanWords: 0..8, stars: 1..3 }
 
 6.  **Playtest and tune**, then release to families.
 
-## Expansion stages: colours, shapes and animals
+## Expansion stages: colours, shapes, animals and numbers
 
-Three theme stages extend the game beyond the class lists: Colours, Shapes and Animals. Each is one stage of 8 words and plays exactly like the class stages. The words are our own picks, not from the class, so a teacher or native speaker should check them.
+Four theme stages extend the game beyond the class lists: Colours, Shapes, Animals and Numbers. Each is one stage (8 words; Numbers has 10) and plays exactly like the class stages. The words are our own picks, not from the class, so a teacher or native speaker should check them.
 
 ### Where they sit
 
-- The three stones follow 2B along the path, one after another like the class stones: Colours, Shapes, then Animals. *(Liz, Nov 2026: separate stones along the path, not side by side on a branch.)*
+- The four stones follow 2B along the path, one after another like the class stones: Colours, Shapes, Animals, then Numbers. *(Numbers added Dec 2026.)* *(Liz, Nov 2026: separate stones along the path, not side by side on a branch.)*
 
-- They open when stage 2B first reaches 3 stars. The three theme stones open together and can be played in any order, because they don't build on each other.
+- They open when stage 2B first reaches 3 stars. The theme stones open together and can be played in any order, because they don't build on each other.
 
 - The parent switch Unlock whole path opens them too.
 
@@ -374,11 +374,33 @@ Three theme stages extend the game beyond the class lists: Colours, Shapes and A
 
 None of these repeat an animal from the class lists (うし, うま, くま, さめ, かめ, しか, たつ). さかな (fish) is a different word from さめ (shark) in stage 2A, though both start with さ.
 
+### Numbers
+
+いち to じゅう, 1 to 10, the way the class counts (Liz, Dec 2026: し and しち, not よん and なな).
+
+| Word   | Meaning | Tiles |
+|--------|---------|-------|
+| いち   | one     | 2     |
+| に     | two     | 1     |
+| さん   | three   | 2     |
+| し     | four    | 1     |
+| ご     | five    | 1     |
+| ろく   | six     | 2     |
+| しち   | seven   | 2     |
+| はち   | eight   | 2     |
+| きゅう | nine    | 2     |
+| じゅう | ten     | 2     |
+
+- **Pictures:** toy blocks, drawn in code (scripts/make-number-pictures.mjs). 1 to 5 stand in one stack; 6 to 9 are a stack of five plus the rest beside it, in a second colour; 10 is two stacks of five. The stone shows 10 (a single block is a speck on a stone).
+- **Joined tiles:** きゅ and じゅ are one tile each, one sound per tile (Liz, Dec 2026), so きゅう and じゅう are two tiles. This differs from ちゃいろ, where ゃ is its own tile. Each joined tile has its own kana clip (kyu.mp3, ju.mp3) and draws both glyphs, the small one tucked close.
+- **Stars:** 10 words, but stars count words with a wrong tile the same as an 8-word stage: at most 1 for 3 stars, at most 3 for 2.
+- **Tray:** the pebble tray shrinks its slots to fit 10 on a phone.
+
 ### Rule changes for theme stages
 
 - **Extra tile:** theme stages have no class kana set, so the extra tile comes from the kana used by the stage's own 8 words, never a kana in the current word.
 
-- **Validation:** theme stages skip the "kana within the class sets" check and allow 1–4 kana per word.
+- **Validation:** theme stages skip the "kana within the class sets" check, allow 1–4 tiles per word and 8–10 words per stage, and a tile may be a kana joined with its small ゃ, ゅ or ょ.
 
 - **Data:** each stage gets kind: "class" \| "theme" and a branch field: the class stage they follow on the path and that opens them.
 

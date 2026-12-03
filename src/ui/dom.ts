@@ -44,15 +44,21 @@ const SVG_NS = "http://www.w3.org/2000/svg";
  */
 export function kanaSvg(k: string, cls = "kana"): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", "0 0 109 109");
+  // A joined tile (きゅ) draws both glyphs, the small one tucked in close
+  // after the first: its cell starts JOIN_STEP units on, not a whole cell.
+  const parts = [...k];
+  const JOIN_STEP = 68;
+  svg.setAttribute("viewBox", parts.length > 1 ? `12 0 ${109 + JOIN_STEP * (parts.length - 1) - 24} 109` : "0 0 109 109");
   svg.setAttribute("class", cls);
   svg.setAttribute("aria-hidden", "true");
-  const g = glyph(k);
-  for (const s of g?.strokes ?? []) {
-    const p = document.createElementNS(SVG_NS, "path");
-    p.setAttribute("d", s.d);
-    svg.appendChild(p);
-  }
+  parts.forEach((part, i) => {
+    for (const s of glyph(part)?.strokes ?? []) {
+      const p = document.createElementNS(SVG_NS, "path");
+      p.setAttribute("d", s.d);
+      if (i) p.setAttribute("transform", `translate(${JOIN_STEP * i} 0)`);
+      svg.appendChild(p);
+    }
+  });
   return svg;
 }
 

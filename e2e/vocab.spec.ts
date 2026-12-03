@@ -64,9 +64,12 @@ async function drag(page: Page, k: string, to: number) {
 }
 
 /** Spell word `i` cleanly by taps, left to right. */
+/** The current word's tiles in order (きゅ is one tile in きゅう; ゃ is its own in ちゃいろ). */
+const wordTiles = async (page: Page) => (await game(page).getAttribute("data-tiles"))!.split(" ");
+
 async function spellByTap(page: Page, i: number) {
   const word = await ready(page, i);
-  for (const k of word) await tile(page, k).click();
+  for (const k of await wordTiles(page)) await tile(page, k).click();
   return word;
 }
 
@@ -428,12 +431,12 @@ test("reduced motion: a finished word glows and fades instead of bouncing and sp
   expect(await page.evaluate(() => (window as unknown as { bursts: number }).bursts)).toBe(0);
 });
 
-test("every word has its picture: all 57 files load at 512 px", async ({ page }) => {
+test("every word has its picture: all 67 files load at 512 px", async ({ page }) => {
   await startGame(page);
   const files = JSON.parse(readFileSync(fileURLToPath(new URL("../data/vocab-words.json", import.meta.url)), "utf8")).words.flatMap(
     (w: { senses: { picture: string }[] }) => w.senses.map((s) => s.picture),
   ) as string[];
-  expect(files).toHaveLength(57); // 33 class pictures, 16 shapes and animals, 8 colour splats
+  expect(files).toHaveLength(67); // 33 class pictures, 16 shapes and animals, 8 colour splats, 10 number blocks
   const sizes = await page.evaluate(
     (fs) =>
       Promise.all(
@@ -456,15 +459,15 @@ test("every word has its picture: all 57 files load at 512 px", async ({ page })
 
 const CLASS_DONE = ["1A", "1B", "2A"].map((id) => result(id, 3));
 
-test("theme stages are hidden until 2B has 3 stars, then follow it as three stones along the path", async ({ page }) => {
+test("theme stages are hidden until 2B has 3 stars, then follow it as four stones along the path", async ({ page }) => {
   await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 2)]);
   await page.getByTestId("go-vocab").click();
-  for (const id of ["colours", "shapes", "animals"]) await expect(stone(page, id)).toBeHidden();
+  for (const id of ["colours", "shapes", "animals", "numbers"]) await expect(stone(page, id)).toBeHidden();
 
   await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 3)]);
   await page.getByTestId("go-vocab").click();
   const boxes = [];
-  for (const id of ["colours", "shapes", "animals"]) {
+  for (const id of ["colours", "shapes", "animals", "numbers"]) {
     await expect(stone(page, id)).toBeVisible();
     await expect(stone(page, id)).toHaveAttribute("data-open", "true");
     boxes.push((await stone(page, id).boundingBox())!);
@@ -478,7 +481,7 @@ test("theme stages are hidden until 2B has 3 stars, then follow it as three ston
   await expect(stone(page, "colours")).toHaveClass(/current/); // the mascot waits on the first theme stone
 });
 
-test("a clean game of 2B opens the branch: all three theme stones appear and the mascot hops on", async ({ page }) => {
+test("a clean game of 2B opens the branch: all four theme stones appear and the mascot hops on", async ({ page }) => {
   test.setTimeout(150_000);
   await home(page, { vocabPracticeDone: true }, CLASS_DONE);
   await page.getByTestId("go-vocab").click();
@@ -487,7 +490,7 @@ test("a clean game of 2B opens the branch: all three theme stones appear and the
   await expect(game(page)).toHaveAttribute("data-stars", "3", { timeout: 20_000 });
   await page.getByRole("button", { name: "Go on" }).click({ timeout: 10_000 });
   await expect(page.getByTestId("vocab-path")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
-  for (const id of ["colours", "shapes", "animals"]) await expect(stone(page, id)).toBeVisible();
+  for (const id of ["colours", "shapes", "animals", "numbers"]) await expect(stone(page, id)).toBeVisible();
   await expect(stone(page, "colours")).toHaveClass(/current/);
 });
 
@@ -510,5 +513,32 @@ test("Colours: a 4-kana word shows 4 slots and 5 tiles, all on screen, and spell
     for (const k of word) await tile(page, k).click();
   }
   expect(long).toBe(2); // ちゃいろ and むらさき
+  await expect(game(page)).toHaveAttribute("data-stars", "3", { timeout: 20_000 });
+});
+
+test("Numbers: 10 block pictures, きゅ and じゅ as joined tiles, a 10-pebble tray, 3 stars when all clean", async ({ page }) => {
+  test.setTimeout(150_000);
+  await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 3)]);
+  await page.getByTestId("go-vocab").click();
+  await expect(stone(page, "numbers").locator("img.stone-picture")).toHaveAttribute("src", "vocab/juu.svg"); // ten blocks: one alone is a speck
+  await stone(page, "numbers").click({ force: true });
+  await expect(game(page)).toBeVisible();
+  await expect(page.locator(".match-tray .slot")).toHaveCount(10);
+  for (const s of await page.locator(".match-tray .slot").all()) await expect(s).toBeInViewport({ ratio: 1 });
+  const joined: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    await ready(page, i);
+    for (const k of await wordTiles(page)) {
+      if (k.length > 1) {
+        joined.push(k);
+        await expect(page.locator(".vocab-slot")).toHaveCount(2);
+        // Both glyphs are drawn on the one tile.
+        expect(await tile(page, k).locator("path").count()).toBeGreaterThan(3);
+        await expect(tile(page, k)).toBeInViewport({ ratio: 1 });
+      }
+      await tile(page, k).click();
+    }
+  }
+  expect(joined.sort()).toEqual(["きゅ", "じゅ"]);
   await expect(game(page)).toHaveAttribute("data-stars", "3", { timeout: 20_000 });
 });

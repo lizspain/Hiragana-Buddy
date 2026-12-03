@@ -14,7 +14,7 @@
 import { HINT_AFTER_WRONG } from "../match/config";
 import { shuffle } from "../match/game";
 import { starsFor } from "../match/scoring";
-import type { VocabStage, VocabWord } from "./stages";
+import { WORDS_PER_STAGE, type VocabStage, type VocabWord } from "./stages";
 
 export interface VocabTile {
   /** Stable within a word: the screen's tile buttons carry it. */
@@ -130,8 +130,9 @@ export class VocabGame {
   get cleanWords(): number {
     return this.clean.filter(Boolean).length;
   }
+  /** Stars as in an 8-word stage: a 10-word stage (Numbers) allows no more words with a wrong tile. */
   get stars() {
-    return starsFor(this.cleanWords);
+    return starsFor(this.cleanWords - (this.words.length - WORDS_PER_STAGE));
   }
   /** The tile that glows after the third wrong tile: one that fits the leftmost empty slot. */
   get hintTile(): number | null {

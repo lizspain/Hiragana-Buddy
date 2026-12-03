@@ -42,7 +42,7 @@ describe("vocab results", () => {
 });
 
 describe("every stage plays through", () => {
-  it.each(VOCAB_STAGES.map((s) => [s.id, s] as const))("stage %s: 8 clean words by taps make 3 stars", (_, stage) => {
+  it.each(VOCAB_STAGES.map((s) => [s.id, s] as const))("stage %s: every word clean by taps makes 3 stars", (_, stage) => {
     const g = new VocabGame(stage);
     while (!g.done) {
       g.unlock();
@@ -52,7 +52,7 @@ describe("every stage plays through", () => {
       }
       g.next();
     }
-    expect(g.cleanWords).toBe(8);
+    expect(g.cleanWords).toBe(stage.words.length);
     expect(g.stars).toBe(3);
   });
 });

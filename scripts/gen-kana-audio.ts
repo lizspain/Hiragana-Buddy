@@ -81,12 +81,20 @@ const table = JSON.parse(readFileSync(join(ROOT, "data", "kana-table.json"), "ut
 };
 /** Romaji the table shares with another kana: file names must be unique. */
 const FILE_NAME: Record<string, string> = { ぢ: "di", づ: "du", を: "wo" };
-const KANA = [...table.charts.basic.flat(), ...table.charts.voiced.flat()].filter((k): k is string => !!k);
-const fileOf = (k: string) => `${FILE_NAME[k] ?? table.kana[k].romaji}.mp3`;
+const BASE_KANA = [...table.charts.basic.flat(), ...table.charts.voiced.flat()].filter((k): k is string => !!k);
+/** Joined tiles Look & Write uses (きゅ in きゅう): one sound each, so one clip each. */
+const JOINED_FILE: Record<string, string> = { きゅ: "kyu", じゅ: "ju" };
+{
+  const vocab = JSON.parse(readFileSync(join(ROOT, "data", "vocab-words.json"), "utf8")) as { words: { kana: string[] }[] };
+  const missing = [...new Set(vocab.words.flatMap((w) => w.kana).filter((k) => k.length > 1 && !JOINED_FILE[k]))];
+  if (missing.length) throw new Error(`Add a file name for the joined tile(s) ${missing.join(" ")} to JOINED_FILE`);
+}
+const KANA = [...BASE_KANA, ...Object.keys(JOINED_FILE)];
+const fileOf = (k: string) => `${FILE_NAME[k] ?? JOINED_FILE[k] ?? table.kana[k].romaji}.mp3`;
 {
   const names = KANA.map(fileOf);
   const dup = names.filter((n, i) => names.indexOf(n) !== i);
-  if (KANA.length !== 71 || dup.length) throw new Error(`Expected 71 kana with unique names; got ${KANA.length}, duplicates ${dup}`);
+  if (BASE_KANA.length !== 71 || dup.length) throw new Error(`Expected 71 kana with unique names; got ${BASE_KANA.length}, duplicates ${dup}`);
 }
 
 /**
@@ -166,6 +174,7 @@ interface Mora {
   text: string;
   consonant: string | null;
   vowel: string;
+  vowel_length: number;
 }
 interface Query {
   accent_phrases: { moras: Mora[]; accent: number }[];
@@ -344,6 +353,7 @@ async function synthesizeWord(w: VocabWord, sense: VocabSense, speaker: number, 
     q.accent_phrases = (await m.json()) as Query["accent_phrases"];
   }
   liftLastMora(q.accent_phrases[0].moras as PitchedMora[]);
+  holdLongVowels(q.accent_phrases[0].moras);
   Object.assign(q, { speedScale: SPEED, prePhonemeLength: PRE, postPhonemeLength: POST, outputSamplingRate: RATE, outputStereo: false });
   const r = await fetch(`${ENGINE}/synthesis?speaker=${speaker}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(q) });
   if (!r.ok) throw new Error(`synthesis ${w.id}: ${r.status} ${await r.text()}`);
@@ -351,6 +361,21 @@ async function synthesizeWord(w: VocabWord, sense: VocabSense, speaker: number, 
 }
 
 type PitchedMora = Mora & { pitch: number };
+
+/** Shortest a long vowel's second half lasts, in seconds before the speed scale. */
+const LONG_VOWEL_S = 0.17;
+
+/**
+ * VOICEVOX hurries a long vowel: the う of きゅう lasted under 0.1 s, so the
+ * word sounded like きゅ, one tile short (Dec 2026). A bare vowel mora after a
+ * mora with the same vowel is held for at least LONG_VOWEL_S.
+ */
+function holdLongVowels(moras: Mora[]): void {
+  for (let i = 1; i < moras.length; i++) {
+    const m = moras[i];
+    if (!m.consonant && m.vowel === moras[i - 1].vowel) m.vowel_length = Math.max(m.vowel_length, LONG_VOWEL_S);
+  }
+}
 
 /** Most a word's last mora is raised, in VOICEVOX pitch units (log Hz). */
 const LAST_MORA_LIFT = 0.25;

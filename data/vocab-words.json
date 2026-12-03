@@ -1,7 +1,7 @@
 {
   "meta": {
-    "source": "Class vocabulary lists, sets 1 and 2, in worksheet order, then the Colours, Shapes and Animals theme stages (set 0, kind theme, on a branch off 2B) (docs/VOCAB-SPELLING-DESIGN.md).",
-    "accent": "VOICEVOX accent position (1 to the number of kana) for a hand-set pitch: 1 = high then low; equal to the number of kana = low then high. Only set where the pitch decides the meaning.",
+    "source": "Class vocabulary lists, sets 1 and 2, in worksheet order, then the Colours, Shapes, Animals and Numbers theme stages (set 0, kind theme, on a branch off 2B) (docs/VOCAB-SPELLING-DESIGN.md).",
+    "accent": "VOICEVOX accent position (1 to the number of kana) for a hand-set pitch: 1 = high then low; equal to the number of kana = low then high. Set where the pitch decides the meaning, or where the engine gets a word wrong.",
     "files": "picture (WebP, cut from art-source/vocab/ by scripts/cut-vocab-art.py) in public/vocab/, clip in public/audio/words/, both named by word id (hashi has one per sense)."
   },
   "words": [
@@ -74,6 +74,16 @@
     { "id": "zou", "kana": ["ぞ", "う"], "meaning": "elephant", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 5, "senses": [{ "picture": "zou.webp", "clip": "zou.mp3" }] },
     { "id": "saru", "kana": ["さ", "る"], "meaning": "monkey", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 6, "senses": [{ "picture": "saru.webp", "clip": "saru.mp3" }] },
     { "id": "sakana", "kana": ["さ", "か", "な"], "meaning": "fish", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 7, "senses": [{ "picture": "sakana.webp", "clip": "sakana.mp3" }] },
-    { "id": "buta", "kana": ["ぶ", "た"], "meaning": "pig", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 8, "senses": [{ "picture": "buta.webp", "clip": "buta.mp3" }] }
+    { "id": "buta", "kana": ["ぶ", "た"], "meaning": "pig", "set": 0, "stage": "animals", "kind": "theme", "branch": "2B", "order": 8, "senses": [{ "picture": "buta.webp", "clip": "buta.mp3" }] },
+    { "id": "ichi", "kana": ["い", "ち"], "meaning": "one", "set": 0, "stage": "numbers", "kind": "theme", "branch": "2B", "order": 1, "senses": [{ "picture": "ichi.svg", "clip": "ichi.mp3" }] },
+    { "id": "ni", "kana": ["に"], "meaning": "two", "set": 0, "stage": "numbers", "kind": "theme", "branch": "2B", "order": 2, "senses": [{ "picture": "ni.svg", "clip": "ni.mp3" }] },
+    { "id": "san", "kana": ["さ", "ん"], "meaning": "three", "set": 0, "stage": "numbers", "kind": "theme", "branch": "2B", "order": 3, "senses": [{ "picture": "san.svg", "clip": "san.mp3", "accent": 2, "pitch": "low-high (the engine said high-low)" }] },
+    { "id": "shi", "kana": ["し"], "meaning": "four", "set": 0, "stage": "numbers", "kind": "theme", "branch": "2B", "order": 4, "senses": [{ "picture": "shi.svg", "clip": "shi.mp3" }] },
+    { "id": "go", "kana": ["ご"], "meaning": "five", "set": 0, "stage": "numbers", "kind": "theme", "branch": "2B", "order": 5, "senses": [{ "picture": "go.svg", "clip": "go.mp3" }] },
+    { "id": "roku", "kana": ["ろ", "く"], "meaning": "six", "set": 0, "stage": "numbers", "kind": "theme", "branch": "2B", "order": 6, "senses": [{ "picture": "roku.svg", "clip": "roku.mp3" }] },
+    { "id": "shichi", "kana": ["し", "ち"], "meaning": "seven", "set": 0, "stage": "numbers", "kind": "theme", "branch": "2B", "order": 7, "senses": [{ "picture": "shichi.svg", "clip": "shichi.mp3" }] },
+    { "id": "hachi", "kana": ["は", "ち"], "meaning": "eight", "set": 0, "stage": "numbers", "kind": "theme", "branch": "2B", "order": 8, "senses": [{ "picture": "hachi.svg", "clip": "hachi.mp3" }] },
+    { "id": "kyuu", "kana": ["きゅ", "う"], "meaning": "nine", "set": 0, "stage": "numbers", "kind": "theme", "branch": "2B", "order": 9, "senses": [{ "picture": "kyuu.svg", "clip": "kyuu.mp3" }] },
+    { "id": "juu", "kana": ["じゅ", "う"], "meaning": "ten", "face": true, "set": 0, "stage": "numbers", "kind": "theme", "branch": "2B", "order": 10, "senses": [{ "picture": "juu.svg", "clip": "juu.mp3" }] }
   ]
 }

@@ -1,7 +1,7 @@
 // Look & Write: the word list and its stages (docs/VOCAB-SPELLING-DESIGN.md
 // "Words and stages", "Expansion stages"). Each class set's 16 words become
-// two stages of 8, in worksheet order. Theme stages (Colours, Shapes, Animals)
-// are 8 words each, following a class stage on the path: they open together
+// two stages of 8, in worksheet order. Theme stages (Colours, Shapes, Animals:
+// 8 words; Numbers: 10) follow a class stage on the path: they open together
 // when that stage reaches 3 stars. The list is checked when the module loads in
 // development and by the unit tests.
 
@@ -34,6 +34,8 @@ export interface VocabWord {
   /** Theme words only: the class stage they follow on the path, which opens them. */
   branch?: string;
   order: number;
+  /** The word whose picture shows on its stage's stone, where the first word's won't do (Numbers: one block is a speck, ten read well). */
+  face?: boolean;
   senses: VocabSense[];
 }
 
@@ -50,9 +52,17 @@ export interface VocabStage {
 }
 
 export const WORDS_PER_STAGE = 8;
+/** A theme stage may have more (Numbers counts 1 to 10). */
+export const MAX_THEME_STAGE_WORDS = 10;
 export const MAX_WORD_KANA = 3;
 /** ちゃいろ, むらさき and さんかく are too basic to leave out. */
 export const MAX_THEME_WORD_KANA = 4;
+
+const JOINING_SMALL = "ゃゅょ";
+const ONE_KANA = /^[ぁ-ゖ]$/;
+/** One tile: a kana, or in a theme word a kana joined with its small ゃゅょ (きゅ in きゅう: Liz, Dec 2026). */
+export const isTile = (k: string, theme: boolean): boolean =>
+  ONE_KANA.test(k) || (theme && k.length === 2 && ONE_KANA.test(k[0]) && !JOINING_SMALL.includes(k[0]) && JOINING_SMALL.includes(k[1]));
 
 /** Class set n's kana (1-based), from the same cards Listen & Match uses. */
 export const setKana = (n: number): string[] => [...(CLASS_SETS[n - 1]?.kana ?? [])];
@@ -72,7 +82,7 @@ export function validateWords(words: readonly VocabWord[]): string[] {
     // Sets 1..n: a set 2 word may use set 1 kana, never later ones. Theme words may use any kana.
     const allowed = new Set(Array.from({ length: w.set }, (_, i) => setKana(i + 1)).flat());
     for (const k of w.kana) {
-      if (k.length !== 1) out.push(`${w.id}: tile "${k}" is not one kana`);
+      if (!isTile(k, theme)) out.push(`${w.id}: tile "${k}" is not one kana`);
       else if (!theme && !allowed.has(k)) out.push(`${w.id}: ${k} is not in class sets 1 to ${w.set}`);
     }
     if (!w.senses.length) out.push(`${w.id}: no picture`);
@@ -94,7 +104,9 @@ export function validateWords(words: readonly VocabWord[]): string[] {
   }
   for (const [stage, ws] of byStage) {
     if (new Set(ws.map((w) => `${w.kind ?? "class"}:${w.branch ?? ""}`)).size > 1) out.push(`stage ${stage}: its words disagree on kind or branch`);
-    if (ws.length !== WORDS_PER_STAGE) out.push(`stage ${stage}: ${ws.length} words (${WORDS_PER_STAGE} needed)`);
+    const most = ws[0].kind === "theme" ? MAX_THEME_STAGE_WORDS : WORDS_PER_STAGE;
+    if (ws.length < WORDS_PER_STAGE || ws.length > most)
+      out.push(`stage ${stage}: ${ws.length} words (${most === WORDS_PER_STAGE ? WORDS_PER_STAGE : `${WORDS_PER_STAGE} to ${most}`} needed)`);
     const orders = ws.map((w) => w.order).sort((a, b) => a - b);
     if (orders.some((o, i) => o !== i + 1)) out.push(`stage ${stage}: order should run 1 to ${ws.length}, got ${orders}`);
   }
@@ -135,5 +147,8 @@ if (import.meta.env?.DEV) {
 }
 
 export const VOCAB_STAGES: readonly VocabStage[] = buildStages(VOCAB_WORDS);
+
+/** The picture on a stage's stone: its face word's, else its first word's. */
+export const stageFace = (s: VocabStage): VocabSense => (s.words.find((w) => w.face) ?? s.words[0]).senses[0];
 
 export const stageById = (id: string): VocabStage | undefined => VOCAB_STAGES.find((s) => s.id === id);

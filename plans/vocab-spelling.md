@@ -117,3 +117,10 @@ the engine got backwards for standard Tokyo pitch: かみ (it said "god"), み�
   The shapes and animals sheets are cut with a margin and keep only each
   cell's own drawing (the elephant's trunk and the monkey's tail cross their
   cells). Colour splats are SVGs drawn by scripts/make-colour-pictures.mjs.
+- Numbers stage (Dec 2): いち to じゅう with し and しち (what the class uses),
+  a fourth theme stone after Animals, 10 words. きゅ and じゅ are joined tiles
+  with their own kana clips. Block pictures by scripts/make-number-pictures.mjs;
+  the stone shows 10 (`face` in the word list). Stars count words with a wrong
+  tile as in 8. さん's pitch is set by hand (the engine said high-low). The word
+  generator now holds a long vowel (きゅう) for at least 0.17 s; only きゅう and
+  じゅう were remade with it.
