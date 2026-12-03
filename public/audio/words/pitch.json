@@ -202,5 +202,33 @@
  "buta.mp3": {
   "pitch": "LH",
   "handSet": false
+ },
+ "ichi.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "san.mp3": {
+  "pitch": "LH",
+  "handSet": true
+ },
+ "roku.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "shichi.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "hachi.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "kyuu.mp3": {
+  "pitch": "HL",
+  "handSet": false
+ },
+ "juu.mp3": {
+  "pitch": "HL",
+  "handSet": false
  }
 }

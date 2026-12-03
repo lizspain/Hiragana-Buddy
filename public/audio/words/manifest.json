@@ -50,6 +50,13 @@
  "saru": "saru.mp3",
  "sakana": "sakana.mp3",
  "buta": "buta.mp3",
+ "ichi": "ichi.mp3",
+ "san": "san.mp3",
+ "roku": "roku.mp3",
+ "shichi": "shichi.mp3",
+ "hachi": "hachi.mp3",
+ "kyuu": "kyuu.mp3",
+ "juu": "juu.mp3",
  "voice": "VOICEVOX:四国めたん",
  "interim": true
 }
