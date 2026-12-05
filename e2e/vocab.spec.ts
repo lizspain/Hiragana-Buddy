@@ -431,12 +431,12 @@ test("reduced motion: a finished word glows and fades instead of bouncing and sp
   expect(await page.evaluate(() => (window as unknown as { bursts: number }).bursts)).toBe(0);
 });
 
-test("every word has its picture: all 67 files load at 512 px", async ({ page }) => {
+test("every word has its picture: all 111 files load at 512 px", async ({ page }) => {
   await startGame(page);
   const files = JSON.parse(readFileSync(fileURLToPath(new URL("../data/vocab-words.json", import.meta.url)), "utf8")).words.flatMap(
     (w: { senses: { picture: string }[] }) => w.senses.map((s) => s.picture),
   ) as string[];
-  expect(files).toHaveLength(67); // 33 class pictures, 16 shapes and animals, 8 colour splats, 10 number blocks
+  expect(files).toHaveLength(111); // 33 class pictures, 16 shapes and animals, 8 colour splats, 10 number blocks, 44 newsletter pictures
   const sizes = await page.evaluate(
     (fs) =>
       Promise.all(
@@ -541,4 +541,43 @@ test("Numbers: 10 block pictures, きゅ and じゅ as joined tiles, a 10-pebble
   }
   expect(joined.sort()).toEqual(["きゅ", "じゅ"]);
   await expect(game(page)).toHaveAttribute("data-stars", "3", { timeout: 20_000 });
+});
+
+// ---------- newsletter stages (docs/VOCAB-SPELLING-DESIGN.md "Newsletter stages") ----------
+
+test("newsletter stages: Body opens after 2B, a 5-kana word shows 6 tiles that all fit, and たこ shows both pictures", async ({ page }) => {
+  test.setTimeout(150_000);
+  await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 3)]);
+  await page.getByTestId("go-vocab").click();
+  await expect(stone(page, "body")).toHaveAttribute("data-open", "true");
+  await expect(stone(page, "food")).toBeHidden();
+  await stone(page, "body").click({ force: true });
+  await expect(game(page)).toBeVisible();
+  let long = 0;
+  for (let i = 0; i < 8; i++) {
+    await ready(page, i);
+    const word = await wordTiles(page);
+    if (word.length === 5) {
+      long++;
+      await expect(tiles(page).locator(".match-tile:not(.gone)")).toHaveCount(6);
+      for (const t of await tiles(page).locator(".match-tile").all()) await expect(t).toBeInViewport({ ratio: 1 });
+      for (let k = 0; k < 5; k++) await expect(slot(page, k)).toBeInViewport({ ratio: 1 });
+    }
+    for (const k of word) await tile(page, k).click();
+  }
+  expect(long).toBe(3); // おかあさん, おとうさん, あかちゃん
+  await expect(game(page)).toHaveAttribute("data-stars", "3", { timeout: 20_000 });
+
+  await home(page, { vocabPracticeDone: true, vocabUnlockPath: true });
+  await page.getByTestId("go-vocab").click();
+  await stone(page, "friends").click({ force: true });
+  for (let i = 0; i < 9; i++) {
+    await ready(page, i);
+    if ((await game(page).getAttribute("data-word")) === "たこ") {
+      await expect(page.locator(".vocab-pictures img")).toHaveCount(2);
+      return;
+    }
+    for (const k of await wordTiles(page)) await tile(page, k).click();
+  }
+  throw new Error("たこ never came up");
 });

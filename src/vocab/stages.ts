@@ -2,7 +2,10 @@
 // "Words and stages", "Expansion stages"). Each class set's 16 words become
 // two stages of 8, in worksheet order. Theme stages (Colours, Shapes, Animals:
 // 8 words; Numbers: 10) follow a class stage on the path: they open together
-// when that stage reaches 3 stars. The list is checked when the module loads in
+// when that stage reaches 3 stars. Newsletter stages (Body and family, Food,
+// Sizes and places, Fall and the moon, Friends, things and feelings: 8 to 10
+// words of up to 5 kana) carry the main path on after the class stages, each
+// opening when the one before reaches 3 stars. The list is checked when the module loads in
 // development and by the unit tests.
 
 import raw from "../../data/vocab-words.json";
@@ -20,17 +23,17 @@ export interface VocabSense {
   pitch?: string;
 }
 
-export type StageKind = "class" | "theme";
+export type StageKind = "class" | "theme" | "newsletter";
 
 export interface VocabWord {
   id: string;
   kana: string[];
   meaning: string;
-  /** Class set (1, 2 …); 0 for theme words. */
+  /** Class set (1, 2 …); 0 for theme and newsletter words. */
   set: number;
   stage: string;
-  /** Theme words only. */
-  kind?: "theme";
+  /** Theme and newsletter words only (class words leave it out). */
+  kind?: "theme" | "newsletter";
   /** Theme words only: the class stage they follow on the path, which opens them. */
   branch?: string;
   order: number;
@@ -47,13 +50,15 @@ export interface VocabStage {
   branch?: string;
   /** In worksheet order. */
   words: VocabWord[];
-  /** Where the extra tile comes from: the class set's kana, or a theme stage's own words' kana. */
+  /** Where the extra tile comes from: the class set's kana, or a theme or newsletter stage's own words' kana. */
   setKana: string[];
 }
 
 export const WORDS_PER_STAGE = 8;
-/** A theme stage may have more (Numbers counts 1 to 10). */
+/** A theme or newsletter stage may have more (Numbers counts 1 to 10). */
 export const MAX_THEME_STAGE_WORDS = 10;
+/** おかあさん, じゃがいも and the like (newsletter stages). */
+export const MAX_NEWSLETTER_WORD_KANA = 5;
 export const MAX_WORD_KANA = 3;
 /** ちゃいろ, むらさき and さんかく are too basic to leave out. */
 export const MAX_THEME_WORD_KANA = 4;
@@ -77,13 +82,14 @@ export function validateWords(words: readonly VocabWord[]): string[] {
     if (ids.has(w.id)) out.push(`${w.id}: id used twice`);
     ids.add(w.id);
     const theme = w.kind === "theme";
-    const max = theme ? MAX_THEME_WORD_KANA : MAX_WORD_KANA;
+    const news = w.kind === "newsletter";
+    const max = theme ? MAX_THEME_WORD_KANA : news ? MAX_NEWSLETTER_WORD_KANA : MAX_WORD_KANA;
     if (w.kana.length < 1 || w.kana.length > max) out.push(`${w.id}: ${w.kana.length} kana (1 to ${max} allowed)`);
     // Sets 1..n: a set 2 word may use set 1 kana, never later ones. Theme words may use any kana.
     const allowed = new Set(Array.from({ length: w.set }, (_, i) => setKana(i + 1)).flat());
     for (const k of w.kana) {
       if (!isTile(k, theme)) out.push(`${w.id}: tile "${k}" is not one kana`);
-      else if (!theme && !allowed.has(k)) out.push(`${w.id}: ${k} is not in class sets 1 to ${w.set}`);
+      else if (!theme && !news && !allowed.has(k)) out.push(`${w.id}: ${k} is not in class sets 1 to ${w.set}`);
     }
     if (!w.senses.length) out.push(`${w.id}: no picture`);
     if (w.senses.length > 1 && w.senses.some((s) => !s.meaning)) out.push(`${w.id}: each of its pictures needs a meaning`);
@@ -99,12 +105,16 @@ export function validateWords(words: readonly VocabWord[]): string[] {
       if (w.set !== 0) out.push(`${w.id}: theme words have set 0`);
       if (/^\d[A-Z]$/.test(w.stage)) out.push(`${w.id}: theme stage ${w.stage} looks like a class stage`);
       if (!w.branch || !words.some((x) => x.stage === w.branch && x.kind !== "theme")) out.push(`${w.id}: branch ${w.branch} is not a class stage`);
+    } else if (news) {
+      if (w.set !== 0) out.push(`${w.id}: newsletter words have set 0`);
+      if (/^\d[A-Z]$/.test(w.stage)) out.push(`${w.id}: newsletter stage ${w.stage} looks like a class stage`);
+      if (w.branch) out.push(`${w.id}: newsletter stages are on the main path, not a branch`);
     } else if (!/^\d[A-Z]$/.test(w.stage) || Number(w.stage[0]) !== w.set) out.push(`${w.id}: stage ${w.stage} doesn't belong to set ${w.set}`);
     byStage.set(w.stage, [...(byStage.get(w.stage) ?? []), w]);
   }
   for (const [stage, ws] of byStage) {
     if (new Set(ws.map((w) => `${w.kind ?? "class"}:${w.branch ?? ""}`)).size > 1) out.push(`stage ${stage}: its words disagree on kind or branch`);
-    const most = ws[0].kind === "theme" ? MAX_THEME_STAGE_WORDS : WORDS_PER_STAGE;
+    const most = ws[0].kind ? MAX_THEME_STAGE_WORDS : WORDS_PER_STAGE;
     if (ws.length < WORDS_PER_STAGE || ws.length > most)
       out.push(`stage ${stage}: ${ws.length} words (${most === WORDS_PER_STAGE ? WORDS_PER_STAGE : `${WORDS_PER_STAGE} to ${most}`} needed)`);
     const orders = ws.map((w) => w.order).sort((a, b) => a - b);
@@ -115,28 +125,31 @@ export function validateWords(words: readonly VocabWord[]): string[] {
 
 /**
  * Stages in path order (1A, 1B, 2A, 2B …), each with its words in worksheet
- * order. Theme stages follow their `branch` class stage, in list order.
+ * order. Theme stages follow their `branch` class stage, in list order;
+ * newsletter stages come last, in list order.
  */
 export function buildStages(words: readonly VocabWord[]): VocabStage[] {
   const make = (id: string): VocabStage => {
     const ws = words.filter((w) => w.stage === id).sort((a, b) => a.order - b.order);
     const w0 = ws[0];
     if (w0.kind === "theme") return { id, set: 0, kind: "theme", branch: w0.branch, words: ws, setKana: [...new Set(ws.flatMap((w) => w.kana))] };
+    if (w0.kind === "newsletter") return { id, set: 0, kind: "newsletter", words: ws, setKana: [...new Set(ws.flatMap((w) => w.kana))] };
     return { id, set: w0.set, kind: "class", words: ws, setKana: setKana(w0.set) };
   };
   const themes = [...new Set(words.filter((w) => w.kind === "theme").map((w) => w.stage))].map(make);
-  const classes = [...new Set(words.filter((w) => w.kind !== "theme").map((w) => w.stage))].sort().map(make);
-  return classes.flatMap((c) => [c, ...themes.filter((t) => t.branch === c.id)]);
+  const classes = [...new Set(words.filter((w) => !w.kind).map((w) => w.stage))].sort().map(make);
+  const news = [...new Set(words.filter((w) => w.kind === "newsletter").map((w) => w.stage))].map(make);
+  return [...classes.flatMap((c) => [c, ...themes.filter((t) => t.branch === c.id)]), ...news];
 }
 
-/** The stage that must reach 3 stars before this one opens: a theme stage's branch, else the class stage before. */
+/** The stage that must reach 3 stars before this one opens: a theme stage's branch, else the main-path stage (class or newsletter) before. */
 export function opensAfter(stages: readonly VocabStage[], id: string): string | null {
   const s = stages.find((x) => x.id === id);
   if (!s) return null;
   if (s.kind === "theme") return s.branch ?? null;
-  const classes = stages.filter((x) => x.kind === "class");
-  const i = classes.indexOf(s);
-  return i > 0 ? classes[i - 1].id : null;
+  const main = stages.filter((x) => x.kind !== "theme");
+  const i = main.indexOf(s);
+  return i > 0 ? main[i - 1].id : null;
 }
 
 export const VOCAB_WORDS: readonly VocabWord[] = (raw as { words: VocabWord[] }).words;

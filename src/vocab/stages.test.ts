@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildStages, setKana, stageById, validateWords, VOCAB_STAGES, VOCAB_WORDS, type VocabWord } from "./stages";
+import { buildStages, opensAfter, setKana, stageById, validateWords, VOCAB_STAGES, VOCAB_WORDS, type VocabWord } from "./stages";
 
 const word = (over: Partial<VocabWord>): VocabWord => ({
   id: "x",
@@ -17,10 +17,14 @@ describe("the word list", () => {
     expect(validateWords(VOCAB_WORDS)).toEqual([]);
   });
 
-  it("has four class stages and four theme stages (Numbers has 10 words), in path order, in worksheet order", () => {
-    expect(VOCAB_STAGES.map((s) => s.id)).toEqual(["1A", "1B", "2A", "2B", "colours", "shapes", "animals", "numbers"]);
-    expect(VOCAB_STAGES.map((s) => s.kind)).toEqual(["class", "class", "class", "class", "theme", "theme", "theme", "theme"]);
-    expect(VOCAB_STAGES.map((s) => s.words.length)).toEqual([8, 8, 8, 8, 8, 8, 8, 10]);
+  it("has four class stages, four theme stages and five newsletter stages, in path order, in worksheet order", () => {
+    expect(VOCAB_STAGES.map((s) => s.id)).toEqual(["1A", "1B", "2A", "2B", "colours", "shapes", "animals", "numbers", "body", "food", "sizes", "fall", "friends"]);
+    expect(VOCAB_STAGES.map((s) => s.kind)).toEqual([
+      ...["class", "class", "class", "class"],
+      ...["theme", "theme", "theme", "theme"],
+      ...["newsletter", "newsletter", "newsletter", "newsletter", "newsletter"],
+    ]);
+    expect(VOCAB_STAGES.map((s) => s.words.length)).toEqual([8, 8, 8, 8, 8, 8, 8, 10, 8, 10, 8, 8, 9]);
     expect(VOCAB_STAGES[0].words.map((w) => w.kana.join(""))).toEqual(["て", "き", "め", "か", "くつ", "つき", "かた", "たつ"]);
     expect(VOCAB_STAGES[1].words.map((w) => w.kana.join(""))).toEqual(["みみ", "つみき", "かみ", "かき", "かめ", "みて", "つきみ", "つめ"]);
     expect(VOCAB_STAGES[2].words.map((w) => w.kana.join(""))).toEqual(["は", "あし", "さめ", "うし", "うま", "くま", "うた", "あめ"]);
@@ -31,13 +35,37 @@ describe("the word list", () => {
     expect(VOCAB_STAGES[7].words.map((w) => w.kana.join(""))).toEqual(["いち", "に", "さん", "し", "ご", "ろく", "しち", "はち", "きゅう", "じゅう"]);
     expect(stageById("numbers")!.words.find((w) => w.id === "kyuu")!.kana).toEqual(["きゅ", "う"]); // one tile per sound
     expect(VOCAB_STAGES.filter((s) => s.kind === "theme").every((s) => s.branch === "2B")).toBe(true);
+    const word = (id: string) => stageById(id)!.words.map((w) => w.kana.join(""));
+    expect(word("body")).toEqual(["あたま", "かお", "ひざ", "くち", "はな", "おかあさん", "おとうさん", "あかちゃん"]);
+    expect(word("food")).toEqual(["りんご", "みかん", "なし", "いちご", "もも", "きゅうり", "じゃがいも", "たまねぎ", "にんじん", "おべんとう"]);
+    expect(word("sizes")).toEqual(["おおきい", "ちいさい", "おもい", "かるい", "ながしかく", "まえ", "うしろ", "うえ"]);
+    expect(word("fall")).toEqual(["あき", "はっぱ", "えだ", "みき", "ねっこ", "どんぐり", "だんご", "みず"]);
+    expect(word("friends")).toEqual(["たぬき", "きつね", "たこ", "おに", "ちず", "のり", "すき", "きらい", "いたい"]);
+    // Small kana are their own tiles here, as in ちゃいろ: あかちゃん shows 6 tiles.
+    expect(stageById("body")!.words.find((w) => w.id === "akachan")!.kana).toEqual(["あ", "か", "ち", "ゃ", "ん"]);
   });
 
-  it("gives はし two pictures and every other word one: 33 clips in all", () => {
-    const hashi = VOCAB_WORDS.find((w) => w.id === "hashi")!;
-    expect(hashi.senses.map((s) => s.picture)).toEqual(["hashi-bridge.webp", "hashi-chopsticks.webp"]);
-    expect(VOCAB_WORDS.filter((w) => w.id !== "hashi").every((w) => w.senses.length === 1)).toBe(true);
-    expect(VOCAB_WORDS.flatMap((w) => w.senses).length).toBe(67); // 33 class + 34 theme
+  it("repeats no word already in the game in the newsletter stages", () => {
+    const earlier = VOCAB_WORDS.filter((w) => w.kind !== "newsletter").map((w) => w.kana.join(""));
+    expect(VOCAB_WORDS.filter((w) => w.kind === "newsletter" && earlier.includes(w.kana.join(""))).map((w) => w.id)).toEqual([]);
+  });
+
+  it("opens the newsletter stages one after another along the main path, from 2B", () => {
+    const after = (id: string) => opensAfter(VOCAB_STAGES, id);
+    expect(["body", "food", "sizes", "fall", "friends"].map(after)).toEqual(["2B", "body", "food", "sizes", "fall"]);
+    expect(after("2A")).toBe("1B");
+    expect(after("numbers")).toBe("2B");
+  });
+
+  it("gives はし and たこ two pictures and every other word one: 111 in all", () => {
+    const senses = (id: string) => VOCAB_WORDS.find((w) => w.id === id)!.senses;
+    expect(senses("hashi").map((s) => s.picture)).toEqual(["hashi-bridge.webp", "hashi-chopsticks.webp"]);
+    expect(senses("tako").map((s) => [s.meaning, s.picture])).toEqual([
+      ["octopus", "tako-octopus.webp"],
+      ["kite", "tako-kite.webp"],
+    ]);
+    expect(VOCAB_WORDS.filter((w) => w.id !== "hashi" && w.id !== "tako").every((w) => w.senses.length === 1)).toBe(true);
+    expect(VOCAB_WORDS.flatMap((w) => w.senses).length).toBe(111); // 33 class + 34 theme + 44 newsletter
   });
 
   it("sets the pitch by hand for the words whose meaning depends on it", () => {
@@ -112,5 +140,34 @@ describe("the validator", () => {
     const ws = eight({}).reverse();
     expect(buildStages(ws)[0].words.map((w) => w.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(setKana(3)).toEqual([]);
+  });
+});
+
+describe("the validator, newsletter stages", () => {
+  const news = (n: number, kana = [..."おかあさん"]) =>
+    Array.from({ length: n }, (_, i): VocabWord => ({
+      id: `n${i}`,
+      kana,
+      meaning: "x",
+      set: 0,
+      stage: "body",
+      kind: "newsletter",
+      order: i + 1,
+      senses: [{ picture: `n${i}.webp`, clip: `n${i}.mp3` }],
+    }));
+
+  it("allows 5 kana, small kana as their own tiles, any kana, and 8 to 10 words", () => {
+    expect(validateWords(news(8))).toEqual([]);
+    expect(validateWords(news(10, [..."じゃがいも"]))).toEqual([]);
+    expect(validateWords(news(9, [..."ちゅうくらい"]))).toContain("n0: 6 kana (1 to 5 allowed)");
+    expect(validateWords(news(11))).toContain("stage body: 11 words (8 to 10 needed)");
+    expect(validateWords(news(8, ["じゃ", "が"]))).toContain('n0: tile "じゃ" is not one kana');
+  });
+
+  it("keeps them on the main path: set 0, no branch, not a class stage's id", () => {
+    const ws = news(8);
+    ws[0] = { ...ws[0], branch: "2B" };
+    expect(validateWords(ws)).toContain("n0: newsletter stages are on the main path, not a branch");
+    expect(validateWords(news(8).map((w) => ({ ...w, stage: "3A" })))).toContain("n0: newsletter stage 3A looks like a class stage");
   });
 });

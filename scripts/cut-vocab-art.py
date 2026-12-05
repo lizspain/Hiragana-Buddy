@@ -2,8 +2,8 @@
 
     .voicegen/venv/Scripts/python.exe scripts/cut-vocab-art.py [stage ...]
 
-Reads the stage sheets in SHEETS (4 x 2 grids in worksheet order, white
-background) and vocab-hashi.jpg (the chopsticks), and writes
+Reads the stage sheets in SHEETS (4 x 2 grids, or COLS columns, in worksheet
+order, white background; a word with two pictures, たこ, takes two cells) and vocab-hashi.jpg (the chopsticks), and writes
 public/vocab/<picture>.webp for every picture in data/vocab-words.json:
 the white around each drawing made transparent, trimmed, centred on a square
 and scaled to SIZE. White inside a drawing (an eye's shine, the dango) stays
@@ -35,11 +35,19 @@ SHEETS = {
     "2B": "vocab-2B-sheet.jpg",
     "shapes": "vocab-3B-shapes-sheet.jpg",
     "animals": "vocab-3C-animals-sheet.jpg",
+    # Newsletter stages (Dec 2026).
+    "body": "vocab-body-sheet.jpg",
+    "food": "vocab-food-sheet.jpg",
+    "sizes": "vocab-sizes-sheet.jpg",
+    "fall": "vocab-fall-sheet.jpg",
+    "friends": "vocab-friends-sheet.jpg",
 }
+# Sheets that aren't 4 across (two rows each).
+COLS = {"food": 5, "friends": 5}
 # Sheets whose drawings cross their cells' edges (the elephant's trunk, the
 # monkey's tail): cut with a margin and keep only each cell's own drawing.
 # The class sheets are cut as they always were.
-PAD = {"shapes": 0.12, "animals": 0.12}
+PAD = {"shapes": 0.12, "animals": 0.12, "friends": 0.12}
 
 
 def transparent_background(img: Image.Image) -> Image.Image:
@@ -119,13 +127,13 @@ def square(img: Image.Image) -> Image.Image:
     return canvas.resize((SIZE, SIZE), Image.LANCZOS)
 
 
-def cells(sheet: Image.Image, pad: float = 0):
-    """The 8 cells, each widened by `pad` of a cell on every side (clamped to the sheet)."""
+def cells(sheet: Image.Image, pad: float = 0, cols: int = 4):
+    """The cells, row by row, each widened by `pad` of a cell on every side (clamped to the sheet)."""
     w, h = sheet.size
-    cw, ch = w // 4, h // 2
+    cw, ch = w // cols, h // 2
     px, py = int(cw * pad), int(ch * pad)
     for row in range(2):
-        for col in range(4):
+        for col in range(cols):
             yield sheet.crop((max(0, col * cw - px), max(0, row * ch - py), min(w, (col + 1) * cw + px), min(h, (row + 1) * ch + py)))
 
 
@@ -139,9 +147,10 @@ def main():
             continue
         ws = sorted((w for w in words if w["stage"] == stage), key=lambda w: w["order"])
         sheet = Image.open(SRC / file)
-        for w, cell in zip(ws, cells(sheet, PAD.get(stage, 0))):
-            # はし's bridge is on the 2B sheet; its chopsticks have their own file.
-            name = Path(w["senses"][0]["picture"]).stem
+        # One cell per picture; はし's chopsticks have their own file, not a cell.
+        pictures = [s["picture"] for w in ws for s in w["senses"] if s["picture"] != "hashi-chopsticks.webp"]
+        for picture, cell in zip(pictures, cells(sheet, PAD.get(stage, 0), COLS.get(stage, 4))):
+            name = Path(picture).stem
             cut = transparent_background(cell)
             if stage in PAD:
                 cut = keep_drawing(cut)
