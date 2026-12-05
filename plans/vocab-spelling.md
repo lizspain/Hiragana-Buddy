@@ -124,3 +124,16 @@ the engine got backwards for standard Tokyo pitch: かみ (it said "god"), み�
   tile as in 8. さん's pitch is set by hand (the engine said high-low). The word
   generator now holds a long vowel (きゅう) for at least 0.17 s; only きゅう and
   じゅう were remade with it.
+- Newsletter stages (Dec 5, spec "Newsletter stages"): stage ids `body`,
+  `food`, `sizes`, `fall`, `friends`, `kind: "newsletter"`, `set: 0`. They
+  carry the main path on after 2B (`opensAfter`: 2B, then each the one before)
+  and sit on the path after the theme stones, so 2B's 3 stars open Colours to
+  Numbers and Body together. Up to 5 kana, small kana their own tiles (as in
+  ちゃいろ). Stars scale with the word count, 7/8 and 5/8 rounded up
+  (`starsForWords`); for 8 and 10 words that is what it was. たこ has two
+  pictures like はし. Pictures cut from Liz's five sheets (food and friends
+  are 5 across; friends cut with a margin, the tanuki's tail crossed into the
+  fox's cell). 13 clips have a hand-set pitch where VOICEVOX's differed from
+  the Tokyo accent: かお, おかあさん, おとうさん, おべんとう, おおきい, ちいさい,
+  おもい, かるい, ながしかく, うしろ, あき, ねっこ, みず. A native speaker should
+  check all 44.

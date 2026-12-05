@@ -230,5 +230,181 @@
  "juu.mp3": {
   "pitch": "HL",
   "handSet": false
+ },
+ "atama.mp3": {
+  "pitch": "LHH",
+  "handSet": false
+ },
+ "kao.mp3": {
+  "pitch": "LH",
+  "handSet": true
+ },
+ "hiza.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "kuchi.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "hana.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "okaasan.mp3": {
+  "pitch": "LHLLL",
+  "handSet": true
+ },
+ "otousan.mp3": {
+  "pitch": "LHLLL",
+  "handSet": true
+ },
+ "akachan.mp3": {
+  "pitch": "HLLLL",
+  "handSet": false
+ },
+ "ringo.mp3": {
+  "pitch": "LHH",
+  "handSet": false
+ },
+ "mikan.mp3": {
+  "pitch": "HLL",
+  "handSet": false
+ },
+ "nashi.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "ichigo.mp3": {
+  "pitch": "LHH",
+  "handSet": false
+ },
+ "momo.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "kyuuri.mp3": {
+  "pitch": "HLLL",
+  "handSet": false
+ },
+ "jagaimo.mp3": {
+  "pitch": "LHHHL",
+  "handSet": false
+ },
+ "tamanegi.mp3": {
+  "pitch": "LHHL",
+  "handSet": false
+ },
+ "ninjin.mp3": {
+  "pitch": "LHHH",
+  "handSet": false
+ },
+ "obentou.mp3": {
+  "pitch": "LHHHH",
+  "handSet": true
+ },
+ "ookii.mp3": {
+  "pitch": "LHHL",
+  "handSet": true
+ },
+ "chiisai.mp3": {
+  "pitch": "LHHL",
+  "handSet": true
+ },
+ "omoi.mp3": {
+  "pitch": "LHH",
+  "handSet": true
+ },
+ "karui.mp3": {
+  "pitch": "LHH",
+  "handSet": true
+ },
+ "nagashikaku.mp3": {
+  "pitch": "LHHLL",
+  "handSet": true
+ },
+ "mae.mp3": {
+  "pitch": "HL",
+  "handSet": false
+ },
+ "ushiro.mp3": {
+  "pitch": "LHH",
+  "handSet": true
+ },
+ "ue.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "aki.mp3": {
+  "pitch": "HL",
+  "handSet": true
+ },
+ "happa.mp3": {
+  "pitch": "LHH",
+  "handSet": false
+ },
+ "eda.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "miki.mp3": {
+  "pitch": "HL",
+  "handSet": false
+ },
+ "nekko.mp3": {
+  "pitch": "LHH",
+  "handSet": true
+ },
+ "donguri.mp3": {
+  "pitch": "HLLL",
+  "handSet": false
+ },
+ "dango.mp3": {
+  "pitch": "LHH",
+  "handSet": false
+ },
+ "mizu.mp3": {
+  "pitch": "LH",
+  "handSet": true
+ },
+ "tanuki.mp3": {
+  "pitch": "HLL",
+  "handSet": false
+ },
+ "kitsune.mp3": {
+  "pitch": "LHH",
+  "handSet": false
+ },
+ "tako-octopus.mp3": {
+  "pitch": "HL",
+  "handSet": false
+ },
+ "tako-kite.mp3": {
+  "pitch": "HL",
+  "handSet": false
+ },
+ "oni.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "chizu.mp3": {
+  "pitch": "HL",
+  "handSet": false
+ },
+ "nori.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "suki.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "kirai.mp3": {
+  "pitch": "LHH",
+  "handSet": false
+ },
+ "itai.mp3": {
+  "pitch": "LHL",
+  "handSet": false
  }
 }
