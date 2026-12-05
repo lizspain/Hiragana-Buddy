@@ -408,6 +408,116 @@ None of these repeat an animal from the class lists (うし, うま, くま, さ
 
 - **Pictures:** 16 pictures for Shapes and Animals, cut from two sheets (art-source/vocab/vocab-3B-shapes-sheet.jpg, vocab-3C-animals-sheet.jpg), plus 8 colour pictures drawn in code (scripts/make-colour-pictures.mjs).
 
+## Newsletter stages
+
+Five more stages come from the class's weekly "What are we learning" newsletters, autumn 2026. They hold 43 new nouns and describing words of 5 kana or fewer. Phrases, greetings and longer words such as ちゅうくらい (medium) are left out, and so is every word already in the game.
+
+### Where they sit
+
+- The five stages continue the main path after stage 2B, in the order below. Each opens when the stage before it reaches 3 stars, and the parent switch Unlock whole path opens them too. *(Dec 2026: on the path they come after the four theme stones, so 2B's 3 stars open Colours to Numbers and Body together.)*
+
+- Every word in a stage plays in each game, so stages have 8 to 10 words, like the Numbers stage.
+
+- These stages use kana the class may not have reached yet, such as ぬ, ひ, ば and the small kana. Every tile says its sound as it lands.
+
+### Stage 1: Body and family (8)
+
+| Word       | Meaning | Kana |
+|------------|---------|------|
+| あたま     | head    | 3    |
+| かお       | face    | 2    |
+| ひざ       | knee    | 2    |
+| くち       | mouth   | 2    |
+| はな       | nose    | 2    |
+| おかあさん | mom     | 5    |
+| おとうさん | dad     | 5    |
+| あかちゃん | baby    | 5    |
+
+### Stage 2: Food (10)
+
+| Word       | Meaning         | Kana |
+|------------|-----------------|------|
+| りんご     | apple           | 3    |
+| みかん     | mandarin orange | 3    |
+| なし       | pear            | 2    |
+| いちご     | strawberry      | 3    |
+| もも       | peach           | 2    |
+| きゅうり   | cucumber        | 4    |
+| じゃがいも | potato          | 5    |
+| たまねぎ   | onion           | 4    |
+| にんじん   | carrot          | 4    |
+| おべんとう | box lunch       | 5    |
+
+### Stage 3: Sizes and places (8)
+
+| Word       | Meaning    | Kana |
+|------------|------------|------|
+| おおきい   | big        | 4    |
+| ちいさい   | small      | 4    |
+| おもい     | heavy      | 3    |
+| かるい     | light      | 3    |
+| ながしかく | rectangle  | 5    |
+| まえ       | front      | 2    |
+| うしろ     | back       | 3    |
+| うえ       | up, on top | 2    |
+
+### Stage 4: Fall and the moon (8)
+
+| Word     | Meaning   | Kana |
+|----------|-----------|------|
+| あき     | fall      | 2    |
+| はっぱ   | leaf      | 3    |
+| えだ     | branch    | 2    |
+| みき     | trunk     | 2    |
+| ねっこ   | root      | 3    |
+| どんぐり | acorn     | 4    |
+| だんご   | dumplings | 3    |
+| みず     | water     | 2    |
+
+### Stage 5: Friends, things and feelings (9)
+
+| Word   | Meaning          | Kana |
+|--------|------------------|------|
+| たぬき | raccoon dog      | 3    |
+| きつね | fox              | 3    |
+| たこ   | octopus and kite | 2    |
+| おに   | ogre             | 2    |
+| ちず   | map              | 2    |
+| のり   | glue             | 2    |
+| すき   | like             | 2    |
+| きらい | dislike          | 3    |
+| いたい | ouch, it hurts   | 3    |
+
+### Rules for these stages
+
+- **Kana count:** these stages allow 1–5 kana per word, including small kana. Six words have 5 kana and show 6 tiles: おかあさん, おとうさん, あかちゃん, じゃがいも, おべんとう and ながしかく.
+
+- **Extra tile:** from the kana used by the stage's own words, never a kana in the current word, as in the theme stages.
+
+- **Stars:** the thresholds scale with the number of words. Three stars need at least 7/8 of the words clean, rounded up, and two stars need at least 5/8, rounded up.
+
+| Words in stage | 3 stars | 2 stars |
+|----------------|---------|---------|
+| 8              | 7–8     | 5–6     |
+| 9              | 8–9     | 6–7     |
+| 10             | 9–10    | 7–8     |
+
+### Pictures and audio
+
+- **たこ** works like はし: the class lists both kite and octopus, so it shows both pictures and plays the word once for each. The octopus can be the app's octopus mascot.
+
+- **Opposites are drawn as pairs.** おおきい and ちいさい show the same two balls, with the named one bright and the other grey. まえ, うしろ and うえ show the same box with a ball in front of it, behind it or on top of it.
+
+- **Body words** show the same child pointing at the named part.
+
+- **のり** shows glue, which is what the class uses it for, not seaweed.
+
+- **だんご** shows three dumplings on a skewer, so it looks different from the moon-viewing picture in stage 1B.
+
+- **Feelings** (すき, きらい, いたい) are shown on a child's face and body. いたい shows a bandaged knee with no tears or blood.
+
+- **Counts:** 44 pictures (43 words, plus a second picture for たこ) and 44 word clips with VOICEVOX:四国めたん. The pictures come as five Gemini sprite sheets, one per stage.
+
 ## Open questions and risks
 
 **Open questions**
