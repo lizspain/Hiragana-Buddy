@@ -11,9 +11,8 @@
 // tiles. Input is locked while the word is said or the finish plays; a touch
 // then is ignored and not counted.
 
-import { HINT_AFTER_WRONG } from "../match/config";
+import { HINT_AFTER_WRONG, STAR_THRESHOLDS } from "../match/config";
 import { shuffle } from "../match/game";
-import { starsFor } from "../match/scoring";
 import { WORDS_PER_STAGE, type VocabStage, type VocabWord } from "./stages";
 
 export interface VocabTile {
@@ -55,6 +54,16 @@ export function tilesFor(word: readonly string[], setKana: readonly string[], ra
     kana.map((k, i) => ({ k, extra: i === word.length })),
     rand,
   ).map(({ k, extra }, id) => ({ id, kana: k, extra, slot: null }));
+}
+
+/**
+ * Stars for `clean` clean words out of `n`: at least 7/8 of them for 3, 5/8 for 2,
+ * rounded up (docs/VOCAB-SPELLING-DESIGN.md "Rules for these stages"). 8 words: 7 and 5;
+ * 9: 8 and 6; 10: 9 and 7. Every game earns at least 1.
+ */
+export function starsForWords(clean: number, n: number): 1 | 2 | 3 {
+  const need = (k: number) => Math.ceil((k * n) / WORDS_PER_STAGE - 1e-9);
+  return clean >= need(STAR_THRESHOLDS.three) ? 3 : clean >= need(STAR_THRESHOLDS.two) ? 2 : 1;
 }
 
 export class VocabGame {
@@ -130,9 +139,9 @@ export class VocabGame {
   get cleanWords(): number {
     return this.clean.filter(Boolean).length;
   }
-  /** Stars as in an 8-word stage: a 10-word stage (Numbers) allows no more words with a wrong tile. */
+  /** Stars: the shared thresholds for 8 words, scaled to the stage's length and rounded up (7/8 and 5/8 clean). */
   get stars() {
-    return starsFor(this.cleanWords - (this.words.length - WORDS_PER_STAGE));
+    return starsForWords(this.cleanWords, this.words.length);
   }
   /** The tile that glows after the third wrong tile: one that fits the leftmost empty slot. */
   get hintTile(): number | null {

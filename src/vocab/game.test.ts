@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { STAR_THRESHOLDS } from "../match/config";
 import { pathState, currentStone } from "../match/progress";
-import { extraKana, tilesFor, VocabGame } from "./game";
+import { extraKana, starsForWords, tilesFor, VocabGame } from "./game";
 import { opensAfter, stageById, VOCAB_STAGES } from "./stages";
 
 /** Small seeded PRNG (mulberry32) so shuffles are repeatable. */
@@ -98,13 +98,17 @@ describe("a game", () => {
     expect(play(3).clean.filter((c) => !c)).toHaveLength(3);
   });
 
-  it("asks no more of the 10 Numbers words: stars by words with a wrong tile, as in 8", () => {
-    const play = (dirty: number) => {
-      const g = new VocabGame(stageById("numbers")!, seeded(5));
+  it("scales the thresholds to the stage's length, rounded up: 9 words need 8 and 6, 10 need 9 and 7", () => {
+    const play = (id: string, dirty: number) => {
+      const g = new VocabGame(stageById(id)!, seeded(5));
       for (let i = 0; !g.done; i++) spell(g, i < dirty ? 1 : 0);
       return g;
     };
-    expect([0, 1, 2, 3, 4, 10].map((d) => play(d).stars)).toEqual([3, 3, 2, 2, 1, 1]);
+    expect([0, 1, 2, 3, 4, 10].map((d) => play("numbers", d).stars)).toEqual([3, 3, 2, 2, 1, 1]); // clean 10 9 | 8 7 | 6 0
+    expect([0, 1, 2, 3, 4].map((d) => play("friends", d).stars)).toEqual([3, 3, 2, 2, 1]); // clean 9 8 | 7 6 | 5
+    expect([7, 5].map((c) => starsForWords(c, 8))).toEqual([3, 2]);
+    expect([8, 7, 6, 5].map((c) => starsForWords(c, 9))).toEqual([3, 2, 2, 1]);
+    expect([9, 8, 7, 6].map((c) => starsForWords(c, 10))).toEqual([3, 2, 2, 1]);
   });
 
   it("tap out of order: the tile is wrong and stays out; the next letter still fits", () => {
@@ -216,14 +220,18 @@ describe("the stage path", () => {
 
   it("opens Colours, Shapes, Animals and Numbers together when 2B reaches 3 stars, whatever 1A–2A have", () => {
     const ids = VOCAB_STAGES.map((s) => s.id);
-    expect(ids).toEqual(["1A", "1B", "2A", "2B", "colours", "shapes", "animals", "numbers"]);
+    expect(ids).toEqual(["1A", "1B", "2A", "2B", "colours", "shapes", "animals", "numbers", "body", "food", "sizes", "fall", "friends"]);
     const after = (id: string) => opensAfter(VOCAB_STAGES, id);
     const open = (b: Record<string, 0 | 1 | 2 | 3>, all = false) => pathState(ids, (id) => b[id] ?? 0, all, after).map((s) => s.open);
-    expect(open({ "1A": 3, "1B": 3, "2A": 3 })).toEqual([true, true, true, true, false, false, false, false]);
-    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 2 })).toEqual([true, true, true, true, false, false, false, false]);
-    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 3 })).toEqual([true, true, true, true, true, true, true, true]);
+    const T = true, F = false;
+    expect(open({ "1A": 3, "1B": 3, "2A": 3 })).toEqual([T, T, T, T, F, F, F, F, F, F, F, F, F]);
+    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 2 })).toEqual([T, T, T, T, F, F, F, F, F, F, F, F, F]);
+    // 2B's 3 stars open the theme stones and the first newsletter stone together.
+    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 3 })).toEqual([T, T, T, T, T, T, T, T, T, F, F, F, F]);
     // A theme stage doesn't open the next one: they wait on 2B only.
-    expect(open({ colours: 3 })).toEqual([true, false, false, false, false, false, false, false]);
+    expect(open({ colours: 3 })).toEqual([T, F, F, F, F, F, F, F, F, F, F, F, F]);
+    // Newsletter stages open one by one.
+    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 3, body: 3, food: 2 })).toEqual([T, T, T, T, T, T, T, T, T, T, F, F, F]);
     expect(open({}, true).every(Boolean)).toBe(true);
     // The mascot goes to the first theme stage without 3 stars.
     expect(currentStone(pathState(ids, (id) => (({ "1A": 3, "1B": 3, "2A": 3, "2B": 3, colours: 3 }) as Record<string, 3>)[id] ?? 0, false, after))).toBe(5);

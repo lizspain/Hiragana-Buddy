@@ -23,7 +23,7 @@ export function vocabPathScreen(nav: Nav, arrival?: PathArrival): Screen {
       unlockAll: getSettings().vocabUnlockPath,
       opensAfter: (id) => opensAfter(VOCAB_STAGES, id),
       play: (id) => nav.vocab(id),
-      name: (id) => (stageById(id)?.kind === "theme" ? `${id} stage` : `stage ${id}`),
+      name: (id) => (stageById(id)?.kind === "class" ? `stage ${id}` : `${id} stage`),
       testId: "vocab-path",
       home: () => nav.home(),
     },
