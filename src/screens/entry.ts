@@ -4,12 +4,12 @@ import type { Nav, Screen } from "../app";
 import { isTeachable, loadDictionary, romajiOf } from "../data";
 import { convertInput } from "../engine/convert";
 import { pickHeard } from "../engine/heard";
-import { expandLongVowel, limitMorae, MAX_MORAE, moraCount, toGlyphs } from "../engine/kana";
+import { expandLongVowel, limitMorae, MAX_MORAE, moraCount, toGlyphs, toScript, type Script } from "../engine/kana";
 import { sayKana, sayWord, unlockAudio } from "../ui/audio";
 import { h, ICON, iconButton, kanaSvg, modal } from "../ui/dom";
 import { getSettings } from "../store";
 import { installLanguages, Listening, readiness, type ListenLang } from "../ui/listen";
-import { kanaChart } from "./chart";
+import { kanaChart, markScript, scriptSwitch } from "./chart";
 import { wordShelf } from "./shelf";
 
 export function entryScreen(nav: Nav): Screen {
@@ -19,6 +19,14 @@ export function entryScreen(nav: Nav): Screen {
   let japanese: string | undefined;
   let soundSpelling = "";
   let seq = 0;
+  /** Which script the tiles are in (the Katakana setting adds the switch). */
+  let script: Script = "hiragana";
+  /** The script school writes this input's sound-spelling in (loanwords katakana, names hiragana). */
+  let soundScript: Script = "hiragana";
+  /** The grown-up's pick on the switch; it holds until the box is cleared. */
+  let manual: Script | null = null;
+  /** Without the Katakana setting, everything stays hiragana as before. */
+  const katakanaOn = () => getSettings().katakana;
 
   const input = h("input", {
     class: "word-input",
@@ -57,13 +65,19 @@ export function entryScreen(nav: Nav): Screen {
     const text = input.value;
     japanese = undefined;
     hint.textContent = "";
-    if (!text.trim()) return setTiles([]);
+    if (!text.trim()) {
+      manual = null;
+      return setTiles([]);
+    }
     const [dict, { toHiragana }] = await Promise.all([loadDictionary(), import("wanakana")]);
     if (my !== seq) return;
     const r = convertInput(text, dict, toHiragana);
     soundSpelling = r.hiragana;
     japanese = r.japanese;
     source = r.source;
+    soundScript = katakanaOn() ? r.script : "hiragana";
+    script = manual ?? soundScript;
+    markScript(switcher, script);
     setTiles(glyphsOf(r.hiragana));
     if (r.bySound.length && tiles.length) {
       if (r.leftovers) hint.prepend("Spelled by sound. Some letters didn't fit, so check the tiles, or type it how it sounds, like e-mi-ri. ");
@@ -72,10 +86,10 @@ export function entryScreen(nav: Nav): Screen {
     }
   }
 
-  function glyphsOf(s: string): string[] {
+  function glyphsOf(s: string, sc: Script = script): string[] {
     let g = toGlyphs(s, isTeachable);
     if (getSettings().expandLongVowel) g = expandLongVowel(g, romajiOf);
-    return g;
+    return toScript(g, sc);
   }
 
   function setTiles(next: string[]) {
@@ -106,17 +120,26 @@ export function entryScreen(nav: Nav): Screen {
   /** Built once per conversion, then only the "on" chip changes, so it can fade across. */
   let choicesKey = "";
   function renderChoices() {
-    const key = japanese ? `${soundSpelling}|${japanese}` : "";
+    const key = japanese ? `${soundSpelling}|${japanese}|${manual}|${soundScript}` : "";
     if (key !== choicesKey) {
       choicesKey = key;
       choices.replaceChildren();
       if (japanese) {
-        const sound = glyphsOf(soundSpelling);
-        const jp = glyphsOf(japanese);
+        // Each choice comes in its own script (ドッグ, いぬ) unless the grown-up picked one.
+        const soundSc = manual ?? soundScript;
+        const jpSc = manual ?? "hiragana";
+        const sound = glyphsOf(soundSpelling, soundSc);
+        const jp = glyphsOf(japanese, jpSc);
+        const pick = (src: typeof source, sc: Script, g: string[]) => {
+          source = src;
+          script = sc;
+          markScript(switcher, sc);
+          setTilesKeep(g);
+        };
         choices.append(
           h("span", { class: "choices-label" }, "Write:"),
-          h("button", { class: "chip", "data-glyphs": sound.join(""), onclick: () => ((source = "english"), setTilesKeep(sound)) }, "Sounds like ", h("b", { lang: "ja" }, soundSpelling)),
-          h("button", { class: "chip", "data-glyphs": jp.join(""), onclick: () => ((source = "japanese"), setTilesKeep(jp)) }, "Japanese word ", h("b", { lang: "ja" }, japanese)),
+          h("button", { class: "chip", "data-glyphs": sound.join(""), onclick: () => pick("english", soundSc, sound) }, "Sounds like ", h("b", { lang: "ja" }, sound.join(""))),
+          h("button", { class: "chip", "data-glyphs": jp.join(""), onclick: () => pick("japanese", jpSc, jp) }, "Japanese word ", h("b", { lang: "ja" }, jp.join(""))),
         );
       }
     }
@@ -182,6 +205,15 @@ export function entryScreen(nav: Nav): Screen {
     hadHear = hear;
   }
 
+  // ひらがな / カタカナ: turns the tiles (and the choice chips) into the other script.
+  const switcher = scriptSwitch(script, (s) => {
+    manual = script = s;
+    tiles = toScript(tiles, s);
+    choicesKey = "";
+    selected = -1;
+    render();
+  });
+
   function setTilesKeep(next: string[]) {
     tiles = limitMorae(next);
     selected = -1;
@@ -202,7 +234,7 @@ export function entryScreen(nav: Nav): Screen {
           selected = -1;
           m.close();
           render();
-        }),
+        }, { script }),
       ),
     );
   }
@@ -366,6 +398,7 @@ export function entryScreen(nav: Nav): Screen {
       h("div", { class: "input-row" }, input, mic),
       hint,
       choices,
+      switcher,
       row,
       tools,
       start,

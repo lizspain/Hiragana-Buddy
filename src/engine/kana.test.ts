@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { expandLongVowel, groupMorae, kataToHira, limitMorae, moraCount, normaliseEnglish, toGlyphs } from "./kana";
+import { expandLongVowel, groupMorae, hiraToKata, kataToHira, limitMorae, moraCount, normaliseEnglish, scriptOf, toGlyphs, toScript } from "./kana";
 
-const romaji: Record<string, string> = { ぇ: "e", じ: "ji", ゃ: "ya", ふ: "fu", ぁ: "a", ら: "ra" };
+const romaji: Record<string, string> = { ぇ: "e", じ: "ji", ゃ: "ya", ふ: "fu", ぁ: "a", ら: "ra", ェ: "e", ジ: "ji" };
 
 describe("kana helpers", () => {
   it("shifts katakana to hiragana and keeps ー", () => {
@@ -32,6 +32,28 @@ describe("kana helpers", () => {
     expect(expandLongVowel([..."じぇーむ"], (k) => romaji[k])).toEqual([..."じぇえむ"]);
     expect(expandLongVowel([..."ふぁー"], (k) => romaji[k])).toEqual([..."ふぁあ"]);
     expect(expandLongVowel(["ー"], (k) => romaji[k])).toEqual(["ー"]);
+  });
+
+  it("shifts hiragana to katakana and keeps ー", () => {
+    expect(hiraToKata("しゃーろっと")).toBe("シャーロット");
+    expect(toScript([..."けーき"], "katakana")).toEqual([..."ケーキ"]);
+    expect(toScript([..."ケーキ"], "hiragana")).toEqual([..."けーき"]);
+  });
+
+  it("tells the script of a row of tiles", () => {
+    expect(scriptOf([..."ねこ"])).toBe("hiragana");
+    expect(scriptOf([..."ネコ"])).toBe("katakana");
+    expect(scriptOf(["ー"])).toBe("hiragana");
+  });
+
+  it("counts katakana morae like hiragana", () => {
+    expect(moraCount([..."シャーロット"])).toBe(5);
+    expect(groupMorae([..."ジュース"])).toEqual([["ジ", "ュ"], ["ー"], ["ス"]]);
+    expect(limitMorae([..."アイウエオカキクケコサシスシャ"]).slice(-2)).toEqual(["シ", "ャ"]);
+  });
+
+  it("expands ー in katakana to a katakana vowel", () => {
+    expect(expandLongVowel([..."ジェーム"], (k) => romaji[k])).toEqual([..."ジェエム"]);
   });
 
   it("filters to known, non-hidden glyphs", () => {

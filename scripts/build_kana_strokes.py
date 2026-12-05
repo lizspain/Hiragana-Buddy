@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Build data/kana-strokes.json from KanjiVG hiragana SVGs.
+"""Build data/kana-strokes.json from KanjiVG hiragana and katakana SVGs.
 
 Usage:
   python3 -I scripts/build_kana_strokes.py <path-to-kanjivg/kanji> data/kana-strokes.json
+
+A glyph whose SVG is not in the source folder keeps its entry from the
+existing output file, so a folder holding only katakana adds katakana
+without touching the hiragana already there.
 
 KanjiVG (c) Ulrich Apel, CC BY-SA 3.0. The generated JSON is a derivative work
 and must keep that licence and attribution (see data/ATTRIBUTION.md).
@@ -19,7 +23,9 @@ SIZE = 109.0           # KanjiVG viewBox
 
 # Hiragana U+3041..U+3096 plus the dakuten/handakuten marks are not separate
 # glyphs here; voiced kana (が etc.) already include their marks as strokes.
-CODEPOINTS = list(range(0x3041, 0x3097)) + [0x30FC]  # + long-vowel mark ー
+CODEPOINTS = (list(range(0x3041, 0x3097))      # hiragana ぁ..ゖ
+              + list(range(0x30A1, 0x30FB))    # katakana ァ..ヺ
+              + [0x30FC])                       # long-vowel mark ー
 
 TOKEN = re.compile(r"[MmCcSsLlHhVvZz]|-?\d*\.?\d+(?:e-?\d+)?")
 
@@ -102,11 +108,17 @@ def resample(pts, n):
 
 def main(src_dir, out_path):
     src = Path(src_dir)
+    out = Path(out_path)
+    old = json.loads(out.read_text(encoding="utf-8"))["kana"] if out.exists() else {}
     result = {}
     for cp in CODEPOINTS:
         f = src / f"{cp:05x}.svg"
         if not f.exists():
-            print(f"missing {f.name}", file=sys.stderr); continue
+            if chr(cp) in old:
+                result[chr(cp)] = old[chr(cp)]
+            else:
+                print(f"missing {f.name}", file=sys.stderr)
+            continue
         text = f.read_text(encoding="utf-8")
         paths = re.findall(r'<path id="kvg:[0-9a-f]+-s(\d+)"[^>]*\sd="([^"]+)"', text)
         paths.sort(key=lambda p: int(p[0]))

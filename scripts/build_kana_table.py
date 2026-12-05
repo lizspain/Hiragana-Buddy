@@ -58,12 +58,27 @@ for ch in kana:
     else:
         kana[ch]["speak"] = ch
 
+def to_kata(ch):
+    """Hiragana → katakana by code-point shift (+0x60); ー and others pass through."""
+    return chr(ord(ch) + 0x60) if 0x3041 <= ord(ch) <= 0x3096 else ch
+
+def kata_rows(rows):
+    return [[to_kata(c.split(" ")[0]) if c else None for c in row] for row in rows]
+
+# Katakana: same chart, same romaji and sounds. `hiragana` names the partner
+# glyph so sounds (and the kana clips) are shared, not recorded twice.
+for ch, k in list(kana.items()):
+    kc = to_kata(ch)
+    if kc != ch:
+        kana[kc] = {**k, "speak": k["speak"] if k["small"] else ch, "hiragana": ch}
+
 doc = {
     "meta": {
         "romanisation": "Modified Hepburn for display; input accepts Hepburn and Kunrei via wanakana",
         "notes": [
             "Small kana sit in the lower-left quarter of the cell in horizontal writing; KanjiVG already draws them small and low.",
             "ゐ ゑ ゔ ゕ ゖ exist in kana-strokes.json but are left out of the practice chart.",
+            "Katakana entries share romaji, group and sound with their hiragana partner (field `hiragana`). ヰ ヱ ヴ ヵ ヶ ヷ ヸ ヹ ヺ exist in kana-strokes.json but are left out of the chart.",
             "Long-vowel mark ー (U+30FC) is kept by default in loanword/name spellings (e.g. じぇーむず), as kindergarten materials do; a parent setting expands it to a vowel kana instead (じぇえむず). In horizontal writing it is one left-to-right stroke.",
         ],
     },
@@ -71,6 +86,11 @@ doc = {
         "basic": [[c.split(" ")[0] if c else None for c in row] for row in GOJUON],
         "voiced": [[c.split(" ")[0] if c else None for c in row] for row in DAKUTEN],
         "small": [[c.split(" ")[0] if c else None for c in row] for row in SMALL],
+    },
+    "katakanaCharts": {
+        "basic": kata_rows(GOJUON),
+        "voiced": kata_rows(DAKUTEN),
+        "small": kata_rows(SMALL),
     },
     "kana": kana,
 }

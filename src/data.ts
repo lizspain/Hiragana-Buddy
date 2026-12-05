@@ -4,6 +4,7 @@
 
 import type { GlyphData } from "./engine/matcher";
 import { HIDDEN_KANA } from "./engine/kana";
+import { withCommonWords, type CommonWord } from "./engine/convert";
 import table from "../data/kana-table.json";
 
 export interface KanaInfo {
@@ -11,6 +12,8 @@ export interface KanaInfo {
   group: string;
   small: boolean;
   speak: string;
+  /** Katakana only: the hiragana partner, which shares its sound and clip. */
+  hiragana?: string;
 }
 
 export interface DictEntry {
@@ -22,7 +25,9 @@ export interface DictEntry {
   japanese?: string;
 }
 
-export const charts = table.charts as Record<"basic" | "voiced" | "small", (string | null)[][]>;
+type ChartSet = Record<"basic" | "voiced" | "small", (string | null)[][]>;
+export const charts = table.charts as ChartSet;
+export const katakanaCharts = table.katakanaCharts as ChartSet;
 const kanaInfo = table.kana as Record<string, KanaInfo>;
 
 let glyphs: Record<string, GlyphData> = {};
@@ -44,7 +49,13 @@ export const romajiOf = (k: string): string | undefined => {
 export const speakText = (k: string): string => kanaInfo[k]?.speak ?? k;
 
 let dict: Promise<{ names: Record<string, DictEntry>; words: Record<string, DictEntry> }> | null = null;
+/**
+ * The English dictionary, plus the checked words of the 1,000 common Japanese
+ * words (eat → たべる). Both are separate chunks, loaded on first use.
+ */
 export function loadDictionary() {
-  dict ??= import("../data/en-names-words.json").then((m) => m.default as never);
+  dict ??= Promise.all([import("../data/en-names-words.json"), import("../data/ja-common-words.json")]).then(
+    ([d, c]) => withCommonWords(d.default as never, (c.default as { words: CommonWord[] }).words) as never,
+  );
   return dict;
 }

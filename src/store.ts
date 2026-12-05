@@ -31,6 +31,8 @@ export interface Settings {
   vocabUnlockPath: boolean;
   /** Look & Write's practice word has been played (it plays on the very first game only). */
   vocabPracticeDone: boolean;
+  /** Grown-ups switch: offer katakana beside hiragana in the chart and the word screen (grades 2–3). */
+  katakana: boolean;
 }
 
 export interface Profile {
@@ -74,6 +76,7 @@ const DEFAULT_PROFILE = "p1";
 
 export const DEFAULT_SETTINGS: Settings = {
   expandLongVowel: false,
+  katakana: false,
   skipPhase1WhenMastered: true,
   sound: true,
   inkColor: "#d97706",

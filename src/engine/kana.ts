@@ -4,10 +4,10 @@
 export const MAX_MORAE = 14;
 
 /** Small kana that join the kana before them into one mora. っ and ー do not. */
-const JOINING_SMALL = new Set("ゃゅょぁぃぅぇぉゎ");
+const JOINING_SMALL = new Set("ゃゅょぁぃぅぇぉゎャュョァィゥェォヮ");
 
 /** Glyphs present in the stroke data but never offered to children. */
-export const HIDDEN_KANA = new Set("ゐゑゔゕゖ");
+export const HIDDEN_KANA = new Set("ゐゑゔゕゖヰヱヴヵヶヷヸヹヺ");
 
 /** Katakana → hiragana by code-point shift (U+30A1–U+30F6 → −0x60). ー and others pass through. */
 export function kataToHira(s: string): string {
@@ -18,6 +18,30 @@ export function kataToHira(s: string): string {
   }
   return out;
 }
+
+/** Hiragana → katakana by code-point shift (U+3041–U+3096 → +0x60). ー and others pass through. */
+export function hiraToKata(s: string): string {
+  let out = "";
+  for (const ch of s) {
+    const c = ch.codePointAt(0)!;
+    out += c >= 0x3041 && c <= 0x3096 ? String.fromCodePoint(c + 0x60) : ch;
+  }
+  return out;
+}
+
+export type Script = "hiragana" | "katakana";
+
+export const isKatakana = (k: string): boolean => {
+  const c = k.codePointAt(0)!;
+  return c >= 0x30a1 && c <= 0x30fa;
+};
+
+/** The script a row of tiles is in: katakana if any tile is (ー alone counts as hiragana). */
+export const scriptOf = (kana: string[]): Script => (kana.some(isKatakana) ? "katakana" : "hiragana");
+
+/** Every glyph in one script; ー stays as it is in both. */
+export const toScript = (kana: string[], script: Script): string[] =>
+  kana.map((k) => (script === "katakana" ? hiraToKata(k) : kataToHira(k)));
 
 /** Lower-case, trim, collapse internal whitespace. */
 export function normaliseEnglish(s: string): string {
@@ -69,7 +93,8 @@ export function expandLongVowel(kana: string[], romajiOf: (k: string) => string 
     if (k === "ー" && out.length) {
       const r = romajiOf(out[out.length - 1]) ?? "";
       const v = r.match(/[aiueo](?=[^aiueo]*$)/)?.[0];
-      out.push(v ? VOWEL_KANA[v] : k);
+      // ジェームズ → ジェエムズ: the vowel kana is in the script of the glyph before it.
+      out.push(v ? (isKatakana(out[out.length - 1]) ? hiraToKata(VOWEL_KANA[v]) : VOWEL_KANA[v]) : k);
     } else out.push(k);
   }
   return out;

@@ -867,6 +867,17 @@ input:focus-visible {
   gap: 16px;
 }
 
+/* ひらがな / カタカナ (grown-up setting): sits above the chart tabs and the word tiles. */
+.script-switch {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.entry .script-switch {
+  justify-content: flex-start; /* in line with the tiles below */
+}
+
 .chart-tabs {
   display: flex;
   gap: 14px;

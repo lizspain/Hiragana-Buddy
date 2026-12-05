@@ -9,7 +9,7 @@
 // Sounds: tiny synthesised chimes (Web Audio), no files.
 
 import { allOrderLines, LINES, orderLine, PRAISE, soundOf, VOWEL_OF, type Line, type LineId } from "../audio-lines";
-import { groupMorae } from "../engine/kana";
+import { groupMorae, kataToHira } from "../engine/kana";
 import { romajiOf, speakText } from "../data";
 
 let enabled = true;
@@ -481,14 +481,15 @@ export const line = (id: LineId, interrupt = true) => sayLine(LINES[id], interru
 export const sayOrderSlip = (drawn: number, expected: number) => sayLine(orderLine(drawn, expected));
 
 /** What is said for one kana: its tile name ("ちいさい や" for ゃ), homophones as their twin (を → お). */
-const kanaText = (k: string) => speakText(soundOf(k));
+// Katakana sound the same as hiragana, so they play the hiragana clips (ア → あ).
+const kanaText = (k: string) => speakText(soundOf(kataToHira(k)));
 
 /** The clip file that plays for one kana, if there is one. */
-export const kanaClipFile = (k: string): string | undefined => kanaVoice.files[soundOf(k)] ?? manifest.ja[kanaText(k)];
+export const kanaClipFile = (k: string): string | undefined => kanaVoice.files[soundOf(kataToHira(k))] ?? manifest.ja[kanaText(k)];
 
 /** One kana's sound: the kana voice's clip, else an older clip, else speech. Resolves when it has finished (or was dropped). */
 export function sayKana(k: string, interrupt = true): Promise<void> {
-  const f = kanaVoice.files[soundOf(k)];
+  const f = kanaVoice.files[soundOf(kataToHira(k))];
   if (!f) return sayLine({ text: kanaText(k), lang: "ja" }, interrupt);
   return enqueue(clipJob([f], speechJob(kanaText(k), "ja")), interrupt);
 }
@@ -508,8 +509,9 @@ export function kanaClipBuffer(k: string): Promise<AudioBuffer | null> {
 }
 
 /** A whole word: its own clip, else sounded out from mora clips, else speech. */
-export function sayWord(kana: string[], interrupt = true): Promise<void> {
-  if (!kana.length) return Promise.resolve();
+export function sayWord(written: string[], interrupt = true): Promise<void> {
+  if (!written.length) return Promise.resolve();
+  const kana = written.map(kataToHira); // a katakana word sounds like its hiragana
   if (kana.length === 1) return sayKana(kana[0], interrupt);
   const speech = speechJob(kana.join(""), "ja");
   const whole = manifest.ja[kana.join("")];

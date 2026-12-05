@@ -10,6 +10,18 @@ scripts/build_kana_strokes.py. This file stays under CC BY-SA 3.0.
 Credit line for the app's About screen:
 "Stroke order data: KanjiVG, © Ulrich Apel, CC BY-SA 3.0."
 
+## ja-common-words.json — CC BY-SA 4.0
+The 1,000 most common Japanese words, built by scripts/build-common-words.mjs
+from two sources, both CC BY-SA 4.0, so this file is too:
+- Ranking: FrequencyWords (Hermit Dave), 2016 Japanese list from
+  OpenSubtitles, https://github.com/hermitdave/FrequencyWords
+- Readings, meanings and word types: JMdict, © Electronic Dictionary
+  Research and Development Group, https://www.edrdg.org/edrdg/licence.html
+
+Credit line for the About screen, once a game uses the list:
+"Word list: JMdict (EDRDG) and FrequencyWords (Hermit Dave, from
+OpenSubtitles), CC BY-SA 4.0."
+
 ## kana-table.json, en-names-words.json
 Written for this project. Name spellings follow common Japanese katakana
 renderings; review with a Japanese speaker before launch.
