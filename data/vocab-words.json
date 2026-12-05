@@ -59,6 +59,7 @@
     { "id": "murasaki", "kana": ["む", "ら", "さ", "き"], "meaning": "purple", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 6, "senses": [{ "picture": "murasaki.svg", "clip": "murasaki.mp3" }] },
     { "id": "kuro", "kana": ["く", "ろ"], "meaning": "black", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 7, "senses": [{ "picture": "kuro.svg", "clip": "kuro.mp3" }] },
     { "id": "shiro", "kana": ["し", "ろ"], "meaning": "white", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 8, "senses": [{ "picture": "shiro.svg", "clip": "shiro.mp3" }] },
+    { "id": "orenji", "kana": ["お", "れ", "ん", "じ"], "meaning": "orange", "set": 0, "stage": "colours", "kind": "theme", "branch": "2B", "order": 9, "senses": [{ "picture": "orenji.svg", "clip": "orenji.mp3" }] },
     { "id": "maru", "kana": ["ま", "る"], "meaning": "circle", "set": 0, "stage": "shapes", "kind": "theme", "branch": "2B", "order": 1, "senses": [{ "picture": "maru.webp", "clip": "maru.mp3" }] },
     { "id": "shikaku", "kana": ["し", "か", "く"], "meaning": "square", "set": 0, "stage": "shapes", "kind": "theme", "branch": "2B", "order": 2, "senses": [{ "picture": "shikaku.webp", "clip": "shikaku.mp3" }] },
     { "id": "sankaku", "kana": ["さ", "ん", "か", "く"], "meaning": "triangle", "set": 0, "stage": "shapes", "kind": "theme", "branch": "2B", "order": 3, "senses": [{ "picture": "sankaku.webp", "clip": "sankaku.mp3" }] },

@@ -143,6 +143,10 @@
   "pitch": "HL",
   "handSet": false
  },
+ "orenji.mp3": {
+  "pitch": "LHLL",
+  "handSet": false
+ },
  "maru.mp3": {
   "pitch": "LH",
   "handSet": false

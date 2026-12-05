@@ -137,3 +137,6 @@ the engine got backwards for standard Tokyo pitch: かみ (it said "god"), み�
   the Tokyo accent: かお, おかあさん, おとうさん, おべんとう, おおきい, ちいさい,
   おもい, かるい, ながしかく, うしろ, あき, ねっこ, みず. A native speaker should
   check all 44.
+- Orange (Dec 5): おれんじ joins Colours as its 9th word, spelled as on the
+  teacher's worksheet; ちゃいろ stays. It comes last in the list so the other
+  splats keep their shapes (each splat's seed is its place in the list).
