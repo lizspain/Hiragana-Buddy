@@ -13,13 +13,14 @@ const OUTLINE = "#1c1917"; // the app's ink, like the drawn pictures' outlines
 /** The colour for each word: plain crayon colours a child would name. */
 const COLOURS = {
   aka: "#e53935", // red
-  chairo: "#8d5a2b", // brown (orange, だいだい, is out until the teacher picks a word: Liz, Nov 28)
+  chairo: "#8d5a2b", // brown, kept alongside orange: a good one to know too (Liz, Dec 2026)
   kiiro: "#fdd835", // yellow
   midori: "#43a047", // green
   ao: "#1e88e5", // blue
   murasaki: "#8e44ad", // purple
   kuro: "#2b2b2b", // black (a little off the outline, so the outline still reads)
   shiro: "#ffffff", // white
+  orenji: "#fb8c00", // orange: おれんじ, as the class's worksheet spells it (Liz, Dec 2026)
 };
 
 // A small seeded random, so every run draws the same splats.

@@ -337,10 +337,11 @@ Four theme stages extend the game beyond the class lists: Colours, Shapes, Anima
 | むらさき | purple  | 4    |
 | くろ     | black   | 2    |
 | しろ     | white   | 2    |
+| おれんじ | orange  | 4    |
 
-ちゃいろ and むらさき have 4 kana (ちゃいろ's small ゃ is its own tile), so they show 5 tiles.
+ちゃいろ, むらさき and おれんじ have 4 kana (ちゃいろ's small ゃ is its own tile), so they show 5 tiles. Colours has 9 words.
 
-*Orange (Liz, Nov 28): brown, ちゃいろ, stands in for now while Liz asks the teacher. Children in Japan usually say オレンジ, but that is katakana, which the app doesn't teach; the hiragana colour word だいだい (as in だいだいいろ on crayon boxes) is less familiar.*
+*Orange (Liz, Dec 2026): おれんじ, spelled in hiragana as on the teacher's worksheet. Brown, ちゃいろ, stays too: a good one for the children to know.*
 
 **Pictures are drawn in code, not generated.** Each colour is a large paint splat in the exact colour, with a thick dark outline, so the colour is always true. On the stage's stone and in its preview, the colours run in the order listed above. White sits on a light cream background with a dark outline so it shows.
 

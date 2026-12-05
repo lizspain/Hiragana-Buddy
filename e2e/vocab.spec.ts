@@ -431,12 +431,12 @@ test("reduced motion: a finished word glows and fades instead of bouncing and sp
   expect(await page.evaluate(() => (window as unknown as { bursts: number }).bursts)).toBe(0);
 });
 
-test("every word has its picture: all 111 files load at 512 px", async ({ page }) => {
+test("every word has its picture: all 112 files load at 512 px", async ({ page }) => {
   await startGame(page);
   const files = JSON.parse(readFileSync(fileURLToPath(new URL("../data/vocab-words.json", import.meta.url)), "utf8")).words.flatMap(
     (w: { senses: { picture: string }[] }) => w.senses.map((s) => s.picture),
   ) as string[];
-  expect(files).toHaveLength(111); // 33 class pictures, 16 shapes and animals, 8 colour splats, 10 number blocks, 44 newsletter pictures
+  expect(files).toHaveLength(112); // 33 class pictures, 16 shapes and animals, 9 colour splats, 10 number blocks, 44 newsletter pictures
   const sizes = await page.evaluate(
     (fs) =>
       Promise.all(
@@ -501,7 +501,7 @@ test("Colours: a 4-kana word shows 4 slots and 5 tiles, all on screen, and spell
   await stone(page, "colours").click({ force: true });
   await expect(game(page)).toBeVisible();
   let long = 0;
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 9; i++) {
     const word = await ready(page, i);
     if (word.length === 4) {
       long++;
@@ -512,7 +512,7 @@ test("Colours: a 4-kana word shows 4 slots and 5 tiles, all on screen, and spell
     }
     for (const k of word) await tile(page, k).click();
   }
-  expect(long).toBe(2); // ちゃいろ and むらさき
+  expect(long).toBe(3); // ちゃいろ, むらさき and おれんじ
   await expect(game(page)).toHaveAttribute("data-stars", "3", { timeout: 20_000 });
 });
 
