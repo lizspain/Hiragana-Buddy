@@ -44,6 +44,24 @@ export const SENTENCE_STAGES: readonly SentenceStage[] = Object.entries(data.met
   sentences: SENTENCES.filter((s) => s.stage === id),
 }));
 
+/**
+ * Each stage's stone picture: its first picture that no earlier stone shows,
+ * so no two stones on a path look alike (Liz, Dec 6). A stage with none left
+ * has no entry (its stone shows the game's icon).
+ */
+export const STONE_PICTURES: ReadonlyMap<string, string> = (() => {
+  const used = new Set<string>();
+  const out = new Map<string, string>();
+  for (const st of SENTENCE_STAGES) {
+    const pic = st.sentences.map((s) => s.picture).find((p): p is string => !!p && !used.has(p));
+    if (pic) {
+      used.add(pic);
+      out.set(st.id, pic);
+    }
+  }
+  return out;
+})();
+
 export const sentenceStageById = (id: string): SentenceStage | undefined => SENTENCE_STAGES.find((s) => s.id === id);
 
 /** Every right word order: the sentence's own first, then its `orders`. */

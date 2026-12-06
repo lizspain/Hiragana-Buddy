@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { HIDDEN_KANA } from "../engine/kana";
 import { FillGame } from "./fill";
 import { dealCards, LineUpGame, lineUpStars } from "./lineup";
-import { orderClipId, SENTENCE_GAMES, SENTENCE_STAGES, SENTENCES, sentenceStageById, stoneId } from "./sentences";
+import { orderClipId, SENTENCE_GAMES, SENTENCE_STAGES, SENTENCES, sentenceStageById, STONE_PICTURES, stoneId } from "./sentences";
 
 function seeded(seed: number) {
   return () => {
@@ -82,6 +82,12 @@ describe("the sentence list", () => {
 
   it("is still a draft: every sentence waits for a teacher's check", () => {
     expect(SENTENCES.every((s) => s.review)).toBe(true);
+  });
+
+  it("gives every stone on a path its own picture", () => {
+    const pics = SENTENCE_STAGES.map((s) => STONE_PICTURES.get(s.id));
+    expect(pics.every(Boolean)).toBe(true);
+    expect(new Set(pics).size).toBe(pics.length);
   });
 
   it("names each game's stones apart", () => {

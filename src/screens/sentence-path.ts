@@ -1,5 +1,5 @@
 // The sentence games' stone paths (docs/SENTENCE-GAMES.md): one per game, a
-// stone per stage, each showing its first sentence's picture and the best
+// stone per stage, each showing a picture of its own (STONE_PICTURES) and the best
 // stars earned. Stage 1 is open from the start; the next opens at 3 stars, or
 // when a grown-up unlocks the whole path. The shared stone path draws it.
 
@@ -7,8 +7,7 @@ import "../vocab/vocab.css";
 import type { Nav, Screen } from "../app";
 import { getSettings, sentenceBestStars } from "../store";
 import { h, ICON } from "../ui/dom";
-import { SENTENCE_GAMES, SENTENCE_STAGES, stoneId, type SentenceGameKind } from "../sentence/sentences";
-import { sentencePicture } from "./sentence-common";
+import { SENTENCE_GAMES, SENTENCE_STAGES, STONE_PICTURES, stoneId, type SentenceGameKind } from "../sentence/sentences";
 import { stonePath, type PathArrival } from "./stone-path";
 
 export function sentencePathScreen(nav: Nav, game: SentenceGameKind, arrival?: PathArrival): Screen {
@@ -17,8 +16,8 @@ export function sentencePathScreen(nav: Nav, game: SentenceGameKind, arrival?: P
     {
       ids: SENTENCE_STAGES.map((s) => stoneId(game, s.id)),
       face: (id) => {
-        // The stage's first picture; a stage of words alone shows the game's icon.
-        const src = stageOf(id).sentences.map(sentencePicture).find(Boolean);
+        const pic = STONE_PICTURES.get(stageOf(id).id);
+        const src = pic && `vocab/${pic}`;
         return src
           ? h("img", { class: "stone-picture", src, alt: "", draggable: "false" })
           : h("span", { class: "stone-picture", html: game === "fill" ? ICON.fillCards : ICON.lineCards });

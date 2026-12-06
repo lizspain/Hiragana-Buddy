@@ -41,6 +41,9 @@ test("setting on: seven katakana stones follow, the first opens after the last h
   await setSettings(page, { katakana: true });
   await page.getByTestId("go-listen").click();
   await expect(page.locator("[data-testid=stone]")).toHaveCount(13);
+  // No two stones show the same kana (katakana シ led two sets).
+  const faces = await page.locator("[data-testid=stone] .stone-face svg").evaluateAll((els) => els.map((e) => e.innerHTML));
+  expect(new Set(faces).size).toBe(faces.length);
   await expect(stone(page, "kata-1")).toHaveAttribute("data-open", "false");
 
   await seedResults(page, ["class-1", "class-2", "auto-3", "auto-4", "auto-5", "auto-6"].map((setId) => ({ setId, stars: 3 as const })));

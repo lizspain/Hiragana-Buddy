@@ -6,8 +6,9 @@
 // each card lighting as it's said, with a soft chime at the gap (taps wait).
 // The right card flies into the gap and the whole sentence is said; the
 // picture bounces, and a pebble drops in the tray (gold when it was the
-// first tap). A wrong card wiggles with a soft boop and the sentence is read
-// again; after the third, the right card glows. A sentence card says its
+// first tap). A wrong card wiggles with a soft boop, and nothing is said
+// again (the speaker replays it on request); after the third, the right card
+// glows. A sentence card says its
 // word when tapped. Home leaves at once; the game is kept after every tap.
 
 import "../match/match.css";
@@ -188,9 +189,15 @@ export function fillScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen {
       restart(card, "wiggle");
       boop();
       if (r.hint) choiceEls.get(game.answer!)?.classList.add("glow");
+      // Nothing is said again (Liz, Dec 6): the wiggle settles and the cards take taps.
+      const my = ++seq;
       game.lock();
       setState("wrong");
-      later(() => void prompt(), 420);
+      later(() => {
+        if (!alive || my !== seq) return;
+        game.unlock();
+        setState("await");
+      }, 420);
       return;
     }
     void found(card);

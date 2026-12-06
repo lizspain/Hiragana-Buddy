@@ -79,8 +79,9 @@ worksheets) replace or join them as Liz sends them.
 - Three cards to choose from below, all the same kind of word as the
   answer where possible (います / あります / です; を / が / に).
 - Right card: it hops into the slot, the full sentence is said again.
-- Wrong card: it wiggles and slides back; the sentence replays. The third
-  wrong tap makes the right card glow (Listen & Match's hint).
+- Wrong card: it wiggles and slides back. **Decided (Liz, Dec 6):** the
+  sentence is not read again (the speaker button replays it on request).
+  The third wrong tap makes the right card glow (Listen & Match's hint).
 - A game is 8 sentences. Stars from first-tap hits, Listen & Match's
   thresholds: 7+ → 3, 5+ → 2, else 1.
 - Distractors: same word type (a noun gap gets nouns, a particle gap

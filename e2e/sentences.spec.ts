@@ -56,17 +56,20 @@ test("Find & Fill: the right card every time fills 8 pebbles gold and earns 3 st
   await expect(stone(page, "lineup-1")).toHaveCount(0); // each game has its own path
 });
 
-test("Find & Fill: a wrong card only wiggles and the sentence is read again; the third makes the right one glow", async ({ page }) => {
+test("Find & Fill: a wrong card only wiggles, and nothing is said again; the third makes the right one glow", async ({ page }) => {
   await openGame(page, "fill", "3", { sentenceUnlockPath: true });
   const fill = page.getByTestId("fill");
   await awaitTurn(page, "fill", 0);
   const answer = (await fill.getAttribute("data-answer"))!;
   const wrong = page.getByTestId("choices").locator(`.word-card:not([data-word="${answer}"])`);
+  const said = () => page.evaluate(() => (window as unknown as { sentenceSaid: string[] }).sentenceSaid.length);
+  const before = await said();
   for (let n = 0; n < 3; n++) {
     await wrong.nth(n % 2).click();
-    await expect(fill).toHaveAttribute("data-state", /wrong|prompt/);
+    await expect(fill).toHaveAttribute("data-state", "wrong");
     await awaitTurn(page, "fill", 0);
   }
+  expect(await said()).toBe(before); // the sentence wasn't read again
   await expect(page.getByTestId("choices").locator(`.word-card[data-word="${answer}"]`)).toHaveClass(/glow/);
   await expect(page.locator(".wrong, .error, [data-testid=fail]")).toHaveCount(0);
   await page.getByTestId("choices").locator(`.word-card[data-word="${answer}"]`).click();
