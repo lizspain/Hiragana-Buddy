@@ -138,6 +138,8 @@ test("with sound off, the button shows it and turns sound back on", async ({ pag
   await expect(go.getByLabel("Sound is off")).toBeVisible();
   await go.click();
   await expect(page.getByTestId("path")).toBeVisible();
+  // The save is async: wait for it, or a fast reload can beat it (it did on CI).
+  await expect.poll(async () => ((await readStore(page, "settings")) as { sound?: boolean } | undefined)?.sound).toBe(true);
   await page.goto("/");
   await expect(page.getByTestId("go-listen").getByLabel("Sound is off")).toHaveCount(0);
 });
