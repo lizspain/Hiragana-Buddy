@@ -76,6 +76,10 @@ worksheets) replace or join them as Liz sends them.
 
 - Picture on top, the sentence below as cards with one empty slot. The
   mascot says the whole sentence, with a soft chime where the gap is.
+- **Decided (Liz, Dec 6):** the gap moves around within a stage, so the
+  child finds where each kind of word goes, not just the last card: stage 1
+  が or います, stage 2 は, the adjective or です, stage 3 は, を or the verb,
+  and so on. No place holds more than half a stage's sentences.
 - Three cards to choose from below, all the same kind of word as the
   answer where possible (います / あります / です; を / が / に).
 - Right card: it hops into the slot, the full sentence is said again.

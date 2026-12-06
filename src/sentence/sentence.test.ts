@@ -19,7 +19,7 @@ const pub = (p: string) => new URL(`../../public/${p}`, import.meta.url);
  * Choices that would also make a right sentence, kept by hand (docs/SENTENCE-GAMES.md
  * "Game 1"): ねこ が / ねこ も both work, so も is never offered where が is the answer.
  */
-const ALSO_RIGHT: Record<string, string[]> = { が: ["も", "は"], を: ["も"], に: ["にも", "と"], は: ["も"] };
+const ALSO_RIGHT: Record<string, string[]> = { が: ["も", "は"], を: ["も"], に: ["にも", "と"], は: ["も", "が"], へ: ["に"] };
 
 describe("the sentence list", () => {
   it("has eight stages of eight sentences", () => {
@@ -59,6 +59,18 @@ describe("the sentence list", () => {
     for (const s of SENTENCES) kinds.set(s.gapKind, (kinds.get(s.gapKind) ?? 0) + 1);
     expect([...kinds.keys()].sort()).toEqual(["adjective", "adverb", "particle", "verb"]);
     for (const [k, n] of kinds) expect(n, k).toBeGreaterThanOrEqual(4);
+  });
+
+  it("moves the gap around within a stage: no place in the sentence holds more than half", () => {
+    for (const st of SENTENCE_STAGES) {
+      const at = new Map<string, number>();
+      for (const s of st.sentences) {
+        const place = s.gap === s.cards.length - 1 ? "last" : String(s.gap);
+        at.set(place, (at.get(place) ?? 0) + 1);
+      }
+      expect(at.size, st.id).toBeGreaterThanOrEqual(2);
+      for (const [place, n] of at) expect(n, `stage ${st.id}, gap ${place}`).toBeLessThanOrEqual(4);
+    }
   });
 
   it("offers three different choices, the answer first, none also right", () => {

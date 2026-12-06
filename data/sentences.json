@@ -41,12 +41,12 @@
     "が",
     "います"
    ],
-   "gap": 2,
-   "gapKind": "verb",
+   "gap": 1,
+   "gapKind": "particle",
    "choices": [
-    "います",
-    "あります",
-    "です"
+    "が",
+    "を",
+    "で"
    ],
    "picture": "inu.webp",
    "en": "There is a dog.",
@@ -79,12 +79,12 @@
     "が",
     "います"
    ],
-   "gap": 2,
-   "gapKind": "verb",
+   "gap": 1,
+   "gapKind": "particle",
    "choices": [
-    "います",
-    "あります",
-    "です"
+    "が",
+    "を",
+    "で"
    ],
    "picture": "usagi.webp",
    "en": "There is a rabbit.",
@@ -98,12 +98,12 @@
     "が",
     "います"
    ],
-   "gap": 2,
-   "gapKind": "verb",
+   "gap": 1,
+   "gapKind": "particle",
    "choices": [
-    "います",
-    "あります",
-    "です"
+    "が",
+    "を",
+    "で"
    ],
    "picture": "sakana.webp",
    "en": "There is a fish.",
@@ -136,12 +136,12 @@
     "が",
     "あります"
    ],
-   "gap": 2,
-   "gapKind": "verb",
+   "gap": 1,
+   "gapKind": "particle",
    "choices": [
-    "あります",
-    "います",
-    "です"
+    "が",
+    "を",
+    "で"
    ],
    "picture": "kasa.webp",
    "en": "There is an umbrella.",
@@ -195,12 +195,12 @@
     "ちいさい",
     "です"
    ],
-   "gap": 2,
-   "gapKind": "adjective",
+   "gap": 1,
+   "gapKind": "particle",
    "choices": [
-    "ちいさい",
-    "おおきい",
-    "おもい"
+    "は",
+    "を",
+    "で"
    ],
    "picture": "tori.webp",
    "en": "The bird is small.",
@@ -215,12 +215,12 @@
     "おおきい",
     "です"
    ],
-   "gap": 2,
-   "gapKind": "adjective",
+   "gap": 3,
+   "gapKind": "verb",
    "choices": [
-    "おおきい",
-    "ちいさい",
-    "かるい"
+    "です",
+    "います",
+    "あります"
    ],
    "picture": "kuma.webp",
    "en": "The bear is big.",
@@ -255,12 +255,12 @@
     "あおい",
     "です"
    ],
-   "gap": 2,
-   "gapKind": "adjective",
+   "gap": 1,
+   "gapKind": "particle",
    "choices": [
-    "あおい",
-    "あかい",
-    "くろい"
+    "は",
+    "を",
+    "で"
    ],
    "picture": "umi.webp",
    "en": "The sea is blue.",
@@ -275,12 +275,12 @@
     "あかい",
     "です"
    ],
-   "gap": 2,
-   "gapKind": "adjective",
+   "gap": 3,
+   "gapKind": "verb",
    "choices": [
-    "あかい",
-    "あおい",
-    "くろい"
+    "です",
+    "います",
+    "あります"
    ],
    "picture": "ichigo.webp",
    "en": "The strawberry is red.",
@@ -315,12 +315,12 @@
     "ちいさい",
     "です"
    ],
-   "gap": 2,
-   "gapKind": "adjective",
+   "gap": 3,
+   "gapKind": "verb",
    "choices": [
-    "ちいさい",
-    "おおきい",
-    "ながい"
+    "です",
+    "います",
+    "あります"
    ],
    "picture": "akachan.webp",
    "en": "The baby is small.",
@@ -378,12 +378,12 @@
     "を",
     "たべます"
    ],
-   "gap": 4,
-   "gapKind": "verb",
+   "gap": 1,
+   "gapKind": "particle",
    "choices": [
-    "たべます",
-    "のみます",
-    "なげます"
+    "は",
+    "を",
+    "で"
    ],
    "picture": "saru.webp",
    "en": "The monkey eats a peach.",
@@ -399,12 +399,12 @@
     "を",
     "のみます"
    ],
-   "gap": 3,
-   "gapKind": "particle",
+   "gap": 4,
+   "gapKind": "verb",
    "choices": [
-    "を",
-    "に",
-    "で"
+    "のみます",
+    "たべます",
+    "うたいます"
    ],
    "picture": "inu.webp",
    "en": "The dog drinks water.",
@@ -420,12 +420,12 @@
     "を",
     "うたいます"
    ],
-   "gap": 4,
-   "gapKind": "verb",
+   "gap": 1,
+   "gapKind": "particle",
    "choices": [
-    "うたいます",
-    "たべます",
-    "のみます"
+    "は",
+    "を",
+    "で"
    ],
    "picture": "okaasan.webp",
    "en": "Mum sings a song.",
@@ -554,12 +554,12 @@
     "を",
     "たべます"
    ],
-   "gap": 4,
-   "gapKind": "verb",
+   "gap": 3,
+   "gapKind": "particle",
    "choices": [
-    "たべます",
-    "たべました",
-    "たべませんでした"
+    "を",
+    "に",
+    "で"
    ],
    "picture": "obentou.webp",
    "en": "Tomorrow (I) will eat a box lunch.",
@@ -595,12 +595,12 @@
     "を",
     "まわします"
    ],
-   "gap": 4,
-   "gapKind": "verb",
+   "gap": 1,
+   "gapKind": "particle",
    "choices": [
-    "まわします",
-    "まわしました",
-    "まわしませんでした"
+    "は",
+    "を",
+    "で"
    ],
    "picture": "koma.webp",
    "en": "Tomorrow (I) will spin a top.",
@@ -668,12 +668,12 @@
     "が",
     "ふりました"
    ],
-   "gap": 4,
-   "gapKind": "verb",
+   "gap": 3,
+   "gapKind": "particle",
    "choices": [
-    "ふりました",
-    "ふります",
-    "ふりません"
+    "が",
+    "を",
+    "で"
    ],
    "picture": "ame.webp",
    "en": "Yesterday it rained.",
@@ -988,11 +988,11 @@
      "よみます"
     ]
    ],
-   "gap": 1,
+   "gap": 3,
    "gapKind": "particle",
    "choices": [
-    "で",
     "を",
+    "に",
     "へ"
    ],
    "en": "(I) read books at the library.",
@@ -1017,12 +1017,12 @@
      "いきます"
     ]
    ],
-   "gap": 1,
-   "gapKind": "particle",
+   "gap": 4,
+   "gapKind": "verb",
    "choices": [
-    "で",
-    "を",
-    "へ"
+    "いきます",
+    "よみます",
+    "たべます"
    ],
    "en": "(I) go to the station by train.",
    "review": true
@@ -1046,12 +1046,12 @@
      "いきます"
     ]
    ],
-   "gap": 3,
+   "gap": 1,
    "gapKind": "particle",
    "choices": [
-    "へ",
+    "と",
     "を",
-    "で"
+    "に"
    ],
    "en": "(I) go to school with a friend.",
    "review": true

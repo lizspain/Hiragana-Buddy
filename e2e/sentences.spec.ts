@@ -175,7 +175,7 @@ test("every empty blank is the same size, whatever word goes there; it fits its 
     await page.getByTestId("choices").locator(`.word-card[data-word="${answer}"]`).click();
     await expect(page.locator(".slot.filled")).toHaveCount(i + 1, { timeout: 20_000 });
   }
-  expect(gaps.size).toBe(2); // います and あります both came up
+  expect(gaps.size).toBe(2); // two different answers came up
   expect(new Set(gaps.values()).size).toBe(1);
 });
 
