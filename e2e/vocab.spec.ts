@@ -704,3 +704,31 @@ test("2 stars on a golden stone: no wreath yet; the Unlock whole path switch bri
   await page.getByTestId("go-vocab").click();
   for (const id of ["1A", "2B", "colours", "friends"]) await expect(goldStone(page, id)).toHaveAttribute("data-open", "true");
 });
+
+test("wreathed golden stones overlap nothing and stay on screen, the mascot included", async ({ page }) => {
+  const ids = ["1A", "1B", "2A", "2B", "colours", "shapes", "animals", "numbers", "body", "food", "sizes", "fall", "friends"];
+  // Every golden stone wreathed; 2B unplayed so the mascot stands beside a golden stone (whole path unlocked).
+  await home(page, { vocabPracticeDone: true, vocabUnlockPath: true }, ids.flatMap((id) => (id === "2B" ? [result(`gold:${id}`, 3)] : [result(id, 3), result(`gold:${id}`, 3)])));
+  await page.getByTestId("go-vocab").click();
+  await expect(page.locator(".stone.gold.wreathed")).toHaveCount(ids.length);
+  await expect(stone(page, "2B")).toHaveClass(/current/);
+  const report = await page.evaluate(() => {
+    const els: { name: string; r: DOMRect; own: Element }[] = [];
+    document.querySelectorAll(".trail .stone").forEach((b) => els.push({ name: (b as HTMLElement).dataset.set!, r: b.getBoundingClientRect(), own: b }));
+    document.querySelectorAll(".trail .stone.wreathed .wreath").forEach((w) => els.push({ name: `wreath ${(w.parentElement as HTMLElement).dataset.set}`, r: w.getBoundingClientRect(), own: w.parentElement! }));
+    const m = document.querySelector(".path-mascot")!;
+    els.push({ name: "mascot", r: m.getBoundingClientRect(), own: m });
+    const hit = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    const overlaps: string[] = [];
+    for (let i = 0; i < els.length; i++)
+      for (let j = i + 1; j < els.length; j++) {
+        const [a, b] = [els[i], els[j]];
+        if (a.own === b.own) continue;
+        if ([a.name, b.name].includes("mascot") && [a.name, b.name].includes("2B")) continue; // it stands on its stone
+        if (hit(a.r, b.r)) overlaps.push(`${a.name} x ${b.name}`);
+      }
+    const offscreen = els.filter((e) => e.r.left < 0 || e.r.right > innerWidth).map((e) => e.name);
+    return { overlaps, offscreen };
+  });
+  expect(report).toEqual({ overlaps: [], offscreen: [] });
+});

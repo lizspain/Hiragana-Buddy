@@ -149,3 +149,8 @@ the engine got backwards for standard Tokyo pitch: かみ (it said "god"), み�
   (`WREATH_STARS`) win a wreath of leaves, drawn in code (`WREATH` in
   stone-path.ts). The trail moves left on this path to make room for them
   on a phone.
+- Golden stone spacing (Dec 6, Liz): no berries on the wreath. The golden
+  stone sits level with its stone, 24–34 px out so its wreath clears it;
+  rows are further apart on this path, the trail wanders less to the left,
+  and a mascot on a stone with a golden stone stands at its left. An e2e test
+  checks nothing overlaps and everything stays on screen, phone and tablet.

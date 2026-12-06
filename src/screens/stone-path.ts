@@ -338,7 +338,7 @@ const WREATH = (() => {
       }
     }
   }
-  return `<svg viewBox="0 0 200 176" preserveAspectRatio="none"><g class="wreath-stem">${stems}</g><g class="wreath-leaves">${leaves}</g><circle class="wreath-berry" cx="94" cy="${cy + ry + 2}" r="5" /><circle class="wreath-berry" cx="106" cy="${cy + ry + 2}" r="5" /></svg>`;
+  return `<svg viewBox="0 0 200 176" preserveAspectRatio="none"><g class="wreath-stem">${stems}</g><g class="wreath-leaves">${leaves}</g></svg>`;
 })();
 
 /** Where a stone sits in the trail box, from layout (a bobbing or appearing stone's animation doesn't move it). */

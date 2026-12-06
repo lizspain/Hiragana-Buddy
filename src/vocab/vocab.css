@@ -281,12 +281,14 @@
 }
 
 /* The golden stone beside a picture stone: a little smaller, just past its right edge. */
-.trail.with-gold {
+/* :has() so these win over path.css whichever loads first. */
+.trail.with-gold:has(.stone-picture) {
   --main-w: clamp(130px, 34vw, 172px);
+  --gold-w: clamp(100px, 26vw, 134px);
 }
 
 .stone.gold:has(.stone-picture) {
-  width: clamp(100px, 26vw, 134px);
+  width: var(--gold-w);
 }
 
 /* Golden Look & Write: a warm gold frame round the picture, so the game looks as special as its stone. */
