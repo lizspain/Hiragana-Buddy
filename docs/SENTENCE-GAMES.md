@@ -8,7 +8,7 @@ Liz's decisions (2026-12-05) are marked **Decided:**.
 | Game | What the child does | Skill |
 | --- | --- | --- |
 | **Fill in the word** (working name) | Sees a picture, hears a sentence with one word missing, taps the card that fits | Particles and word meaning in a sentence |
-| **Build the sentence** (working name) | Sees a picture, hears a whole sentence, drags 3–5 word cards into order | Japanese word order |
+| **Build the sentence** (working name) | Sees a picture, drags 3–5 word cards into order, then hears the sentence | Japanese word order |
 
 **Decided:** short playful names in the style of "Listen & Match" and "Look &
 Write". Working picks: **Find & Fill** and **Line Up**. Icons to match.
@@ -78,11 +78,18 @@ worksheets) replace or join them as Liz sends them.
 - Distractors: same word type (a noun gap gets nouns, a particle gap
   particles), never one that also makes a correct sentence (ねこ が / ねこ も
   both work; only one may be on the board).
+- **Decided (Liz, Dec 2026):** the empty slot is one fixed size (two kana
+  wide) whatever word goes there, in both games, so its size never gives the
+  answer away. It grows or shrinks to the card once one lands.
 
 ## Game 2: Build the sentence
 
-- Picture on top, an empty row of slots, the sentence's cards shuffled below.
-  The mascot says the whole sentence; tap the mascot to hear it again.
+- Picture on top, an empty row of slots (all one size, as in Game 1), the
+  sentence's cards shuffled below.
+- **Decided (Liz, Dec 2026):** the sentence is not said until the child has
+  built it: hearing it first reads the word order out. So there is no
+  say-it-again button, and a wrong card doesn't replay anything. Each card
+  still says its own word as it lands.
 - Drag a card to a slot or tap it to send it to the next empty slot (Look &
   Write's tile rules, reused). A card in the wrong place slides back with a
   wiggle; nothing is marked wrong. After three misses on one slot, the right

@@ -23,7 +23,7 @@ import { isPalmContact, isTapDistance } from "../ui/pen";
 import { getInProgress, recordSentence, saveInProgress, sentenceBestStars } from "../store";
 import { FillGame } from "../sentence/fill";
 import { SENTENCE_STAGES, sentenceStageById, sentenceText, stoneId, type Sentence } from "../sentence/sentences";
-import { cardFace, flipFrom, flyPebble, logSaid, lookArea, pebbleTray, reducedMotion, restart, sayWordCard, sizeVars, UNDER_TEST } from "./sentence-common";
+import { blankSlot, cardFace, flipFrom, flyPebble, logSaid, lookArea, pebbleTray, reducedMotion, restart, sayWordCard, sizeVars, UNDER_TEST } from "./sentence-common";
 
 const NEXT_MS = 500;
 
@@ -80,7 +80,7 @@ export function fillScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen {
     show(s);
     cardEls = s.cards.map((w, i) =>
       i === s.gap
-        ? (gapEl = h("span", { class: "vocab-slot word-gap", "data-testid": "gap", style: `--len:${[...w].length}` }))
+        ? (gapEl = blankSlot({ "data-testid": "gap" }))
         : h("button", { class: "word-card", "data-word": w, "data-quiet": "", "aria-label": "Word" }, cardFace(w)),
     );
     sentenceRow.replaceChildren(...cardEls);

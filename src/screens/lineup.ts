@@ -1,11 +1,13 @@
-// Line Up: see a picture, hear a sentence, put its word cards in order
+// Line Up: see a picture, put its word cards in order, then hear the sentence
 // (docs/SENTENCE-GAMES.md "Game 2"). The rules live in sentence/lineup.ts;
 // this screen draws them and handles taps and drags, as Look & Write does.
 //
-// Per sentence: the picture arrives and the sentence is said (taps wait). A
-// tap sends a card to the leftmost empty slot; a drag can drop it on any
-// empty slot. A right card lands and says its word; a wrong one wiggles with
-// a soft boop, slides back, and the sentence is said again. After the third
+// Per sentence: the picture arrives and the empty slots wait, all one size.
+// The sentence is not said until it is built: hearing it first would read the
+// order out (Liz, Dec 2026), so there is no say-it-again button. A tap sends
+// a card to the leftmost empty slot; a drag can drop it on any empty slot. A
+// right card lands and says its word; a wrong one wiggles with a soft boop
+// and slides back. After the third
 // wrong card, the card for the leftmost empty slot glows. A finished sentence
 // is said whole with its cards lit, the picture bounces, a pebble drops in the
 // tray (gold when no card slid back), and the next sentence starts by itself.
@@ -16,7 +18,7 @@ import "../vocab/vocab.css";
 import "../sentence/sentence.css";
 import type { Nav, Screen } from "../app";
 import { showResults } from "../match/results";
-import { boop, clink, onVoiceTrouble, pop, preloadKana, preloadSentences, saySentence, stepChime, thunk, twinkle, unlockAudio } from "../ui/audio";
+import { boop, clink, pop, preloadKana, preloadSentences, saySentence, stepChime, thunk, twinkle, unlockAudio } from "../ui/audio";
 import { pageBurst } from "../ui/burst";
 import { preloadDance } from "../ui/dance";
 import { h, ICON, iconButton } from "../ui/dom";
@@ -24,7 +26,7 @@ import { isPalmContact, isTapDistance } from "../ui/pen";
 import { getInProgress, recordSentence, saveInProgress, sentenceBestStars } from "../store";
 import { LineUpGame, type LineUpPlace } from "../sentence/lineup";
 import { SENTENCE_STAGES, sentenceStageById, sentenceText, stoneId, type Sentence } from "../sentence/sentences";
-import { cardFace, flipFrom, flyPebble, logSaid, lookArea, pebbleTray, reducedMotion, restart, sayWordCard, sizeVars, UNDER_TEST } from "./sentence-common";
+import { blankSlot, cardFace, flipFrom, flyPebble, logSaid, lookArea, pebbleTray, reducedMotion, restart, sayWordCard, sizeVars, UNDER_TEST } from "./sentence-common";
 
 /** A press that moves this far (px) picks the card up to follow the finger. */
 const DRAG_PX = 16;
@@ -57,7 +59,11 @@ export function lineUpScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen 
   // ---------- elements ----------
 
   const pebbles = pebbleTray(game.sentences.length);
-  const { look, speaker, pictures, soundHint, show } = lookArea();
+  const { look, speaker, pictures, show } = lookArea();
+  // No say-it-again: the sentence is heard only once it is built.
+  speaker.hidden = true;
+  pictures.disabled = true;
+  pictures.removeAttribute("aria-label");
   const slotRow = h("div", { class: "sentence-row slots", "data-testid": "slots" });
   const cardRow = h("div", { class: "choice-row cards", "data-testid": "cards" });
   const stageEl = h("main", { class: "vocab-stage sentence-stage" }, look, slotRow, cardRow);
@@ -81,7 +87,7 @@ export function lineUpScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen 
 
   function deal(s: Sentence) {
     show(s);
-    slotEls = s.cards.map((w, i) => h("span", { class: "vocab-slot word-gap", "data-slot": String(i), style: `--len:${[...w].length}`, ...(UNDER_TEST ? { "data-word": w } : {}) }));
+    slotEls = s.cards.map((w, i) => blankSlot({ "data-slot": String(i), ...(UNDER_TEST ? { "data-word": w } : {}) }));
     slotRow.replaceChildren(...slotEls);
     cardEls = new Map();
     cardRow.replaceChildren(
@@ -95,31 +101,15 @@ export function lineUpScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen 
     if (glow !== null) cardEls.get(glow)?.classList.add("glow");
   }
 
-  // ---------- voice ----------
+  // ---------- turns ----------
 
-  async function prompt() {
+  /** The cards open for taps (callers wait for the picture to land); nothing is said. */
+  function prompt() {
     if (game.done) return;
-    const my = ++seq;
-    game.lock();
-    setState("prompt");
-    speaker.classList.add("talking");
-    const s = game.sentence!;
-    logSaid(s.id);
-    await saySentence(s.id, sentenceText(s));
-    if (!alive || my !== seq) return;
-    speaker.classList.remove("talking");
+    seq++;
     game.unlock();
     setState("await");
   }
-
-  const replay = () => {
-    unlockAudio();
-    soundHint.classList.remove("show");
-    if (["await", "prompt", "wrong"].includes(el.dataset.state!)) void prompt();
-  };
-  speaker.addEventListener("click", replay);
-  pictures.addEventListener("click", replay);
-  cleanups.push(onVoiceTrouble(() => soundHint.classList.add("show")));
 
   // ---------- taps and drags on cards (Look & Write's rules) ----------
 
@@ -237,7 +227,7 @@ export function lineUpScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen 
       }
       game.lock();
       setState("wrong");
-      later(() => void prompt(), 420);
+      later(prompt, 420);
       return;
     }
     placed(card, r.slot, r.done);
@@ -296,7 +286,7 @@ export function lineUpScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen 
     if (!alive || my !== seq) return;
     if (game.next()) {
       deal(game.sentence!);
-      later(() => void prompt(), 450);
+      later(prompt, 450);
     } else results();
   }
 
@@ -339,7 +329,7 @@ export function lineUpScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen 
       if (UNDER_TEST) (window as unknown as { sentenceSaid?: string[] }).sentenceSaid = [];
       deal(game.sentence!);
       setState("prompt");
-      later(() => void prompt(), 600);
+      later(prompt, 600);
     },
     destroy() {
       alive = false;

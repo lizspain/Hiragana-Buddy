@@ -75,9 +75,11 @@
   --pad-x: calc(var(--g) * 0.36);
 }
 
-/* The gap (Find & Fill) and the slots (Line Up): sized for their word. */
+/* The gap (Find & Fill) and the slots (Line Up): all one size while empty
+   (--blank kana wide, whatever word belongs there, so the size never gives the
+   answer away), then fitted to the card that lands. */
 .screen.sentence .vocab-slot.word-gap {
-  width: calc(var(--g) * (0.88 * var(--len, 1) + 0.05) + 2 * var(--pad-x) + 6px);
+  width: calc(var(--g) * (0.88 * var(--blank, 2) + 0.05) + 2 * var(--pad-x) + 6px);
   height: calc(var(--g) + 2 * var(--pad-y) + 6px);
   border-radius: 14px;
   border-width: 3px;

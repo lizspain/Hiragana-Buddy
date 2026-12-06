@@ -124,3 +124,52 @@ test("Line Up's longest sentences fit the screen: every slot and card is in view
     expect(b.height).toBeGreaterThanOrEqual(40); // big enough for a child's finger
   }
 });
+
+test("Line Up says nothing of the sentence until it is built, and has no say-it-again button", async ({ page }) => {
+  await openGame(page, "lineup", "5", { sentenceUnlockPath: true }); // five cards a sentence
+  const lineup = page.getByTestId("lineup");
+  const said = () => page.evaluate(() => (window as unknown as { sentenceSaid: string[] }).sentenceSaid);
+  await awaitTurn(page, "lineup", 0);
+  await expect(page.getByTestId("speaker")).toBeHidden();
+  const words = (await lineup.getAttribute("data-sentence"))!.split(" ");
+  // A wrong card first: it slides back and nothing is said.
+  await page.getByTestId("cards").locator(`.word-card[data-word="${words[1]}"]`).click();
+  await awaitTurn(page, "lineup", 0);
+  await page.getByTestId("picture").click({ force: true });
+  for (let s = 0; s < words.length - 1; s++) {
+    await page.getByTestId("cards").locator(`.word-card[data-word="${words[s]}"]:not(.gone)`).first().click();
+    await expect(page.locator(`.vocab-slot[data-slot="${s}"]`)).toHaveClass(/filled/);
+  }
+  expect(await said()).toEqual([]);
+  await page.getByTestId("cards").locator(`.word-card[data-word="${words.at(-1)}"]:not(.gone)`).first().click();
+  await expect.poll(said, { timeout: 15_000 }).toHaveLength(1);
+});
+
+test("every empty blank is the same size, whatever word goes there; it fits its card once filled", async ({ page }) => {
+  await openGame(page, "lineup", "5", { sentenceUnlockPath: true });
+  await awaitTurn(page, "lineup", 0);
+  const words = (await page.getByTestId("lineup").getAttribute("data-sentence"))!.split(" ");
+  expect(new Set(words.map((w) => w.length)).size).toBeGreaterThan(1); // one-kana particles and longer words
+  const widths = async () => Promise.all((await page.locator(".vocab-slot:not(.filled)").all()).map(async (s) => Math.round((await s.boundingBox())!.width)));
+  const empty = await widths();
+  expect(new Set(empty).size).toBe(1);
+  await page.getByTestId("cards").locator(`.word-card[data-word="${words[0]}"]`).click();
+  const slot0 = page.locator('.vocab-slot[data-slot="0"]');
+  await expect(slot0).toHaveClass(/filled/);
+  const card = (await slot0.locator(".word-card").boundingBox())!;
+  const filled = (await slot0.boundingBox())!;
+  expect(Math.abs(filled.width - card.width)).toBeLessThan(2);
+
+  // Find & Fill's gap: one width for every sentence, however long the answer.
+  await openGame(page, "fill", "1");
+  const gaps = new Map<string, number>();
+  for (let i = 0; i < 8 && gaps.size < 2; i++) {
+    await awaitTurn(page, "fill", i);
+    const answer = (await page.getByTestId("fill").getAttribute("data-answer"))!;
+    gaps.set(answer, Math.round((await page.getByTestId("gap").boundingBox())!.width));
+    await page.getByTestId("choices").locator(`.word-card[data-word="${answer}"]`).click();
+    await expect(page.locator(".slot.filled")).toHaveCount(i + 1, { timeout: 20_000 });
+  }
+  expect(gaps.size).toBe(2); // います and あります both came up
+  expect(new Set(gaps.values()).size).toBe(1);
+});

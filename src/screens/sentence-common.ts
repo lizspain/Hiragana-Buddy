@@ -24,11 +24,24 @@ export function logSaid(what: string) {
 /** A word card's face (the button or span around it is the caller's). */
 export const cardFace = (word: string) => wordSvg(word, "word");
 
-/** The longest sentence a stage shows, for sizing: kana in all, and cards. */
+/**
+ * Every empty blank, in both games, is this many kana wide, whatever word
+ * belongs in it: a blank sized for its word gives the answer away. It grows
+ * or shrinks to the card once one lands.
+ */
+export const BLANK_KANA = 2;
+
+/** An empty blank, the same for every word. */
+export const blankSlot = (attrs: Record<string, string>) => h("span", { class: "vocab-slot word-gap", ...attrs });
+
+/**
+ * The widest row a stage shows, for sizing: kana in all (an empty blank
+ * counts as BLANK_KANA, so a row fits both before and after it fills), and cards.
+ */
 export function sizeVars(sentences: readonly Sentence[]): string {
-  const glyphs = Math.max(...sentences.map((s) => s.cards.join("").length));
+  const glyphs = Math.max(...sentences.map((s) => s.cards.reduce((n, w) => n + Math.max([...w].length, BLANK_KANA), 0)));
   const cards = Math.max(...sentences.map((s) => s.cards.length));
-  return `--glyphs:${glyphs};--cards:${cards}`;
+  return `--glyphs:${glyphs};--cards:${cards};--blank:${BLANK_KANA}`;
 }
 
 /** The picture (tap to hear it again) with the speaker badge at its lower right. */
