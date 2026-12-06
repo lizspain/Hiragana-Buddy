@@ -41,18 +41,23 @@ words the app already has pictures for (Look & Write: いぬ ねこ とり う�
 さかな りんご みかん いちご みず はな ほし おかあさん…) and the grammar core of
 the common-words list (は が を に で の も, です/ます, これ/それ, なに/どこ).
 
-Stages, easiest first (proposal):
+Stages, easiest first. **Decided (Liz, Dec 5):** Find & Fill never leaves
+out a noun. The missing word is a verb, adjective, adverb or particle
+(Japanese has no articles; particles do that work), since that is what
+grades 2–3 need most.
 
-| Stage | Pattern | Examples |
-| --- | --- | --- |
-| 1 | N が います / あります | ねこ が います。 りんご が あります。 |
-| 2 | N は Adj です | ぞう は おおきい です。 さかな は ちいさい です。 |
-| 3 | N を V ます | りんご を たべます。 みず を のみます。 |
-| 4 | N が すき です | いぬ が すき です。 いちご が すき です。 |
-| 5 | Place に N が います | うみ に さかな が います。 き の うえ に とり が います。 |
-| 6 | Questions | これ は なん です か。 ねこ は どこ です か。 |
+| Stage | Pattern | Find & Fill's missing word | Examples |
+| --- | --- | --- | --- |
+| 1 | N が います / あります | verb: います or あります (living or not) | ねこ が います。 りんご が あります。 |
+| 2 | N は Adj です | adjective | ぞう は おおきい です。 りんご は あかい です。 |
+| 3 | N を V ます | verb | りんご を たべます。 みず を のみます。 |
+| 4 | N が すき / きらい です | particle が | いぬ が すき です。 |
+| 5 | Place に N が います | particle に | うみ に さかな が います。 |
+| 6 | Questions | particle は | これ は なん です か。 |
+| 7 | Adverbs | adverb: とても, たくさん, ゆっくり, はやく | ぞう は とても おおきい です。 かめ は ゆっくり あるきます。 |
 
-About 8 sentences per stage, so ~50 to start.
+8 sentences per stage, 56 in all. Missing words: 16 verbs, 8 adjectives,
+8 adverbs, 24 particles, no nouns.
 
 **Decided:** both. Claude drafts ~50 sentences on these six stages into a
 review sheet so the games can be built now; a teacher or native speaker
@@ -63,8 +68,8 @@ worksheets) replace or join them as Liz sends them.
 
 - Picture on top, the sentence below as cards with one empty slot. The
   mascot says the whole sentence, with a soft chime where the gap is.
-- Three cards to choose from below. Early stages gap the picture word
-  (ねこ / いぬ / とり); later stages gap a particle (が / を / に).
+- Three cards to choose from below, all the same kind of word as the
+  answer where possible (います / あります / です; を / が / に).
 - Right card: it hops into the slot, the full sentence is said again.
 - Wrong card: it wiggles and slides back; the sentence replays. The third
   wrong tap makes the right card glow (Listen & Match's hint).

@@ -188,3 +188,10 @@ Proposed route (not yet decided):
   - Results in `sentenceResults` (backup version 4), games left part way
     kept like the others.
   - Tests: `sentence/sentence.test.ts`, `e2e/sentences.spec.ts`.
+- 7 (Dec 5): Liz: Find & Fill should practise verbs, adjectives, adverbs
+  and particles ("articles"), not noun vocabulary. Now no sentence leaves
+  out a noun: stage 1 asks います or あります, stage 3 the verb, and a new
+  stage 7 the adverb (とても, たくさん, ゆっくり, はやく). 56 sentences;
+  missing words: 16 verbs, 8 adjectives, 8 adverbs, 24 particles. Each
+  sentence carries `gapKind`, and a unit test keeps nouns out. The review
+  sheet has a "kind" column. 7 new card clips; unused ones removed.

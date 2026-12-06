@@ -2,14 +2,15 @@
  "meta": {
   "source": "Draft by Claude (Dec 2026) for docs/SENTENCE-GAMES.md, from words Look & Write has pictures for and the grammar core of ja-common-words.json. review: true until a teacher or native speaker checks it. Built by scripts/sentences-src.mjs.",
   "stages": {
-   "1": "N が います / あります: the picture word is missing",
+   "1": "N が います / あります: the verb is missing (います for living things, あります for things)",
    "2": "N は Adj です: the describing word is missing",
-   "3": "N を V ます: the particle を is missing",
+   "3": "N を V ます: the verb is missing",
    "4": "N が すき / きらい です: the particle が is missing",
    "5": "Place に N が います / あります: the particle に is missing",
-   "6": "Questions: the particle は is missing"
+   "6": "Questions: the particle は is missing",
+   "7": "Adverbs: とても, たくさん, ゆっくり, はやく is missing"
   },
-  "fields": "cards: the sentence's words in order (one card each, particles their own card); gap: the card Find & Fill leaves out; choices: the cards offered there, the answer first; picture: a Look & Write picture (public/vocab/)."
+  "fields": "cards: the sentence's words in order (one card each, particles their own card); gap: the card Find & Fill leaves out (never a noun: gapKind is verb, adjective, adverb or particle); choices: the cards offered there, the answer first; picture: a Look & Write picture (public/vocab/)."
  },
  "sentences": [
   {
@@ -20,11 +21,12 @@
     "が",
     "います"
    ],
-   "gap": 0,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "ねこ",
-    "いぬ",
-    "とり"
+    "います",
+    "あります",
+    "です"
    ],
    "picture": "neko.webp",
    "en": "There is a cat.",
@@ -38,11 +40,12 @@
     "が",
     "います"
    ],
-   "gap": 0,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "いぬ",
-    "さる",
-    "うま"
+    "います",
+    "あります",
+    "です"
    ],
    "picture": "inu.webp",
    "en": "There is a dog.",
@@ -56,11 +59,12 @@
     "が",
     "います"
    ],
-   "gap": 0,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "とり",
-    "くま",
-    "かめ"
+    "います",
+    "あります",
+    "です"
    ],
    "picture": "tori.webp",
    "en": "There is a bird.",
@@ -74,11 +78,12 @@
     "が",
     "います"
    ],
-   "gap": 0,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "うさぎ",
-    "ぞう",
-    "しか"
+    "います",
+    "あります",
+    "です"
    ],
    "picture": "usagi.webp",
    "en": "There is a rabbit.",
@@ -92,11 +97,12 @@
     "が",
     "います"
    ],
-   "gap": 0,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "さかな",
-    "うし",
-    "ぶた"
+    "います",
+    "あります",
+    "です"
    ],
    "picture": "sakana.webp",
    "en": "There is a fish.",
@@ -110,11 +116,12 @@
     "が",
     "あります"
    ],
-   "gap": 0,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "りんご",
-    "みかん",
-    "もも"
+    "あります",
+    "います",
+    "です"
    ],
    "picture": "ringo.webp",
    "en": "There is an apple.",
@@ -128,11 +135,12 @@
     "が",
     "あります"
    ],
-   "gap": 0,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "かさ",
-    "くつ",
-    "はさみ"
+    "あります",
+    "います",
+    "です"
    ],
    "picture": "kasa.webp",
    "en": "There is an umbrella.",
@@ -146,11 +154,12 @@
     "が",
     "あります"
    ],
-   "gap": 0,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "はこ",
-    "たま",
-    "こま"
+    "あります",
+    "います",
+    "です"
    ],
    "picture": "hako.webp",
    "en": "There is a box.",
@@ -166,6 +175,7 @@
     "です"
    ],
    "gap": 2,
+   "gapKind": "adjective",
    "choices": [
     "おおきい",
     "ちいさい",
@@ -185,6 +195,7 @@
     "です"
    ],
    "gap": 2,
+   "gapKind": "adjective",
    "choices": [
     "ちいさい",
     "おおきい",
@@ -204,6 +215,7 @@
     "です"
    ],
    "gap": 2,
+   "gapKind": "adjective",
    "choices": [
     "おおきい",
     "ちいさい",
@@ -223,6 +235,7 @@
     "です"
    ],
    "gap": 2,
+   "gapKind": "adjective",
    "choices": [
     "あかい",
     "あおい",
@@ -242,6 +255,7 @@
     "です"
    ],
    "gap": 2,
+   "gapKind": "adjective",
    "choices": [
     "あおい",
     "あかい",
@@ -255,19 +269,20 @@
    "id": "s2-06",
    "stage": "2",
    "cards": [
-    "はっぱ",
+    "いちご",
     "は",
-    "みどり",
+    "あかい",
     "です"
    ],
    "gap": 2,
+   "gapKind": "adjective",
    "choices": [
-    "みどり",
-    "あか",
-    "しろ"
+    "あかい",
+    "あおい",
+    "くろい"
    ],
-   "picture": "happa.webp",
-   "en": "The leaf is green.",
+   "picture": "ichigo.webp",
+   "en": "The strawberry is red.",
    "review": true
   },
   {
@@ -280,6 +295,7 @@
     "です"
    ],
    "gap": 2,
+   "gapKind": "adjective",
    "choices": [
     "おそい",
     "はやい",
@@ -299,6 +315,7 @@
     "です"
    ],
    "gap": 2,
+   "gapKind": "adjective",
    "choices": [
     "ちいさい",
     "おおきい",
@@ -316,11 +333,12 @@
     "を",
     "たべます"
    ],
-   "gap": 1,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "を",
-    "が",
-    "に"
+    "たべます",
+    "のみます",
+    "うたいます"
    ],
    "picture": "ringo.webp",
    "en": "(I) eat an apple.",
@@ -334,11 +352,12 @@
     "を",
     "のみます"
    ],
-   "gap": 1,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "を",
-    "が",
-    "に"
+    "のみます",
+    "たべます",
+    "きります"
    ],
    "picture": "mizu.webp",
    "en": "(I) drink water.",
@@ -352,11 +371,12 @@
     "を",
     "うたいます"
    ],
-   "gap": 1,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "を",
-    "が",
-    "に"
+    "うたいます",
+    "たべます",
+    "なげます"
    ],
    "picture": "uta.webp",
    "en": "(I) sing a song.",
@@ -370,11 +390,12 @@
     "を",
     "みます"
    ],
-   "gap": 1,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "を",
-    "が",
-    "に"
+    "みます",
+    "たべます",
+    "のみます"
    ],
    "picture": "hoshi.webp",
    "en": "(I) look at the stars.",
@@ -388,11 +409,12 @@
     "を",
     "きります"
    ],
-   "gap": 1,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "を",
-    "が",
-    "に"
+    "きります",
+    "のみます",
+    "うたいます"
    ],
    "picture": "kami.webp",
    "en": "(I) cut paper.",
@@ -406,11 +428,12 @@
     "を",
     "たべます"
    ],
-   "gap": 1,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "を",
-    "が",
-    "に"
+    "たべます",
+    "のみます",
+    "うたいます"
    ],
    "picture": "obentou.webp",
    "en": "(I) eat my box lunch.",
@@ -424,11 +447,12 @@
     "を",
     "なげます"
    ],
-   "gap": 1,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "を",
-    "が",
-    "に"
+    "なげます",
+    "のみます",
+    "うたいます"
    ],
    "picture": "tama.webp",
    "en": "(I) throw a ball.",
@@ -442,11 +466,12 @@
     "を",
     "まわします"
    ],
-   "gap": 1,
+   "gap": 2,
+   "gapKind": "verb",
    "choices": [
-    "を",
-    "が",
-    "に"
+    "まわします",
+    "たべます",
+    "のみます"
    ],
    "picture": "koma.webp",
    "en": "(I) spin a top.",
@@ -462,6 +487,7 @@
     "です"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "が",
     "に",
@@ -481,6 +507,7 @@
     "です"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "が",
     "に",
@@ -500,6 +527,7 @@
     "です"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "が",
     "に",
@@ -519,6 +547,7 @@
     "です"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "が",
     "に",
@@ -538,6 +567,7 @@
     "です"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "が",
     "に",
@@ -557,6 +587,7 @@
     "です"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "が",
     "に",
@@ -576,6 +607,7 @@
     "です"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "が",
     "に",
@@ -595,6 +627,7 @@
     "です"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "が",
     "に",
@@ -615,6 +648,7 @@
     "います"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "に",
     "を",
@@ -635,6 +669,7 @@
     "います"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "に",
     "を",
@@ -655,6 +690,7 @@
     "あります"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "に",
     "を",
@@ -675,6 +711,7 @@
     "います"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "に",
     "を",
@@ -695,6 +732,7 @@
     "います"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "に",
     "を",
@@ -715,6 +753,7 @@
     "あります"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "に",
     "を",
@@ -735,6 +774,7 @@
     "あります"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "に",
     "を",
@@ -755,6 +795,7 @@
     "います"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "に",
     "を",
@@ -775,6 +816,7 @@
     "か"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "は",
     "を",
@@ -795,6 +837,7 @@
     "か"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "は",
     "を",
@@ -815,6 +858,7 @@
     "か"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "は",
     "を",
@@ -835,6 +879,7 @@
     "か"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "は",
     "を",
@@ -855,6 +900,7 @@
     "か"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "は",
     "を",
@@ -875,6 +921,7 @@
     "か"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "は",
     "を",
@@ -895,6 +942,7 @@
     "か"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "は",
     "を",
@@ -915,6 +963,7 @@
     "か"
    ],
    "gap": 1,
+   "gapKind": "particle",
    "choices": [
     "は",
     "を",
@@ -922,6 +971,169 @@
    ],
    "picture": "donguri.webp",
    "en": "What is this?",
+   "review": true
+  },
+  {
+   "id": "s7-01",
+   "stage": "7",
+   "cards": [
+    "ぞう",
+    "は",
+    "とても",
+    "おおきい",
+    "です"
+   ],
+   "gap": 2,
+   "gapKind": "adverb",
+   "choices": [
+    "とても",
+    "たくさん",
+    "ゆっくり"
+   ],
+   "picture": "zou.webp",
+   "en": "The elephant is very big.",
+   "review": true
+  },
+  {
+   "id": "s7-02",
+   "stage": "7",
+   "cards": [
+    "あかちゃん",
+    "は",
+    "とても",
+    "ちいさい",
+    "です"
+   ],
+   "gap": 2,
+   "gapKind": "adverb",
+   "choices": [
+    "とても",
+    "たくさん",
+    "ゆっくり"
+   ],
+   "picture": "akachan.webp",
+   "en": "The baby is very small.",
+   "review": true
+  },
+  {
+   "id": "s7-03",
+   "stage": "7",
+   "cards": [
+    "いちご",
+    "は",
+    "とても",
+    "あまい",
+    "です"
+   ],
+   "gap": 2,
+   "gapKind": "adverb",
+   "choices": [
+    "とても",
+    "たくさん",
+    "ゆっくり"
+   ],
+   "picture": "ichigo.webp",
+   "en": "Strawberries are very sweet.",
+   "review": true
+  },
+  {
+   "id": "s7-04",
+   "stage": "7",
+   "cards": [
+    "かめ",
+    "は",
+    "ゆっくり",
+    "あるきます"
+   ],
+   "gap": 2,
+   "gapKind": "adverb",
+   "choices": [
+    "ゆっくり",
+    "とても",
+    "ちいさい"
+   ],
+   "picture": "kame.webp",
+   "en": "The turtle walks slowly.",
+   "review": true
+  },
+  {
+   "id": "s7-05",
+   "stage": "7",
+   "cards": [
+    "うさぎ",
+    "は",
+    "はやく",
+    "はしります"
+   ],
+   "gap": 2,
+   "gapKind": "adverb",
+   "choices": [
+    "はやく",
+    "とても",
+    "おおきい"
+   ],
+   "picture": "usagi.webp",
+   "en": "The rabbit runs fast.",
+   "review": true
+  },
+  {
+   "id": "s7-06",
+   "stage": "7",
+   "cards": [
+    "りんご",
+    "が",
+    "たくさん",
+    "あります"
+   ],
+   "gap": 2,
+   "gapKind": "adverb",
+   "choices": [
+    "たくさん",
+    "とても",
+    "ゆっくり"
+   ],
+   "picture": "ringo.webp",
+   "en": "There are lots of apples.",
+   "review": true
+  },
+  {
+   "id": "s7-07",
+   "stage": "7",
+   "cards": [
+    "ほし",
+    "が",
+    "たくさん",
+    "あります"
+   ],
+   "gap": 2,
+   "gapKind": "adverb",
+   "choices": [
+    "たくさん",
+    "とても",
+    "ゆっくり"
+   ],
+   "picture": "hoshi.webp",
+   "en": "There are lots of stars.",
+   "review": true
+  },
+  {
+   "id": "s7-08",
+   "stage": "7",
+   "cards": [
+    "とり",
+    "が",
+    "たくさん",
+    "います"
+   ],
+   "gap": 2,
+   "gapKind": "adverb",
+   "choices": [
+    "たくさん",
+    "とても",
+    "ゆっくり"
+   ],
+   "picture": "tori.webp",
+   "en": "There are lots of birds.",
    "review": true
   }
  ]

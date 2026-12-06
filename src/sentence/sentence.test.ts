@@ -22,8 +22,8 @@ const pub = (p: string) => new URL(`../../public/${p}`, import.meta.url);
 const ALSO_RIGHT: Record<string, string[]> = { が: ["も", "は"], を: ["も"], に: ["にも", "と"], は: ["も"] };
 
 describe("the sentence list", () => {
-  it("has six stages of eight sentences", () => {
-    expect(SENTENCE_STAGES.map((s) => s.id)).toEqual(["1", "2", "3", "4", "5", "6"]);
+  it("has seven stages of eight sentences", () => {
+    expect(SENTENCE_STAGES.map((s) => s.id)).toEqual(["1", "2", "3", "4", "5", "6", "7"]);
     for (const s of SENTENCE_STAGES) expect(s.sentences, s.id).toHaveLength(8);
   });
 
@@ -33,6 +33,16 @@ describe("the sentence list", () => {
       expect(s.cards.length, s.id).toBeGreaterThanOrEqual(3);
       expect(s.cards.length, s.id).toBeLessThanOrEqual(5);
     }
+  });
+
+  it("never leaves out a noun: verbs, adjectives, adverbs and particles only", () => {
+    const kinds = new Map<string, number>();
+    for (const s of SENTENCES) kinds.set(s.gapKind, (kinds.get(s.gapKind) ?? 0) + 1);
+    expect([...kinds.keys()].sort()).toEqual(["adjective", "adverb", "particle", "verb"]);
+    for (const [k, n] of kinds) expect(n, k).toBeGreaterThanOrEqual(8);
+    // Line Up's picture words are never Find & Fill's answers either.
+    const firstWords = new Set(SENTENCES.map((s) => s.cards[0]));
+    for (const s of SENTENCES) expect(firstWords.has(s.cards[s.gap]), s.id).toBe(false);
   });
 
   it("offers three different choices, the answer first, none also right", () => {

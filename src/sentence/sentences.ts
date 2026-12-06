@@ -11,6 +11,8 @@ export interface Sentence {
   cards: string[];
   /** Find & Fill: the card left out. */
   gap: number;
+  /** What the missing word is: never a noun (Liz, Dec 5: grades 2–3 need the rest most). */
+  gapKind: "verb" | "adjective" | "adverb" | "particle";
   /** Find & Fill: the cards offered in the gap, the answer first. */
   choices: string[];
   /** A Look & Write picture, in public/vocab/. */

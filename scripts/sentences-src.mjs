@@ -1,4 +1,6 @@
 // The draft sentence list for the sentence games (docs/SENTENCE-GAMES.md).
+// Find & Fill never gaps a noun (Liz, Dec 5): the missing word is a verb,
+// adjective, adverb or particle, what grades 2–3 need most.
 // Run: node scripts/sentences-src.mjs → data/sentences.json and
 // reference/sentences-review.csv. Draft by Claude, Dec 5 2026: every sentence
 // waits for a teacher's or native speaker's check (review: true).
@@ -7,14 +9,14 @@ import { writeFileSync } from "node:fs";
 // [cards (spaces), gap index, choices (answer first), picture, English]
 const S = {
   1: [
-    ["ねこ が います", 0, "ねこ いぬ とり", "neko.webp", "There is a cat."],
-    ["いぬ が います", 0, "いぬ さる うま", "inu.webp", "There is a dog."],
-    ["とり が います", 0, "とり くま かめ", "tori.webp", "There is a bird."],
-    ["うさぎ が います", 0, "うさぎ ぞう しか", "usagi.webp", "There is a rabbit."],
-    ["さかな が います", 0, "さかな うし ぶた", "sakana.webp", "There is a fish."],
-    ["りんご が あります", 0, "りんご みかん もも", "ringo.webp", "There is an apple."],
-    ["かさ が あります", 0, "かさ くつ はさみ", "kasa.webp", "There is an umbrella."],
-    ["はこ が あります", 0, "はこ たま こま", "hako.webp", "There is a box."],
+    ["ねこ が います", 2, "います あります です", "neko.webp", "There is a cat."],
+    ["いぬ が います", 2, "います あります です", "inu.webp", "There is a dog."],
+    ["とり が います", 2, "います あります です", "tori.webp", "There is a bird."],
+    ["うさぎ が います", 2, "います あります です", "usagi.webp", "There is a rabbit."],
+    ["さかな が います", 2, "います あります です", "sakana.webp", "There is a fish."],
+    ["りんご が あります", 2, "あります います です", "ringo.webp", "There is an apple."],
+    ["かさ が あります", 2, "あります います です", "kasa.webp", "There is an umbrella."],
+    ["はこ が あります", 2, "あります います です", "hako.webp", "There is a box."],
   ],
   2: [
     ["ぞう は おおきい です", 2, "おおきい ちいさい かるい", "zou.webp", "The elephant is big."],
@@ -22,19 +24,19 @@ const S = {
     ["くま は おおきい です", 2, "おおきい ちいさい かるい", "kuma.webp", "The bear is big."],
     ["りんご は あかい です", 2, "あかい あおい くろい", "ringo.webp", "The apple is red."],
     ["うみ は あおい です", 2, "あおい あかい くろい", "umi.webp", "The sea is blue."],
-    ["はっぱ は みどり です", 2, "みどり あか しろ", "happa.webp", "The leaf is green."],
+    ["いちご は あかい です", 2, "あかい あおい くろい", "ichigo.webp", "The strawberry is red."],
     ["かめ は おそい です", 2, "おそい はやい あかい", "kame.webp", "The turtle is slow."],
     ["あかちゃん は ちいさい です", 2, "ちいさい おおきい ながい", "akachan.webp", "The baby is small."],
   ],
   3: [
-    ["りんご を たべます", 1, "を が に", "ringo.webp", "(I) eat an apple."],
-    ["みず を のみます", 1, "を が に", "mizu.webp", "(I) drink water."],
-    ["うた を うたいます", 1, "を が に", "uta.webp", "(I) sing a song."],
-    ["ほし を みます", 1, "を が に", "hoshi.webp", "(I) look at the stars."],
-    ["かみ を きります", 1, "を が に", "kami.webp", "(I) cut paper."],
-    ["おべんとう を たべます", 1, "を が に", "obentou.webp", "(I) eat my box lunch."],
-    ["たま を なげます", 1, "を が に", "tama.webp", "(I) throw a ball."],
-    ["こま を まわします", 1, "を が に", "koma.webp", "(I) spin a top."],
+    ["りんご を たべます", 2, "たべます のみます うたいます", "ringo.webp", "(I) eat an apple."],
+    ["みず を のみます", 2, "のみます たべます きります", "mizu.webp", "(I) drink water."],
+    ["うた を うたいます", 2, "うたいます たべます なげます", "uta.webp", "(I) sing a song."],
+    ["ほし を みます", 2, "みます たべます のみます", "hoshi.webp", "(I) look at the stars."],
+    ["かみ を きります", 2, "きります のみます うたいます", "kami.webp", "(I) cut paper."],
+    ["おべんとう を たべます", 2, "たべます のみます うたいます", "obentou.webp", "(I) eat my box lunch."],
+    ["たま を なげます", 2, "なげます のみます うたいます", "tama.webp", "(I) throw a ball."],
+    ["こま を まわします", 2, "まわします たべます のみます", "koma.webp", "(I) spin a top."],
   ],
   4: [
     ["いぬ が すき です", 1, "が に で", "inu.webp", "(I) like dogs."],
@@ -66,20 +68,34 @@ const S = {
     ["とり は どこ です か", 1, "は を に", "tori.webp", "Where is the bird?"],
     ["これ は なん です か", 1, "は を に", "donguri.webp", "What is this?"],
   ],
+  7: [
+    ["ぞう は とても おおきい です", 2, "とても たくさん ゆっくり", "zou.webp", "The elephant is very big."],
+    ["あかちゃん は とても ちいさい です", 2, "とても たくさん ゆっくり", "akachan.webp", "The baby is very small."],
+    ["いちご は とても あまい です", 2, "とても たくさん ゆっくり", "ichigo.webp", "Strawberries are very sweet."],
+    ["かめ は ゆっくり あるきます", 2, "ゆっくり とても ちいさい", "kame.webp", "The turtle walks slowly."],
+    ["うさぎ は はやく はしります", 2, "はやく とても おおきい", "usagi.webp", "The rabbit runs fast."],
+    ["りんご が たくさん あります", 2, "たくさん とても ゆっくり", "ringo.webp", "There are lots of apples."],
+    ["ほし が たくさん あります", 2, "たくさん とても ゆっくり", "hoshi.webp", "There are lots of stars."],
+    ["とり が たくさん います", 2, "たくさん とても ゆっくり", "tori.webp", "There are lots of birds."],
+  ],
 };
 const STAGE_NOTE = {
-  1: "N が います / あります: the picture word is missing",
+  1: "N が います / あります: the verb is missing (います for living things, あります for things)",
   2: "N は Adj です: the describing word is missing",
-  3: "N を V ます: the particle を is missing",
+  3: "N を V ます: the verb is missing",
   4: "N が すき / きらい です: the particle が is missing",
   5: "Place に N が います / あります: the particle に is missing",
   6: "Questions: the particle は is missing",
+  7: "Adverbs: とても, たくさん, ゆっくり, はやく is missing",
 };
+
+/** What kind of word each stage's gap is: never a noun. */
+const GAP_KIND = { 1: "verb", 2: "adjective", 3: "verb", 4: "particle", 5: "particle", 6: "particle", 7: "adverb" };
 
 const sentences = [];
 for (const [stage, rows] of Object.entries(S))
   rows.forEach(([text, gap, choices, picture, en], i) =>
-    sentences.push({ id: `s${stage}-${String(i + 1).padStart(2, "0")}`, stage, cards: text.split(" "), gap, choices: choices.split(" "), picture, en, review: true }),
+    sentences.push({ id: `s${stage}-${String(i + 1).padStart(2, "0")}`, stage, cards: text.split(" "), gap, gapKind: GAP_KIND[stage], choices: choices.split(" "), picture, en, review: true }),
   );
 writeFileSync(
   new URL("../data/sentences.json", import.meta.url),
@@ -88,7 +104,7 @@ writeFileSync(
       meta: {
         source: "Draft by Claude (Dec 2026) for docs/SENTENCE-GAMES.md, from words Look & Write has pictures for and the grammar core of ja-common-words.json. review: true until a teacher or native speaker checks it. Built by scripts/sentences-src.mjs.",
         stages: STAGE_NOTE,
-        fields: "cards: the sentence's words in order (one card each, particles their own card); gap: the card Find & Fill leaves out; choices: the cards offered there, the answer first; picture: a Look & Write picture (public/vocab/).",
+        fields: "cards: the sentence's words in order (one card each, particles their own card); gap: the card Find & Fill leaves out (never a noun: gapKind is verb, adjective, adverb or particle); choices: the cards offered there, the answer first; picture: a Look & Write picture (public/vocab/).",
       },
       sentences,
     },
@@ -97,7 +113,7 @@ writeFileSync(
   ) + "\n",
 );
 const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
-const csv = ["id,stage,sentence,missing word,choices,picture,English,ok? (y/n),notes"];
-for (const s of sentences) csv.push([s.id, s.stage, s.cards.join(" ") + "。", s.cards[s.gap], s.choices.join(" / "), s.picture, s.en, "", ""].map(q).join(","));
+const csv = ["id,stage,sentence,missing word,kind,choices,picture,English,ok? (y/n),notes"];
+for (const s of sentences) csv.push([s.id, s.stage, s.cards.join(" ") + "。", s.cards[s.gap], s.gapKind, s.choices.join(" / "), s.picture, s.en, "", ""].map(q).join(","));
 writeFileSync(new URL("../reference/sentences-review.csv", import.meta.url), "﻿" + csv.join("\r\n") + "\r\n");
 console.log(sentences.length, "sentences");

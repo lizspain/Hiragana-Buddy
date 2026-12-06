@@ -57,11 +57,11 @@ test("Find & Fill: the right card every time fills 8 pebbles gold and earns 3 st
 });
 
 test("Find & Fill: a wrong card only wiggles and the sentence is read again; the third makes the right one glow", async ({ page }) => {
-  await openGame(page, "fill", "3", { sentenceUnlockPath: true });
+  await openGame(page, "fill", "4", { sentenceUnlockPath: true });
   const fill = page.getByTestId("fill");
   await awaitTurn(page, "fill", 0);
   const answer = (await fill.getAttribute("data-answer"))!;
-  expect(["を", "が", "に"]).toContain(answer);
+  expect(answer).toBe("が");
   const wrong = page.getByTestId("choices").locator(`.word-card:not([data-word="${answer}"])`);
   for (let n = 0; n < 3; n++) {
     await wrong.nth(n % 2).click();
@@ -113,7 +113,7 @@ test("Line Up: a card in the wrong place slides back and nothing is marked wrong
 });
 
 test("Line Up's longest sentences fit the screen: every slot and card is in view", async ({ page }) => {
-  await openGame(page, "lineup", "5", { sentenceUnlockPath: true });
+  await openGame(page, "lineup", "7", { sentenceUnlockPath: true }); // the longest sentences
   await awaitTurn(page, "lineup", 0);
   const vw = page.viewportSize()!;
   for (const box of [...(await page.locator(".vocab-slot").all()), ...(await page.getByTestId("cards").locator(".word-card").all())]) {
