@@ -581,3 +581,36 @@ test("newsletter stages: Body opens after 2B, a 5-kana word shows 6 tiles that a
   }
   throw new Error("たこ never came up");
 });
+
+test("Android-sized fingertips tap tiles, and a thumb resting on a tile doesn't block the next tap", async ({ page }) => {
+  await startGame(page);
+  let i = 0;
+  await ready(page, i);
+  while ((await wordTiles(page)).length < 2) {
+    await spellByTap(page, i);
+    await ready(page, ++i);
+  }
+  const want = await wordTiles(page);
+  const cdp = await page.context().newCDPSession(page);
+  const at = async (k: string) => {
+    const b = (await tile(page, k).boundingBox())!;
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  // A firm fingertip on Android reports 40-60 px across; it used to read as a palm.
+  const a = await at(want[0]);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ ...a, radiusX: 26, radiusY: 26, id: 1 }] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await expect(slot(page, 0)).toHaveClass(/filled/);
+  // A thumb rests on a tile the word doesn't need next; a moment later a finger taps the right one.
+  const rest = tiles(page).locator(`.match-tile:not(.gone):not([data-kana="${want[1]}"])`).first();
+  const rb = (await rest.boundingBox())!;
+  const thumb = { x: rb.x + rb.width / 2, y: rb.y + rb.height / 2, radiusX: 20, radiusY: 20, id: 2 };
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [thumb] });
+  await page.waitForTimeout(600);
+  const f = { ...(await at(want[1])), radiusX: 8, radiusY: 8, id: 3 };
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [thumb, f] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); // both lift
+  await expect(slot(page, 1)).toHaveClass(/filled/);
+  await page.waitForTimeout(300);
+  await expect(rest).not.toHaveClass(/wiggle/); // the thumb's lift counts for nothing
+});

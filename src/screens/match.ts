@@ -18,7 +18,7 @@ import { showResults } from "../match/results";
 import { boop, line, onVoiceTrouble, pop, preloadKana, sayKana, stepChime, unlockAudio } from "../ui/audio";
 import { preloadDance } from "../ui/dance";
 import { h, ICON, iconButton, kanaSvg, mascot } from "../ui/dom";
-import { isPalmContact, isTapDistance } from "../ui/pen";
+import { isHandContact, isRestingTouch, isTapDistance } from "../ui/pen";
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** Tests read the asked-for kana from the board; a child never sees it. */
@@ -145,16 +145,20 @@ export function matchScreen(nav: Nav, setId = PATH_SETS[0].id): Screen {
 
   // ---------- taps on tiles ----------
   //
-  // First touch wins: while one finger is down every other contact is
-  // ignored, and a palm-sized contact never counts. A tap lands on release,
+  // First touch wins: of fingers landing together the first counts; a touch
+  // resting (isRestingTouch) gives way to a new one; only a whole-hand contact
+  // (isHandContact) never counts. A tap lands on release,
   // over the tile it started on or within TAP_SLOP_PX of where it landed (a
   // wobbly tap is still a tap). Keyboard "clicks" (detail 0) count too.
 
-  let down: { id: number; tile: HTMLButtonElement; x0: number; y0: number } | null = null;
+  let down: { id: number; tile: HTMLButtonElement; x0: number; y0: number; t0: number } | null = null;
   board.addEventListener("pointerdown", (e) => {
     const tile = (e.target as Element).closest<HTMLButtonElement>(".match-tile");
-    if (!tile || down || isPalmContact(e) || (e.pointerType === "mouse" && e.button !== 0)) return;
-    down = { id: e.pointerId, tile, x0: e.clientX, y0: e.clientY };
+    if (!tile || isHandContact(e) || (e.pointerType === "mouse" && e.button !== 0)) return;
+    // First touch wins, but a thumb resting on a tile gives way to a new touch
+    // (its own release then counts for nothing).
+    if (down && !isRestingTouch(down.t0)) return;
+    down = { id: e.pointerId, tile, x0: e.clientX, y0: e.clientY, t0: performance.now() };
     try {
       tile.setPointerCapture(e.pointerId); // the release reaches us even off the board
     } catch {

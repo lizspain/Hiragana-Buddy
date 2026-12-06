@@ -19,7 +19,7 @@ import { boop, onVoiceTrouble, pop, preloadKana, preloadSentences, saySentence, 
 import { pageBurst } from "../ui/burst";
 import { preloadDance } from "../ui/dance";
 import { h, ICON, iconButton } from "../ui/dom";
-import { isPalmContact, isTapDistance } from "../ui/pen";
+import { isHandContact, isRestingTouch, isTapDistance } from "../ui/pen";
 import { getInProgress, recordSentence, saveInProgress, sentenceBestStars } from "../store";
 import { FillGame } from "../sentence/fill";
 import { SENTENCE_STAGES, sentenceStageById, sentenceText, stoneId, type Sentence } from "../sentence/sentences";
@@ -147,14 +147,17 @@ export function fillScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen {
 
   // ---------- taps on choice cards ----------
   //
-  // First touch wins; a palm-sized contact never counts; a tap lands on
+  // First touch wins (a resting one gives way); a whole-hand contact never counts; a tap lands on
   // release over the card it started on (or near where it landed).
 
-  let down: { id: number; card: HTMLButtonElement; x0: number; y0: number } | null = null;
+  let down: { id: number; card: HTMLButtonElement; x0: number; y0: number; t0: number } | null = null;
   choiceRow.addEventListener("pointerdown", (e) => {
     const card = (e.target as Element).closest<HTMLButtonElement>(".word-card");
-    if (!card || down || isPalmContact(e) || (e.pointerType === "mouse" && e.button !== 0)) return;
-    down = { id: e.pointerId, card, x0: e.clientX, y0: e.clientY };
+    if (!card || isHandContact(e) || (e.pointerType === "mouse" && e.button !== 0)) return;
+    // First touch wins, but a thumb resting on a card gives way to a new touch
+    // (its own release then counts for nothing).
+    if (down && !isRestingTouch(down.t0)) return;
+    down = { id: e.pointerId, card, x0: e.clientX, y0: e.clientY, t0: performance.now() };
     try {
       card.setPointerCapture(e.pointerId);
     } catch {

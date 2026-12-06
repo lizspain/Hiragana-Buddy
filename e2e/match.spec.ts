@@ -488,3 +488,21 @@ test("the top bar holds only home; the pebble tray sits under it", async ({ page
   await expect(page.locator(".topbar button")).toHaveCount(1);
   await expect(page.locator(".topbar [data-testid=tray]")).toHaveCount(0);
 });
+
+test("a firm Android fingertip (50 px across) taps a tile; a thumb resting on another doesn't block it", async ({ page }) => {
+  await startGame(page);
+  const k = await ready(page, 0);
+  const other = await wrongTile(page, k);
+  const cdp = await page.context().newCDPSession(page);
+  const o = await centre(page, other);
+  const thumb = { x: o.x, y: o.y, radiusX: 20, radiusY: 20, id: 1 };
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [thumb] });
+  await page.waitForTimeout(600);
+  const c = await centre(page, k);
+  const finger = { x: c.x, y: c.y, radiusX: 25, radiusY: 25, id: 2 };
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [thumb, finger] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); // both lift
+  await expect(tile(page, k)).toHaveClass(/gone/);
+  await page.waitForTimeout(300);
+  await expect(tile(page, other)).not.toHaveClass(/wiggle|gone/);
+});

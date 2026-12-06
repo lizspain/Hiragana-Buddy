@@ -22,7 +22,7 @@ import { boop, clink, pop, preloadKana, preloadSentences, saySentence, stepChime
 import { pageBurst } from "../ui/burst";
 import { preloadDance } from "../ui/dance";
 import { h, ICON, iconButton } from "../ui/dom";
-import { isPalmContact, isTapDistance } from "../ui/pen";
+import { isHandContact, isRestingTouch, isTapDistance } from "../ui/pen";
 import { getInProgress, recordSentence, saveInProgress, sentenceBestStars } from "../store";
 import { LineUpGame, type LineUpPlace } from "../sentence/lineup";
 import { SENTENCE_STAGES, sentenceStageById, sentenceText, stoneId, type Sentence } from "../sentence/sentences";
@@ -117,13 +117,15 @@ export function lineUpScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen 
 
   // ---------- taps and drags on cards (Look & Write's rules) ----------
 
-  let held: { id: number; card: HTMLButtonElement; x0: number; y0: number; dragging: boolean; over: HTMLElement | null } | null = null;
+  let held: { id: number; card: HTMLButtonElement; x0: number; y0: number; t0: number; dragging: boolean; over: HTMLElement | null } | null = null;
 
   cardRow.addEventListener("pointerdown", (e) => {
     const card = (e.target as Element).closest<HTMLButtonElement>(".word-card");
-    if (!card || held || isPalmContact(e) || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (!card || isHandContact(e) || (e.pointerType === "mouse" && e.button !== 0)) return;
+    // One finger at a time, but a thumb resting on a card gives way to a new touch.
+    if (held && (held.dragging || !isRestingTouch(held.t0))) return;
     if (game.isLocked) return;
-    held = { id: e.pointerId, card, x0: e.clientX, y0: e.clientY, dragging: false, over: null };
+    held = { id: e.pointerId, card, x0: e.clientX, y0: e.clientY, t0: performance.now(), dragging: false, over: null };
     try {
       card.setPointerCapture(e.pointerId);
     } catch {
