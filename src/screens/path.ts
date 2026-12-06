@@ -4,7 +4,7 @@
 // row of My word stones (the 3 most recently practised words), always open.
 
 import type { Nav, Screen } from "../app";
-import { PATH_SETS, pathSetById, wordSetId } from "../match/sets";
+import { pathSetById, pathSets, wordSetId } from "../match/sets";
 import { unlockAudio } from "../ui/audio";
 import { h, kanaSvg } from "../ui/dom";
 import { getItems, getSettings, matchBestStars } from "../store";
@@ -15,11 +15,29 @@ export type { PathArrival } from "./stone-path";
 /** My word stones shown above the path (decided 2026-11-25). */
 const WORD_STONES = 3;
 
+/**
+ * Each stone's kana: its set's first kana that no earlier stone shows, so no
+ * two stones look alike (Liz, Dec 6: katakana シ led two sets).
+ */
+function stoneFaces(sets: readonly { id: string; kana: readonly string[] }[]): Map<string, string> {
+  const used = new Set<string>();
+  const out = new Map<string, string>();
+  for (const s of sets) {
+    const k = s.kana.find((x) => !used.has(x)) ?? s.kana[0];
+    used.add(k);
+    out.set(s.id, k);
+  }
+  return out;
+}
+
 export function pathScreen(nav: Nav, arrival?: PathArrival): Screen {
+  // With the Katakana setting, the katakana stones follow the hiragana ones.
+  const sets = pathSets(getSettings().katakana);
+  const faces = stoneFaces(sets);
   return stonePath(
     {
-      ids: PATH_SETS.map((s) => s.id),
-      face: (id) => kanaSvg(pathSetById(id)!.kana[0]),
+      ids: sets.map((s) => s.id),
+      face: (id) => kanaSvg(faces.get(id) ?? pathSetById(id)!.kana[0]),
       best: matchBestStars,
       unlockAll: getSettings().unlockPath,
       play: (id) => nav.match(id),

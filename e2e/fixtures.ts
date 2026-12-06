@@ -18,3 +18,25 @@ export const test = base.extend({
 });
 
 export { expect } from "@playwright/test";
+
+/** Merge into the stored settings (IndexedDB), then reload to pick them up. */
+export async function setSettings(page: import("@playwright/test").Page, patch: Record<string, unknown>) {
+  await page.evaluate(async (p) => {
+    const db = await new Promise<IDBDatabase>((res, rej) => {
+      const r = indexedDB.open("hiragana-buddy");
+      r.onupgradeneeded = () => r.result.createObjectStore("data");
+      r.onsuccess = () => res(r.result);
+      r.onerror = rej;
+    });
+    const tx = db.transaction("data", "readwrite");
+    const st = tx.objectStore("data");
+    const cur = await new Promise((r) => {
+      const q = st.get("settings");
+      q.onsuccess = () => r(q.result);
+    });
+    st.put({ ...(cur as object), ...p }, "settings");
+    await new Promise((r) => (tx.oncomplete = r));
+    db.close();
+  }, patch);
+  await page.reload();
+}

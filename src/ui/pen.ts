@@ -48,9 +48,28 @@ const IS_IOS =
   (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
 const palmContactPx = IS_IOS ? PALM_CONTACT_PX_IOS : PALM_CONTACT_PX;
 
-/** A touch this wide is a palm or resting hand, not a fingertip (shared with Listen & Match's tiles). */
+/** A touch this wide is a palm or resting hand, not a fingertip (the writing cell's rule). */
 export const isPalmContact = (e: PointerEvent): boolean =>
   e.pointerType === "touch" && Math.max(e.width || 0, e.height || 0) > palmContactPx;
+
+/**
+ * The tile and card games' much looser rule: only a contact this wide is a
+ * whole hand. Android reports a firmly pressed fingertip at 40 px or more, so
+ * the writing cell's palm size threw away taps at random on Android tiles
+ * (Liz, Dec 2026: "4 to 6 taps, sometimes more"). A stray tap on a tile costs
+ * nothing anyway, where a palm in the writing cell would draw.
+ */
+const HAND_CONTACT_PX = IS_IOS ? 120 : 90;
+export const isHandContact = (e: PointerEvent): boolean =>
+  e.pointerType === "touch" && Math.max(e.width || 0, e.height || 0) > HAND_CONTACT_PX;
+
+/**
+ * Tiles take one finger at a time: of two touches landing together the first
+ * wins. But a touch down this long (ms) without dragging is a thumb resting
+ * on a tile, and gives way to a new touch rather than block every tap.
+ */
+const RESTING_TOUCH_MS = 350;
+export const isRestingTouch = (t0: number): boolean => performance.now() - t0 >= RESTING_TOUCH_MS;
 
 /**
  * A tile press that lifts within this distance (CSS px) of where it landed is a

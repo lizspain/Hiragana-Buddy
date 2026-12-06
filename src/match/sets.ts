@@ -5,14 +5,18 @@
 //    remaining basic kana (decided 2026-11-25; plans/sound-match.md). They are
 //    fixed data, not computed at run time, so a stone never changes under a
 //    child's saved stars.
-//  - My word sets: a saved word's kana, padded with random basic kana.
+//  - Katakana sets (grades 2–3, behind the Katakana setting): the hiragana
+//    stones' kana in katakana, then one stone of look-alikes (シツソン…).
+//  - My word sets: a saved word's kana, padded with random basic kana of the
+//    word's own script.
 
-import { charts } from "../data";
+import { charts, katakanaCharts } from "../data";
+import { hiraToKata, kataToHira } from "../engine/kana";
 import { HARD_PAIRS, HOMOPHONES, TILES_PER_GAME } from "./config";
 
 export interface KanaSet {
   id: string;
-  kind: "class" | "auto" | "word";
+  kind: "class" | "auto" | "katakana" | "word";
   kana: string[];
 }
 
@@ -34,21 +38,42 @@ export const AUTO_SETS: readonly KanaSet[] = [
   { id: "auto-6", kind: "auto", kana: [..."りれろわんあかさ"] },
 ];
 
-/** The stones along the path, in order. */
+/** The hiragana stones along the path, in order. */
 export const PATH_SETS: readonly KanaSet[] = [...CLASS_SETS, ...AUTO_SETS];
+
+/**
+ * Katakana stones, after the hiragana ones: each hiragana stone's kana in
+ * katakana (same sounds, so the same sound rules hold), then the look-alikes
+ * that trip children up in reading: シ/ツ, ソ/ン, ワ/ウ, メ/ヌ. The first
+ * opens once the last hiragana stone has 3 stars (or the path is unlocked).
+ */
+export const KATAKANA_SETS: readonly KanaSet[] = [
+  ...PATH_SETS.map((s, i) => ({ id: `kata-${i + 1}`, kind: "katakana" as const, kana: s.kana.map(hiraToKata) })),
+  { id: "kata-7", kind: "katakana", kana: [..."シツソンワウメヌ"] },
+];
+
+/** Every stone on the path: katakana ones only with the grown-ups' Katakana setting. */
+export const pathSets = (katakana: boolean): readonly KanaSet[] => (katakana ? [...PATH_SETS, ...KATAKANA_SETS] : PATH_SETS);
 
 /** The 46 basic kana (the chart's first page). */
 export const BASIC_KANA: readonly string[] = charts.basic.flat().filter((k): k is string => !!k);
+export const BASIC_KATAKANA: readonly string[] = katakanaCharts.basic.flat().filter((k): k is string => !!k);
 
 const SMALL_OR_MARK = new Set("ゃゅょぁぃぅぇぉゎっー");
-const isFullSize = (k: string) => !SMALL_OR_MARK.has(k);
+const isFullSize = (k: string) => !SMALL_OR_MARK.has(kataToHira(k));
+
+/** Sound rules compare sounds: ア and あ are the same sound. */
+const same = (x: string, y: string) => kataToHira(x) === kataToHira(y);
+const hasSound = (set: ReadonlySet<string>, k: string) => [...set].some((x) => same(x, k));
 
 const pairsIn = (set: ReadonlySet<string>, pairs: readonly (readonly [string, string])[]) =>
-  pairs.filter(([a, b]) => set.has(a) && set.has(b));
+  pairs
+    .filter(([a, b]) => hasSound(set, a) && hasSound(set, b))
+    .map(([a, b]) => [[...set].find((x) => same(x, a))!, [...set].find((x) => same(x, b))!] as const);
 
 /** Whether `k` sounds the same as, or is a hard pair with, any kana in `set`. */
 function clashes(k: string, set: ReadonlySet<string>): boolean {
-  return [...HOMOPHONES, ...HARD_PAIRS].some(([a, b]) => (a === k && set.has(b)) || (b === k && set.has(a)));
+  return [...HOMOPHONES, ...HARD_PAIRS].some(([a, b]) => (same(a, k) && hasSound(set, b)) || (same(b, k) && hasSound(set, a)));
 }
 
 /**
@@ -61,6 +86,7 @@ export function problems(kana: string[], filler: Iterable<string> = []): string[
   const all = new Set(kana);
   if (kana.length !== TILES_PER_GAME) out.push(`has ${kana.length} tiles, not ${TILES_PER_GAME}`);
   if (all.size !== kana.length) out.push("repeats a kana");
+  else if (new Set(kana.map(kataToHira)).size !== kana.length) out.push("has a kana in both scripts (same sound)");
   for (const k of kana) if (!isFullSize(k)) out.push(`${k} is not a full-size kana`);
   for (const [a, b] of pairsIn(all, HOMOPHONES)) out.push(`${a} and ${b} sound the same`);
   const fill = new Set(filler);
@@ -80,12 +106,14 @@ export function wordSet(word: readonly string[], rand: () => number = Math.rando
   const own: string[] = [];
   for (const k of word) {
     if (own.length === TILES_PER_GAME) break;
-    if (!isFullSize(k) || own.includes(k)) continue;
-    if ([...HOMOPHONES].some(([a, b]) => (a === k && own.includes(b)) || (b === k && own.includes(a)))) continue;
+    if (!isFullSize(k) || own.some((o) => same(o, k))) continue; // け and ケ are one sound
+    if ([...HOMOPHONES].some(([a, b]) => (same(a, k) && own.some((o) => same(o, b))) || (same(b, k) && own.some((o) => same(o, a))))) continue;
     own.push(k);
   }
   const set = new Set(own);
-  const pool = BASIC_KANA.filter((k) => !set.has(k));
+  // A katakana word (ネコ) is padded with katakana, a hiragana one with hiragana.
+  const kata = own.filter((k) => k !== kataToHira(k)).length > own.length / 2;
+  const pool = (kata ? BASIC_KATAKANA : BASIC_KANA).filter((k) => !hasSound(set, k));
   const filler: string[] = [];
   while (set.size < TILES_PER_GAME && pool.length) {
     const k = pool.splice(Math.floor(rand() * pool.length), 1)[0];
@@ -96,4 +124,5 @@ export function wordSet(word: readonly string[], rand: () => number = Math.rando
   return { id: wordSetId(word), kind: "word", kana: [...own, ...filler], filler };
 }
 
-export const pathSetById = (id: string): KanaSet | undefined => PATH_SETS.find((s) => s.id === id);
+/** A path stone by id, katakana ones included whatever the setting (a saved game or result may name one). */
+export const pathSetById = (id: string): KanaSet | undefined => pathSets(true).find((s) => s.id === id);

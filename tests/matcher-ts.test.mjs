@@ -12,7 +12,14 @@ import { readFileSync } from "node:fs";
 import { compareStroke, judgeNext, scoreCharacter } from "../src/engine/matcher.ts";
 
 const data = JSON.parse(readFileSync(new URL("../data/kana-strokes.json", import.meta.url), "utf8")).kana;
-const PRACTICE = [...Object.keys(data)].filter((c) => !"ゐゑゔゕゖ".includes(c));
+const HIDDEN = "ゐゑゔゕゖヰヱヴヵヶヷヸヹヺ";
+const isKata = (c) => c >= "ァ" && c <= "ヺ";
+// Hiragana (with ー) and katakana are scored apart, so a weak katakana glyph
+// can't hide behind the hiragana average.
+const SETS = {
+  hiragana: Object.keys(data).filter((c) => !isKata(c) && !HIDDEN.includes(c)),
+  katakana: Object.keys(data).filter((c) => isKata(c) && !HIDDEN.includes(c)),
+};
 
 // Deterministic PRNG so results are repeatable.
 let seed = 12345;
@@ -48,9 +55,9 @@ function childTrace(points, { jitter = 0.006, wobble = 0.03, offset = 0.05, scal
   return out;
 }
 
-function rates(phase, opts) {
+function rates(chars, phase, opts) {
   let good = 0, goodN = 0, rev = 0, revN = 0, wrong = 0, wrongN = 0, scrib = 0, scribN = 0;
-  for (const ch of PRACTICE) {
+  for (const ch of chars) {
     const strokes = data[ch].strokes;
     strokes.forEach((st, i) => {
       for (let r = 0; r < 5; r++) {
@@ -66,10 +73,11 @@ function rates(phase, opts) {
   return { goodAccepted: good / goodN, reversedRejected: rev / revN, wrongStrokeRejected: wrong / wrongN, scribbleRejected: scrib / scribN };
 }
 
+for (const [name, chars] of Object.entries(SETS)) {
 for (const phase of [1, 2]) {
-  test(`phase ${phase}: tolerant of wobble, strict on order and direction`, () => {
-    const r = rates(phase, { offset: 0.04 });
-    console.log(`phase ${phase}`, JSON.stringify(r, (k, v) => (typeof v === "number" ? +v.toFixed(3) : v)));
+  test(`${name} phase ${phase}: tolerant of wobble, strict on order and direction`, () => {
+    const r = rates(chars, phase, { offset: 0.04 });
+    console.log(`${name} phase ${phase}`, JSON.stringify(r, (k, v) => (typeof v === "number" ? +v.toFixed(3) : v)));
     assert.ok(r.goodAccepted >= 0.95, "good traces accepted");
     assert.ok(r.reversedRejected >= 0.9, "reversed strokes rejected");
     assert.ok(r.wrongStrokeRejected >= 0.85, "wrong stroke rejected");
@@ -77,13 +85,14 @@ for (const phase of [1, 2]) {
   });
 }
 
-test("phase 3: forgives placement offset up to ~0.15 of the cell", () => {
-  const r = rates(3, { offset: 0.14 });
-  console.log("phase 3", JSON.stringify(r, (k, v) => (typeof v === "number" ? +v.toFixed(3) : v)));
+test(`${name} phase 3: forgives placement offset up to ~0.15 of the cell`, () => {
+  const r = rates(chars, 3, { offset: 0.14 });
+  console.log(`${name} phase 3`, JSON.stringify(r, (k, v) => (typeof v === "number" ? +v.toFixed(3) : v)));
   assert.ok(r.goodAccepted >= 0.95);
   assert.ok(r.reversedRejected >= 0.9);
   assert.ok(r.scribbleRejected >= 0.99);
 });
+}
 
 test("order mistakes are reported as order, not as a miss", () => {
   const k = data["さ"];
@@ -100,4 +109,26 @@ test("character score: neat > wobbly > misplaced, stars never below 1", () => {
   assert.ok(neat.score > wobbly.score);
   assert.ok(neat.stars === 3);
   assert.ok(wobbly.stars >= 1);
+});
+
+test("katakana: order slip in サ reported as order", () => {
+  const k = data["サ"];
+  const res = judgeNext(childTrace(k.strokes[1].points, { offset: 0.02 }), k, 0, 2);
+  assert.equal(res.kind, "order");
+  assert.equal(res.matchedStroke, 1);
+});
+
+test("katakana: シ and ツ are told apart by the last stroke's direction", () => {
+  // シ's third stroke sweeps up from the bottom left; ツ's comes down from the top right.
+  const shi = data["シ"].strokes[2], tsu = data["ツ"].strokes[2];
+  const neat = { jitter: 0.004, wobble: 0.005, offset: 0, scale: 0 };
+  assert.ok(compareStroke(childTrace(shi.points, neat), shi, 3).pass);
+  assert.ok(!compareStroke(childTrace(tsu.points, neat), shi, 3).pass);
+  assert.ok(!compareStroke(childTrace(shi.points, neat), tsu, 3).pass);
+});
+
+test("katakana: neat ア earns 3 stars", () => {
+  const k = data["ア"];
+  const neat = scoreCharacter(k.strokes.map((s) => childTrace(s.points, { jitter: 0.004, wobble: 0.005, offset: 0, scale: 0 })), k);
+  assert.equal(neat.stars, 3);
 });

@@ -1,0 +1,225 @@
+/* The sentence games (docs/SENTENCE-GAMES.md): Look & Write's layout (picture
+   with its play button, slots, cards below) with word cards instead of kana
+   tiles. A card is its word drawn from the stroke data, one cell per kana.
+   --glyphs and --cards (the stage's widest row) size the kana so the whole
+   sentence fits one line where it can; it wraps where it can't.
+
+   A row of n cards holding G kana is g * (0.88 G + 0.05 n) of kana, plus
+   2 * 0.26g padding and 6px border per card, plus 8px between cards:
+   g * (0.88 G + 0.57 n) + 14n - 8. Solved for g with --room: the screen's
+   width less its side padding (styles.css: 16px, 30px from 600px, 40px from
+   860px), times --fill (1, or 1.7 where a stage's longest sentences take two
+   lines: sizeVars). */
+
+.screen.sentence {
+  --room: calc(100vw - 32px);
+  --g: clamp(
+    18px,
+    min(
+      (var(--room) * var(--fill, 1) - var(--cards, 4) * 14px + 8px) / (var(--glyphs, 8) * 0.88 + var(--cards, 4) * 0.57) - 0.5px,
+      (100dvh - 400px) / 4.2
+    ),
+    54px
+  );
+  --pad-y: calc(var(--g) * 0.22);
+  --pad-x: calc(var(--g) * 0.26);
+}
+
+@media (min-width: 600px) {
+  .screen.sentence {
+    --room: calc(100vw - 60px);
+  }
+}
+
+@media (min-width: 860px) {
+  .screen.sentence {
+    --room: calc(100vw - 80px);
+  }
+}
+
+/* A phone: a long sentence wraps to two rows rather than shrink its kana
+   below finger size (a tall screen has the room). */
+@media (max-width: 560px) {
+  .screen.sentence {
+    --g: clamp(26px, min((100vw - 32px) / (var(--glyphs, 8) * 0.62), (100dvh - 430px) / 5.5), 40px);
+  }
+}
+
+/* A sentence with no picture: the words alone; Find & Fill keeps its
+   say-it-again button where the picture was. */
+.screen.sentence .vocab-look.no-picture .vocab-pictures {
+  display: none;
+}
+
+.screen.sentence .vocab-look.no-picture .vocab-say {
+  position: static;
+}
+
+.screen.sentence .vocab-look {
+  --pic: clamp(110px, min(40vw, 27dvh), 300px);
+}
+
+.sentence-row,
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(var(--g) + 2 * var(--pad-y) + 12px);
+}
+
+/* The sentence (Find & Fill) and the slots (Line Up) come in fixed lines
+   (fixLines in screens/sentence-common.ts): a blank sits on the line its
+   word will have, so filling it never moves a word to another line. */
+.sentence-row {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-self: stretch; /* the lines break on the screen's width, not their own */
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sentence-line {
+  display: flex;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.sentence-line > * {
+  flex-shrink: 0; /* a blank keeps its size; the line breaks were worked out for it */
+}
+
+.sentence-probe {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.choice-row {
+  gap: clamp(12px, 3vw, 24px);
+}
+
+.word-card {
+  --lift: 5px;
+  --edge: var(--card-edge);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--pad-y) var(--pad-x);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 3px solid var(--outline);
+  box-shadow:
+    0 var(--lift) 0 var(--edge),
+    0 calc(var(--lift) + 4px) 0 var(--cast);
+  cursor: pointer;
+  touch-action: none;
+}
+
+.word-card svg.word {
+  height: var(--g);
+  width: calc(var(--g) * (0.88 * var(--len, 1) + 0.05));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* Choice cards and the cards to place: a little bigger, easier to hit. */
+.choice-row .word-card {
+  --pad-y: calc(var(--g) * 0.32);
+  --pad-x: calc(var(--g) * 0.36);
+}
+
+/* The gap (Find & Fill) and the slots (Line Up): all one size while empty
+   (--blank kana wide, whatever word belongs there, so the size never gives the
+   answer away), then fitted to the card that lands. */
+.screen.sentence .vocab-slot.word-gap {
+  width: calc(var(--g) * (0.88 * var(--blank, 2) + 0.05) + 2 * var(--pad-x) + 6px);
+  height: calc(var(--g) + 2 * var(--pad-y) + 6px);
+  border-radius: 14px;
+  border-width: 3px;
+}
+
+.screen.sentence .vocab-slot.word-gap.filled {
+  width: auto;
+  height: auto;
+}
+
+.vocab-slot.word-gap .word-card {
+  pointer-events: none;
+}
+
+/* Being said: one card at a time, or the whole sentence at the end. */
+.word-card.saying,
+.word-gap.saying,
+.sentence-row.saying .word-card {
+  box-shadow:
+    0 0 0 5px rgb(247 215 122 / 85%),
+    0 var(--lift) 0 var(--edge),
+    0 calc(var(--lift) + 4px) 0 var(--cast);
+  transform: translateY(-4px);
+  transition: transform 160ms var(--ease-bounce);
+}
+
+.word-gap.saying {
+  background: #fff8dc;
+  border-color: rgb(101 71 49 / 80%);
+}
+
+.word-card.gone {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.word-card.wiggle {
+  animation: tile-wiggle 420ms ease-in-out;
+}
+
+.word-card.pop {
+  animation: tile-pop 180ms ease-out;
+}
+
+.word-card.glow {
+  outline: 5px solid rgb(243 167 19 / 75%);
+  outline-offset: 4px;
+  animation: tile-glow 1.2s ease-in-out infinite;
+}
+
+.word-card.dragging {
+  position: relative;
+  z-index: 30;
+  transition: none;
+  --lift: 12px;
+  filter: drop-shadow(0 10px 10px rgb(67 43 28 / 25%));
+  cursor: grabbing;
+}
+
+.word-card.sliding-back {
+  transition: transform 280ms var(--ease-bounce);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-card.wiggle,
+  .word-card.pop,
+  .word-card.glow {
+    animation: none;
+  }
+
+  .word-card.saying,
+  .sentence-row.saying .word-card {
+    transform: none;
+  }
+
+  .word-card.sliding-back {
+    transition: none;
+  }
+}

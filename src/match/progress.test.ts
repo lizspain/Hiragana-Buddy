@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { HARD_PAIRS, HOMOPHONES } from "./config";
 import type { TapLog } from "./game";
 import { addMixUps, addResult, bestStars, currentStone, hasPlayed, MAX_RESULTS, mergeProgress, mergeResults, pathState, topMixUps, type MatchResult } from "./progress";
-import { AUTO_SETS, BASIC_KANA, CLASS_SETS, PATH_SETS, problems, wordSet, wordSetId } from "./sets";
+import { AUTO_SETS, BASIC_KANA, BASIC_KATAKANA, CLASS_SETS, KATAKANA_SETS, PATH_SETS, pathSetById, pathSets, problems, wordSet, wordSetId } from "./sets";
+import { kataToHira } from "../engine/kana";
 
 function seeded(seed: number) {
   return () => {
@@ -31,7 +32,54 @@ describe("path sets", () => {
   });
 });
 
+describe("katakana sets", () => {
+  it("follow the hiragana stones only with the Katakana setting", () => {
+    expect(pathSets(false)).toEqual(PATH_SETS);
+    expect(pathSets(true).map((s) => s.id)).toEqual([...PATH_SETS.map((s) => s.id), "kata-1", "kata-2", "kata-3", "kata-4", "kata-5", "kata-6", "kata-7"]);
+    expect(pathSetById("kata-1")!.kana.join("")).toBe("カテクミキツタメ");
+  });
+
+  it("mirror each hiragana stone in katakana, then the look-alikes", () => {
+    PATH_SETS.forEach((s, i) => expect(KATAKANA_SETS[i].kana.map(kataToHira)).toEqual(s.kana));
+    expect(KATAKANA_SETS[6].kana.join("")).toBe("シツソンワウメヌ");
+  });
+
+  it("pass every rule, and the look-alikes bring no hard pair of sounds", () => {
+    for (const s of KATAKANA_SETS.slice(0, 6)) expect(problems(s.kana, s.id === "kata-1" || s.id === "kata-2" ? [] : s.kana), s.id).toEqual([]);
+    expect(problems(KATAKANA_SETS[6].kana, KATAKANA_SETS[6].kana)).toEqual([]);
+  });
+
+  it("cover every basic katakana except ヲ", () => {
+    const covered = new Set(KATAKANA_SETS.flatMap((s) => s.kana));
+    expect(BASIC_KATAKANA).toHaveLength(46);
+    expect(BASIC_KATAKANA.filter((k) => !covered.has(k))).toEqual(["ヲ"]);
+  });
+
+  it("refuse a set with one sound in both scripts", () => {
+    expect(problems([..."あいうえおかきア"])).toEqual(["has a kana in both scripts (same sound)"]);
+  });
+});
+
 describe("My word sets", () => {
+  it("pad a katakana word with katakana that never clashes", () => {
+    for (let seed = 1; seed < 200; seed++) {
+      const s = wordSet([..."ネコ"], seeded(seed));
+      expect(s.kana.slice(0, 2)).toEqual(["ネ", "コ"]);
+      expect(s.filler.every((k) => BASIC_KATAKANA.includes(k)), s.kana.join("")).toBe(true);
+      expect(problems(s.kana, s.filler)).toEqual([]);
+      expect(s.kana).not.toContain("レ"); // ね/れ is a hard pair
+    }
+    const cake = wordSet([..."ケーキ"], seeded(1));
+    expect(cake.kana.slice(0, 2)).toEqual(["ケ", "キ"]);
+    expect(problems(cake.kana, cake.filler)).toEqual([]);
+  });
+
+  it("keep one tile per sound when a word mixes scripts", () => {
+    const s = wordSet([..."えまエマ"], seeded(2));
+    expect(s.kana.slice(0, 2)).toEqual(["え", "ま"]);
+    expect(problems(s.kana, s.filler)).toEqual([]);
+  });
+
   it("start with the word's kana and pad to 8 with filler that never clashes", () => {
     for (let seed = 1; seed < 200; seed++) {
       const s = wordSet([..."えま"], seeded(seed));

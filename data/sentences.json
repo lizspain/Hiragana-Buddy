@@ -1,0 +1,1544 @@
+{
+ "meta": {
+  "source": "Draft by Claude (Dec 2026) for docs/SENTENCE-GAMES.md, from words Look & Write has pictures for and the grammar core of ja-common-words.json. review: true until a teacher or native speaker checks it. Built by scripts/sentences-src.mjs.",
+  "stages": {
+   "1": "N が います / あります (3 cards): います for living things, あります for things",
+   "2": "N は Adj です (4 cards): describing",
+   "3": "N は N を V ます (5 cards): who does what",
+   "4": "When (4–6 cards): きのう / けさ → ました, あした / まいにち → ます; going に a place",
+   "5": "Adj N (4–6 cards): a describing word goes before its noun; place に",
+   "6": "Where で, with whom と, by what で, to where へ, how (はやく, ゆっくり) (4–5 cards); Line Up takes either order",
+   "7": "N の うえ / した / なか / まえ / うしろ に (7 cards): where things are; Line Up takes either order",
+   "8": "Two parts: から (so), the て form (and then); あまり / ぜんぜん + a negative verb; N は N が Adj (4–7 cards)"
+  },
+  "fields": "orders: other word orders Line Up takes as right (same cards); cards: the sentence's words in order (one card each, particles their own card); gap: the card Find & Fill leaves out (never a noun: gapKind is verb, adjective, adverb or particle); choices: the cards offered there, the answer first; picture: a Look & Write picture (public/vocab/), or none (grades 2–3 read the sentence)."
+ },
+ "sentences": [
+  {
+   "id": "s1-01",
+   "stage": "1",
+   "cards": [
+    "ねこ",
+    "が",
+    "います"
+   ],
+   "gap": 2,
+   "gapKind": "verb",
+   "choices": [
+    "います",
+    "あります",
+    "です"
+   ],
+   "picture": "neko.webp",
+   "en": "There is a cat.",
+   "review": true
+  },
+  {
+   "id": "s1-02",
+   "stage": "1",
+   "cards": [
+    "いぬ",
+    "が",
+    "います"
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "が",
+    "を",
+    "で"
+   ],
+   "picture": "inu.webp",
+   "en": "There is a dog.",
+   "review": true
+  },
+  {
+   "id": "s1-03",
+   "stage": "1",
+   "cards": [
+    "とり",
+    "が",
+    "います"
+   ],
+   "gap": 2,
+   "gapKind": "verb",
+   "choices": [
+    "います",
+    "あります",
+    "です"
+   ],
+   "picture": "tori.webp",
+   "en": "There is a bird.",
+   "review": true
+  },
+  {
+   "id": "s1-04",
+   "stage": "1",
+   "cards": [
+    "うさぎ",
+    "が",
+    "います"
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "が",
+    "を",
+    "で"
+   ],
+   "picture": "usagi.webp",
+   "en": "There is a rabbit.",
+   "review": true
+  },
+  {
+   "id": "s1-05",
+   "stage": "1",
+   "cards": [
+    "さかな",
+    "が",
+    "います"
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "が",
+    "を",
+    "で"
+   ],
+   "picture": "sakana.webp",
+   "en": "There is a fish.",
+   "review": true
+  },
+  {
+   "id": "s1-06",
+   "stage": "1",
+   "cards": [
+    "りんご",
+    "が",
+    "あります"
+   ],
+   "gap": 2,
+   "gapKind": "verb",
+   "choices": [
+    "あります",
+    "います",
+    "です"
+   ],
+   "picture": "ringo.webp",
+   "en": "There is an apple.",
+   "review": true
+  },
+  {
+   "id": "s1-07",
+   "stage": "1",
+   "cards": [
+    "かさ",
+    "が",
+    "あります"
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "が",
+    "を",
+    "で"
+   ],
+   "picture": "kasa.webp",
+   "en": "There is an umbrella.",
+   "review": true
+  },
+  {
+   "id": "s1-08",
+   "stage": "1",
+   "cards": [
+    "はこ",
+    "が",
+    "あります"
+   ],
+   "gap": 2,
+   "gapKind": "verb",
+   "choices": [
+    "あります",
+    "います",
+    "です"
+   ],
+   "picture": "hako.webp",
+   "en": "There is a box.",
+   "review": true
+  },
+  {
+   "id": "s2-01",
+   "stage": "2",
+   "cards": [
+    "ぞう",
+    "は",
+    "おおきい",
+    "です"
+   ],
+   "gap": 2,
+   "gapKind": "adjective",
+   "choices": [
+    "おおきい",
+    "ちいさい",
+    "かるい"
+   ],
+   "picture": "zou.webp",
+   "en": "The elephant is big.",
+   "review": true
+  },
+  {
+   "id": "s2-02",
+   "stage": "2",
+   "cards": [
+    "とり",
+    "は",
+    "ちいさい",
+    "です"
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "は",
+    "を",
+    "で"
+   ],
+   "picture": "tori.webp",
+   "en": "The bird is small.",
+   "review": true
+  },
+  {
+   "id": "s2-03",
+   "stage": "2",
+   "cards": [
+    "くま",
+    "は",
+    "おおきい",
+    "です"
+   ],
+   "gap": 3,
+   "gapKind": "verb",
+   "choices": [
+    "です",
+    "います",
+    "あります"
+   ],
+   "picture": "kuma.webp",
+   "en": "The bear is big.",
+   "review": true
+  },
+  {
+   "id": "s2-04",
+   "stage": "2",
+   "cards": [
+    "りんご",
+    "は",
+    "あかい",
+    "です"
+   ],
+   "gap": 2,
+   "gapKind": "adjective",
+   "choices": [
+    "あかい",
+    "あおい",
+    "くろい"
+   ],
+   "picture": "ringo.webp",
+   "en": "The apple is red.",
+   "review": true
+  },
+  {
+   "id": "s2-05",
+   "stage": "2",
+   "cards": [
+    "うみ",
+    "は",
+    "あおい",
+    "です"
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "は",
+    "を",
+    "で"
+   ],
+   "picture": "umi.webp",
+   "en": "The sea is blue.",
+   "review": true
+  },
+  {
+   "id": "s2-06",
+   "stage": "2",
+   "cards": [
+    "いちご",
+    "は",
+    "あかい",
+    "です"
+   ],
+   "gap": 3,
+   "gapKind": "verb",
+   "choices": [
+    "です",
+    "います",
+    "あります"
+   ],
+   "picture": "ichigo.webp",
+   "en": "The strawberry is red.",
+   "review": true
+  },
+  {
+   "id": "s2-07",
+   "stage": "2",
+   "cards": [
+    "かめ",
+    "は",
+    "おそい",
+    "です"
+   ],
+   "gap": 2,
+   "gapKind": "adjective",
+   "choices": [
+    "おそい",
+    "はやい",
+    "あかい"
+   ],
+   "picture": "kame.webp",
+   "en": "The turtle is slow.",
+   "review": true
+  },
+  {
+   "id": "s2-08",
+   "stage": "2",
+   "cards": [
+    "あかちゃん",
+    "は",
+    "ちいさい",
+    "です"
+   ],
+   "gap": 3,
+   "gapKind": "verb",
+   "choices": [
+    "です",
+    "います",
+    "あります"
+   ],
+   "picture": "akachan.webp",
+   "en": "The baby is small.",
+   "review": true
+  },
+  {
+   "id": "s3-01",
+   "stage": "3",
+   "cards": [
+    "ねこ",
+    "は",
+    "さかな",
+    "を",
+    "たべます"
+   ],
+   "gap": 4,
+   "gapKind": "verb",
+   "choices": [
+    "たべます",
+    "のみます",
+    "うたいます"
+   ],
+   "picture": "neko.webp",
+   "en": "The cat eats fish.",
+   "review": true
+  },
+  {
+   "id": "s3-02",
+   "stage": "3",
+   "cards": [
+    "うさぎ",
+    "は",
+    "にんじん",
+    "を",
+    "たべます"
+   ],
+   "gap": 3,
+   "gapKind": "particle",
+   "choices": [
+    "を",
+    "に",
+    "で"
+   ],
+   "picture": "usagi.webp",
+   "en": "The rabbit eats carrots.",
+   "review": true
+  },
+  {
+   "id": "s3-03",
+   "stage": "3",
+   "cards": [
+    "さる",
+    "は",
+    "もも",
+    "を",
+    "たべます"
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "は",
+    "を",
+    "で"
+   ],
+   "picture": "saru.webp",
+   "en": "The monkey eats a peach.",
+   "review": true
+  },
+  {
+   "id": "s3-04",
+   "stage": "3",
+   "cards": [
+    "いぬ",
+    "は",
+    "みず",
+    "を",
+    "のみます"
+   ],
+   "gap": 4,
+   "gapKind": "verb",
+   "choices": [
+    "のみます",
+    "たべます",
+    "うたいます"
+   ],
+   "picture": "inu.webp",
+   "en": "The dog drinks water.",
+   "review": true
+  },
+  {
+   "id": "s3-05",
+   "stage": "3",
+   "cards": [
+    "おかあさん",
+    "は",
+    "うた",
+    "を",
+    "うたいます"
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "は",
+    "を",
+    "で"
+   ],
+   "picture": "okaasan.webp",
+   "en": "Mum sings a song.",
+   "review": true
+  },
+  {
+   "id": "s3-06",
+   "stage": "3",
+   "cards": [
+    "わたし",
+    "は",
+    "ほん",
+    "を",
+    "よみます"
+   ],
+   "gap": 3,
+   "gapKind": "particle",
+   "choices": [
+    "を",
+    "に",
+    "で"
+   ],
+   "en": "I read a book.",
+   "review": true
+  },
+  {
+   "id": "s3-07",
+   "stage": "3",
+   "cards": [
+    "せんせい",
+    "は",
+    "え",
+    "を",
+    "かきます"
+   ],
+   "gap": 4,
+   "gapKind": "verb",
+   "choices": [
+    "かきます",
+    "よみます",
+    "のみます"
+   ],
+   "en": "The teacher draws a picture.",
+   "review": true
+  },
+  {
+   "id": "s3-08",
+   "stage": "3",
+   "cards": [
+    "くま",
+    "は",
+    "さかな",
+    "を",
+    "たべます"
+   ],
+   "gap": 3,
+   "gapKind": "particle",
+   "choices": [
+    "を",
+    "に",
+    "で"
+   ],
+   "picture": "kuma.webp",
+   "en": "The bear eats fish.",
+   "review": true
+  },
+  {
+   "id": "s4-01",
+   "stage": "4",
+   "cards": [
+    "きのう",
+    "は",
+    "りんご",
+    "を",
+    "たべました"
+   ],
+   "gap": 4,
+   "gapKind": "verb",
+   "choices": [
+    "たべました",
+    "たべます",
+    "たべません"
+   ],
+   "picture": "ringo.webp",
+   "en": "Yesterday (I) ate an apple.",
+   "review": true
+  },
+  {
+   "id": "s4-02",
+   "stage": "4",
+   "cards": [
+    "わたし",
+    "は",
+    "きのう",
+    "こうえん",
+    "に",
+    "いきました"
+   ],
+   "orders": [
+    [
+     "きのう",
+     "わたし",
+     "は",
+     "こうえん",
+     "に",
+     "いきました"
+    ]
+   ],
+   "gap": 5,
+   "gapKind": "verb",
+   "choices": [
+    "いきました",
+    "いきます",
+    "いきません"
+   ],
+   "en": "I went to the park yesterday.",
+   "review": true
+  },
+  {
+   "id": "s4-03",
+   "stage": "4",
+   "cards": [
+    "あした",
+    "は",
+    "おべんとう",
+    "を",
+    "たべます"
+   ],
+   "gap": 3,
+   "gapKind": "particle",
+   "choices": [
+    "を",
+    "に",
+    "で"
+   ],
+   "picture": "obentou.webp",
+   "en": "Tomorrow (I) will eat a box lunch.",
+   "review": true
+  },
+  {
+   "id": "s4-04",
+   "stage": "4",
+   "cards": [
+    "けさ",
+    "は",
+    "あさごはん",
+    "を",
+    "たべました"
+   ],
+   "gap": 4,
+   "gapKind": "verb",
+   "choices": [
+    "たべました",
+    "たべます",
+    "たべません"
+   ],
+   "en": "This morning (I) ate breakfast.",
+   "review": true
+  },
+  {
+   "id": "s4-05",
+   "stage": "4",
+   "cards": [
+    "あした",
+    "は",
+    "こま",
+    "を",
+    "まわします"
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "は",
+    "を",
+    "で"
+   ],
+   "picture": "koma.webp",
+   "en": "Tomorrow (I) will spin a top.",
+   "review": true
+  },
+  {
+   "id": "s4-06",
+   "stage": "4",
+   "cards": [
+    "わたし",
+    "は",
+    "まいにち",
+    "がっこう",
+    "に",
+    "いきます"
+   ],
+   "orders": [
+    [
+     "まいにち",
+     "わたし",
+     "は",
+     "がっこう",
+     "に",
+     "いきます"
+    ]
+   ],
+   "gap": 4,
+   "gapKind": "particle",
+   "choices": [
+    "に",
+    "を",
+    "で"
+   ],
+   "en": "I go to school every day.",
+   "review": true
+  },
+  {
+   "id": "s4-07",
+   "stage": "4",
+   "cards": [
+    "あした",
+    "は",
+    "たこ",
+    "を",
+    "あげます"
+   ],
+   "gap": 4,
+   "gapKind": "verb",
+   "choices": [
+    "あげます",
+    "あげました",
+    "あげませんでした"
+   ],
+   "picture": "tako-kite.webp",
+   "en": "Tomorrow (I) will fly a kite.",
+   "review": true
+  },
+  {
+   "id": "s4-08",
+   "stage": "4",
+   "cards": [
+    "きのう",
+    "は",
+    "あめ",
+    "が",
+    "ふりました"
+   ],
+   "gap": 3,
+   "gapKind": "particle",
+   "choices": [
+    "が",
+    "を",
+    "で"
+   ],
+   "picture": "ame.webp",
+   "en": "Yesterday it rained.",
+   "review": true
+  },
+  {
+   "id": "s5-01",
+   "stage": "5",
+   "cards": [
+    "あかい",
+    "りんご",
+    "が",
+    "あります"
+   ],
+   "gap": 0,
+   "gapKind": "adjective",
+   "choices": [
+    "あかい",
+    "あおい",
+    "くろい"
+   ],
+   "picture": "ringo.webp",
+   "en": "There is a red apple.",
+   "review": true
+  },
+  {
+   "id": "s5-02",
+   "stage": "5",
+   "cards": [
+    "おおきい",
+    "ぞう",
+    "が",
+    "います"
+   ],
+   "gap": 0,
+   "gapKind": "adjective",
+   "choices": [
+    "おおきい",
+    "ちいさい",
+    "かるい"
+   ],
+   "picture": "zou.webp",
+   "en": "There is a big elephant.",
+   "review": true
+  },
+  {
+   "id": "s5-03",
+   "stage": "5",
+   "cards": [
+    "うみ",
+    "に",
+    "ちいさい",
+    "たこ",
+    "が",
+    "います"
+   ],
+   "orders": [
+    [
+     "ちいさい",
+     "たこ",
+     "が",
+     "うみ",
+     "に",
+     "います"
+    ]
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "に",
+    "を",
+    "で"
+   ],
+   "picture": "tako-octopus.webp",
+   "en": "There is a small octopus in the sea.",
+   "review": true
+  },
+  {
+   "id": "s5-04",
+   "stage": "5",
+   "cards": [
+    "き",
+    "に",
+    "ちいさい",
+    "とり",
+    "が",
+    "います"
+   ],
+   "orders": [
+    [
+     "ちいさい",
+     "とり",
+     "が",
+     "き",
+     "に",
+     "います"
+    ]
+   ],
+   "gap": 2,
+   "gapKind": "adjective",
+   "choices": [
+    "ちいさい",
+    "おおきい",
+    "ながい"
+   ],
+   "picture": "tori.webp",
+   "en": "There is a small bird in the tree.",
+   "review": true
+  },
+  {
+   "id": "s5-05",
+   "stage": "5",
+   "cards": [
+    "はこ",
+    "に",
+    "まるい",
+    "たま",
+    "が",
+    "あります"
+   ],
+   "orders": [
+    [
+     "まるい",
+     "たま",
+     "が",
+     "はこ",
+     "に",
+     "あります"
+    ]
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "に",
+    "を",
+    "で"
+   ],
+   "picture": "tama.webp",
+   "en": "There is a round ball in the box.",
+   "review": true
+  },
+  {
+   "id": "s5-06",
+   "stage": "5",
+   "cards": [
+    "しろい",
+    "うさぎ",
+    "が",
+    "います"
+   ],
+   "gap": 0,
+   "gapKind": "adjective",
+   "choices": [
+    "しろい",
+    "くろい",
+    "あかい"
+   ],
+   "picture": "usagi.webp",
+   "en": "There is a white rabbit.",
+   "review": true
+  },
+  {
+   "id": "s5-07",
+   "stage": "5",
+   "cards": [
+    "そら",
+    "に",
+    "まるい",
+    "つき",
+    "が",
+    "あります"
+   ],
+   "orders": [
+    [
+     "まるい",
+     "つき",
+     "が",
+     "そら",
+     "に",
+     "あります"
+    ]
+   ],
+   "gap": 4,
+   "gapKind": "particle",
+   "choices": [
+    "が",
+    "を",
+    "で"
+   ],
+   "picture": "tsuki.webp",
+   "en": "There is a round moon in the sky.",
+   "review": true
+  },
+  {
+   "id": "s5-08",
+   "stage": "5",
+   "cards": [
+    "あまい",
+    "いちご",
+    "が",
+    "たくさん",
+    "あります"
+   ],
+   "gap": 3,
+   "gapKind": "adverb",
+   "choices": [
+    "たくさん",
+    "とても",
+    "ゆっくり"
+   ],
+   "picture": "ichigo.webp",
+   "en": "There are lots of sweet strawberries.",
+   "review": true
+  },
+  {
+   "id": "s6-01",
+   "stage": "6",
+   "cards": [
+    "さかな",
+    "は",
+    "うみ",
+    "で",
+    "およぎます"
+   ],
+   "gap": 3,
+   "gapKind": "particle",
+   "choices": [
+    "で",
+    "が",
+    "の"
+   ],
+   "picture": "sakana.webp",
+   "en": "Fish swim in the sea.",
+   "review": true
+  },
+  {
+   "id": "s6-02",
+   "stage": "6",
+   "cards": [
+    "いぬ",
+    "と",
+    "こうえん",
+    "で",
+    "あそびます"
+   ],
+   "orders": [
+    [
+     "こうえん",
+     "で",
+     "いぬ",
+     "と",
+     "あそびます"
+    ]
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "と",
+    "を",
+    "に"
+   ],
+   "picture": "inu.webp",
+   "en": "(I) play in the park with the dog.",
+   "review": true
+  },
+  {
+   "id": "s6-03",
+   "stage": "6",
+   "cards": [
+    "おかあさん",
+    "と",
+    "うた",
+    "を",
+    "うたいます"
+   ],
+   "orders": [
+    [
+     "うた",
+     "を",
+     "おかあさん",
+     "と",
+     "うたいます"
+    ]
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "と",
+    "を",
+    "に"
+   ],
+   "picture": "okaasan.webp",
+   "en": "(I) sing a song with Mum.",
+   "review": true
+  },
+  {
+   "id": "s6-04",
+   "stage": "6",
+   "cards": [
+    "としょかん",
+    "で",
+    "ほん",
+    "を",
+    "よみます"
+   ],
+   "orders": [
+    [
+     "ほん",
+     "を",
+     "としょかん",
+     "で",
+     "よみます"
+    ]
+   ],
+   "gap": 3,
+   "gapKind": "particle",
+   "choices": [
+    "を",
+    "に",
+    "へ"
+   ],
+   "en": "(I) read books at the library.",
+   "review": true
+  },
+  {
+   "id": "s6-05",
+   "stage": "6",
+   "cards": [
+    "でんしゃ",
+    "で",
+    "えき",
+    "に",
+    "いきます"
+   ],
+   "orders": [
+    [
+     "えき",
+     "に",
+     "でんしゃ",
+     "で",
+     "いきます"
+    ]
+   ],
+   "gap": 4,
+   "gapKind": "verb",
+   "choices": [
+    "いきます",
+    "よみます",
+    "たべます"
+   ],
+   "en": "(I) go to the station by train.",
+   "review": true
+  },
+  {
+   "id": "s6-06",
+   "stage": "6",
+   "cards": [
+    "ともだち",
+    "と",
+    "がっこう",
+    "へ",
+    "いきます"
+   ],
+   "orders": [
+    [
+     "がっこう",
+     "へ",
+     "ともだち",
+     "と",
+     "いきます"
+    ]
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "と",
+    "を",
+    "に"
+   ],
+   "en": "(I) go to school with a friend.",
+   "review": true
+  },
+  {
+   "id": "s6-07",
+   "stage": "6",
+   "cards": [
+    "うさぎ",
+    "は",
+    "はやく",
+    "はしります"
+   ],
+   "gap": 2,
+   "gapKind": "adverb",
+   "choices": [
+    "はやく",
+    "とても",
+    "おおきい"
+   ],
+   "picture": "usagi.webp",
+   "en": "The rabbit runs fast.",
+   "review": true
+  },
+  {
+   "id": "s6-08",
+   "stage": "6",
+   "cards": [
+    "かめ",
+    "は",
+    "ゆっくり",
+    "あるきます"
+   ],
+   "gap": 2,
+   "gapKind": "adverb",
+   "choices": [
+    "ゆっくり",
+    "とても",
+    "ちいさい"
+   ],
+   "picture": "kame.webp",
+   "en": "The turtle walks slowly.",
+   "review": true
+  },
+  {
+   "id": "s7-01",
+   "stage": "7",
+   "cards": [
+    "き",
+    "の",
+    "うえ",
+    "に",
+    "とり",
+    "が",
+    "います"
+   ],
+   "orders": [
+    [
+     "とり",
+     "が",
+     "き",
+     "の",
+     "うえ",
+     "に",
+     "います"
+    ]
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "の",
+    "を",
+    "が"
+   ],
+   "picture": "tori.webp",
+   "en": "There is a bird up in the tree.",
+   "review": true
+  },
+  {
+   "id": "s7-02",
+   "stage": "7",
+   "cards": [
+    "はこ",
+    "の",
+    "なか",
+    "に",
+    "ねこ",
+    "が",
+    "います"
+   ],
+   "orders": [
+    [
+     "ねこ",
+     "が",
+     "はこ",
+     "の",
+     "なか",
+     "に",
+     "います"
+    ]
+   ],
+   "gap": 3,
+   "gapKind": "particle",
+   "choices": [
+    "に",
+    "を",
+    "で"
+   ],
+   "picture": "neko.webp",
+   "en": "There is a cat in the box.",
+   "review": true
+  },
+  {
+   "id": "s7-03",
+   "stage": "7",
+   "cards": [
+    "き",
+    "の",
+    "した",
+    "に",
+    "いぬ",
+    "が",
+    "います"
+   ],
+   "orders": [
+    [
+     "いぬ",
+     "が",
+     "き",
+     "の",
+     "した",
+     "に",
+     "います"
+    ]
+   ],
+   "gap": 6,
+   "gapKind": "verb",
+   "choices": [
+    "います",
+    "あります",
+    "です"
+   ],
+   "picture": "inu.webp",
+   "en": "There is a dog under the tree.",
+   "review": true
+  },
+  {
+   "id": "s7-04",
+   "stage": "7",
+   "cards": [
+    "はこ",
+    "の",
+    "なか",
+    "に",
+    "たま",
+    "が",
+    "あります"
+   ],
+   "orders": [
+    [
+     "たま",
+     "が",
+     "はこ",
+     "の",
+     "なか",
+     "に",
+     "あります"
+    ]
+   ],
+   "gap": 6,
+   "gapKind": "verb",
+   "choices": [
+    "あります",
+    "います",
+    "です"
+   ],
+   "picture": "hako.webp",
+   "en": "There is a ball in the box.",
+   "review": true
+  },
+  {
+   "id": "s7-05",
+   "stage": "7",
+   "cards": [
+    "うみ",
+    "の",
+    "なか",
+    "に",
+    "たこ",
+    "が",
+    "います"
+   ],
+   "orders": [
+    [
+     "たこ",
+     "が",
+     "うみ",
+     "の",
+     "なか",
+     "に",
+     "います"
+    ]
+   ],
+   "gap": 1,
+   "gapKind": "particle",
+   "choices": [
+    "の",
+    "を",
+    "が"
+   ],
+   "picture": "tako-octopus.webp",
+   "en": "There is an octopus in the sea.",
+   "review": true
+  },
+  {
+   "id": "s7-06",
+   "stage": "7",
+   "cards": [
+    "き",
+    "の",
+    "まえ",
+    "に",
+    "うま",
+    "が",
+    "います"
+   ],
+   "orders": [
+    [
+     "うま",
+     "が",
+     "き",
+     "の",
+     "まえ",
+     "に",
+     "います"
+    ]
+   ],
+   "gap": 5,
+   "gapKind": "particle",
+   "choices": [
+    "が",
+    "を",
+    "で"
+   ],
+   "picture": "uma.webp",
+   "en": "There is a horse in front of the tree.",
+   "review": true
+  },
+  {
+   "id": "s7-07",
+   "stage": "7",
+   "cards": [
+    "つくえ",
+    "の",
+    "うえ",
+    "に",
+    "りんご",
+    "が",
+    "あります"
+   ],
+   "orders": [
+    [
+     "りんご",
+     "が",
+     "つくえ",
+     "の",
+     "うえ",
+     "に",
+     "あります"
+    ]
+   ],
+   "gap": 3,
+   "gapKind": "particle",
+   "choices": [
+    "に",
+    "を",
+    "で"
+   ],
+   "picture": "ringo.webp",
+   "en": "There is an apple on the desk.",
+   "review": true
+  },
+  {
+   "id": "s7-08",
+   "stage": "7",
+   "cards": [
+    "き",
+    "の",
+    "うしろ",
+    "に",
+    "きつね",
+    "が",
+    "います"
+   ],
+   "orders": [
+    [
+     "きつね",
+     "が",
+     "き",
+     "の",
+     "うしろ",
+     "に",
+     "います"
+    ]
+   ],
+   "gap": 6,
+   "gapKind": "verb",
+   "choices": [
+    "います",
+    "あります",
+    "です"
+   ],
+   "picture": "kitsune.webp",
+   "en": "There is a fox behind the tree.",
+   "review": true
+  },
+  {
+   "id": "s8-01",
+   "stage": "8",
+   "cards": [
+    "あめ",
+    "が",
+    "ふります",
+    "から",
+    "かさ",
+    "を",
+    "もちます"
+   ],
+   "gap": 3,
+   "gapKind": "particle",
+   "choices": [
+    "から",
+    "まで",
+    "を"
+   ],
+   "picture": "kasa.webp",
+   "en": "It's raining, so (I) take an umbrella.",
+   "review": true
+  },
+  {
+   "id": "s8-02",
+   "stage": "8",
+   "cards": [
+    "おなか",
+    "が",
+    "すきました",
+    "から",
+    "おべんとう",
+    "を",
+    "たべます"
+   ],
+   "gap": 6,
+   "gapKind": "verb",
+   "choices": [
+    "たべます",
+    "のみます",
+    "うたいます"
+   ],
+   "picture": "obentou.webp",
+   "en": "(I'm) hungry, so (I) eat my box lunch.",
+   "review": true
+  },
+  {
+   "id": "s8-03",
+   "stage": "8",
+   "cards": [
+    "あさごはん",
+    "を",
+    "たべて",
+    "がっこう",
+    "に",
+    "いきます"
+   ],
+   "gap": 2,
+   "gapKind": "verb",
+   "choices": [
+    "たべて",
+    "たべます",
+    "たべません"
+   ],
+   "en": "(I) eat breakfast and then go to school.",
+   "review": true
+  },
+  {
+   "id": "s8-04",
+   "stage": "8",
+   "cards": [
+    "かめ",
+    "は",
+    "あまり",
+    "はしりません"
+   ],
+   "gap": 3,
+   "gapKind": "verb",
+   "choices": [
+    "はしりません",
+    "はしります",
+    "はしりました"
+   ],
+   "picture": "kame.webp",
+   "en": "The turtle doesn't run much.",
+   "review": true
+  },
+  {
+   "id": "s8-05",
+   "stage": "8",
+   "cards": [
+    "さかな",
+    "は",
+    "ぜんぜん",
+    "あるきません"
+   ],
+   "gap": 3,
+   "gapKind": "verb",
+   "choices": [
+    "あるきません",
+    "あるきます",
+    "あるきました"
+   ],
+   "picture": "sakana.webp",
+   "en": "Fish never walk.",
+   "review": true
+  },
+  {
+   "id": "s8-06",
+   "stage": "8",
+   "cards": [
+    "ねこ",
+    "は",
+    "あまり",
+    "みず",
+    "を",
+    "のみません"
+   ],
+   "gap": 2,
+   "gapKind": "adverb",
+   "choices": [
+    "あまり",
+    "とても",
+    "おおきい"
+   ],
+   "picture": "neko.webp",
+   "en": "Cats don't drink much water.",
+   "review": true
+  },
+  {
+   "id": "s8-07",
+   "stage": "8",
+   "cards": [
+    "ぞう",
+    "は",
+    "はな",
+    "が",
+    "ながい",
+    "です"
+   ],
+   "gap": 3,
+   "gapKind": "particle",
+   "choices": [
+    "が",
+    "を",
+    "で"
+   ],
+   "picture": "zou.webp",
+   "en": "The elephant's trunk is long.",
+   "review": true
+  },
+  {
+   "id": "s8-08",
+   "stage": "8",
+   "cards": [
+    "て",
+    "を",
+    "あらって",
+    "ごはん",
+    "を",
+    "たべます"
+   ],
+   "gap": 2,
+   "gapKind": "verb",
+   "choices": [
+    "あらって",
+    "あらいます",
+    "あらいません"
+   ],
+   "en": "(I) wash (my) hands and then eat.",
+   "review": true
+  }
+ ]
+}

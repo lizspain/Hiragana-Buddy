@@ -138,6 +138,8 @@ test("with sound off, the button shows it and turns sound back on", async ({ pag
   await expect(go.getByLabel("Sound is off")).toBeVisible();
   await go.click();
   await expect(page.getByTestId("path")).toBeVisible();
+  // The save is async: wait for it, or a fast reload can beat it (it did on CI).
+  await expect.poll(async () => ((await readStore(page, "settings")) as { sound?: boolean } | undefined)?.sound).toBe(true);
   await page.goto("/");
   await expect(page.getByTestId("go-listen").getByLabel("Sound is off")).toHaveCount(0);
 });
@@ -181,7 +183,7 @@ test("a finished game is saved on the device, with its mix-ups, and goes into th
   for (let i = 0; i < 3; i++) await page.keyboard.press("Enter"); // the hold gate's keyboard route
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save a backup" }).click()]);
   const backup = JSON.parse(await (await download.createReadStream()).toArray().then((b) => Buffer.concat(b).toString("utf8")));
-  expect(backup.version).toBe(3);
+  expect(backup.version).toBe(4); // 4 added the sentence games
   expect(backup.matchResults).toEqual([expect.objectContaining({ setId: "class-1", stars: 3 })]);
   expect(backup.kanaProgress).toHaveLength(1);
 });
@@ -487,4 +489,22 @@ test("the top bar holds only home; the pebble tray sits under it", async ({ page
   expect(tray.y).toBeGreaterThanOrEqual(homeBtn.y + homeBtn.height + 10 + 8);
   await expect(page.locator(".topbar button")).toHaveCount(1);
   await expect(page.locator(".topbar [data-testid=tray]")).toHaveCount(0);
+});
+
+test("a firm Android fingertip (50 px across) taps a tile; a thumb resting on another doesn't block it", async ({ page }) => {
+  await startGame(page);
+  const k = await ready(page, 0);
+  const other = await wrongTile(page, k);
+  const cdp = await page.context().newCDPSession(page);
+  const o = await centre(page, other);
+  const thumb = { x: o.x, y: o.y, radiusX: 20, radiusY: 20, id: 1 };
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [thumb] });
+  await page.waitForTimeout(600);
+  const c = await centre(page, k);
+  const finger = { x: c.x, y: c.y, radiusX: 25, radiusY: 25, id: 2 };
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [thumb, finger] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); // both lift
+  await expect(tile(page, k)).toHaveClass(/gone/);
+  await page.waitForTimeout(300);
+  await expect(tile(page, other)).not.toHaveClass(/wiggle|gone/);
 });

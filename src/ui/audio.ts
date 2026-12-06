@@ -9,7 +9,7 @@
 // Sounds: tiny synthesised chimes (Web Audio), no files.
 
 import { allOrderLines, LINES, orderLine, PRAISE, soundOf, VOWEL_OF, type Line, type LineId } from "../audio-lines";
-import { groupMorae } from "../engine/kana";
+import { groupMorae, kataToHira } from "../engine/kana";
 import { romajiOf, speakText } from "../data";
 
 let enabled = true;
@@ -158,6 +158,13 @@ let kanaVoice: { files: Record<string, string>; voice?: string; interim: boolean
  */
 let wordClips: Record<string, string> = {};
 
+/**
+ * The sentence games' clips (public/audio/sentences/manifest.json): one per
+ * sentence by id ("s1-01"), one per card word of two or more kana by
+ * "card:<word>" ("card:います"). Same voice as the kana clips for now.
+ */
+let sentenceClips: Record<string, string> = {};
+
 async function loadJson<T>(path: string): Promise<T | null> {
   try {
     const r = await fetch(new URL(path, base));
@@ -169,11 +176,13 @@ async function loadJson<T>(path: string): Promise<T | null> {
 
 /** Load the clip lists (same-origin static files). Missing → speech only. */
 export async function loadVoice(): Promise<void> {
-  const [m, k, w] = await Promise.all([
+  const [m, k, w, s] = await Promise.all([
     loadJson<Manifest>("manifest.json"),
     loadJson<KanaManifest>("kana/manifest.json"),
     loadJson<KanaManifest>("words/manifest.json"),
+    loadJson<KanaManifest>("sentences/manifest.json"),
   ]);
+  if (s) sentenceClips = Object.fromEntries(Object.entries(s).flatMap(([id, file]) => (typeof file === "string" && id !== "voice" ? [[id, `sentences/${file}`]] : [])));
   if (w) wordClips = Object.fromEntries(Object.entries(w).flatMap(([id, file]) => (typeof file === "string" && id !== "voice" ? [[id, `words/${file}`]] : [])));
   if (m) manifest = { ...m, ja: m.ja ?? {}, en: m.en ?? {} };
   if (k) {
@@ -481,14 +490,15 @@ export const line = (id: LineId, interrupt = true) => sayLine(LINES[id], interru
 export const sayOrderSlip = (drawn: number, expected: number) => sayLine(orderLine(drawn, expected));
 
 /** What is said for one kana: its tile name ("ちいさい や" for ゃ), homophones as their twin (を → お). */
-const kanaText = (k: string) => speakText(soundOf(k));
+// Katakana sound the same as hiragana, so they play the hiragana clips (ア → あ).
+const kanaText = (k: string) => speakText(soundOf(kataToHira(k)));
 
 /** The clip file that plays for one kana, if there is one. */
-export const kanaClipFile = (k: string): string | undefined => kanaVoice.files[soundOf(k)] ?? manifest.ja[kanaText(k)];
+export const kanaClipFile = (k: string): string | undefined => kanaVoice.files[soundOf(kataToHira(k))] ?? manifest.ja[kanaText(k)];
 
 /** One kana's sound: the kana voice's clip, else an older clip, else speech. Resolves when it has finished (or was dropped). */
 export function sayKana(k: string, interrupt = true): Promise<void> {
-  const f = kanaVoice.files[soundOf(k)];
+  const f = kanaVoice.files[soundOf(kataToHira(k))];
   if (!f) return sayLine({ text: kanaText(k), lang: "ja" }, interrupt);
   return enqueue(clipJob([f], speechJob(kanaText(k), "ja")), interrupt);
 }
@@ -508,8 +518,9 @@ export function kanaClipBuffer(k: string): Promise<AudioBuffer | null> {
 }
 
 /** A whole word: its own clip, else sounded out from mora clips, else speech. */
-export function sayWord(kana: string[], interrupt = true): Promise<void> {
-  if (!kana.length) return Promise.resolve();
+export function sayWord(written: string[], interrupt = true): Promise<void> {
+  if (!written.length) return Promise.resolve();
+  const kana = written.map(kataToHira); // a katakana word sounds like its hiragana
   if (kana.length === 1) return sayKana(kana[0], interrupt);
   const speech = speechJob(kana.join(""), "ja");
   const whole = manifest.ja[kana.join("")];
@@ -537,6 +548,33 @@ function moraFiles(kana: string[]): { files: (string | null)[]; kanaVoice: boole
   };
   const own = sounded((t) => kanaVoice.files[t]);
   return own.every((f) => f !== "") ? { files: own, kanaVoice: true } : { files: sounded((t) => manifest.ja[t]), kanaVoice: false };
+}
+
+/**
+ * One sentence-game card: a one-kana card is its kana's clip (は and へ as
+ * particles say わ and え, given in `sayAs`); a longer one its own clip, else
+ * sounded out like any word.
+ */
+export function sayCard(word: string, sayAs?: string, interrupt = true): Promise<void> {
+  const kana = [...word];
+  if (kana.length === 1) return sayKana(sayAs ?? word, interrupt);
+  const f = sentenceClips[`card:${word}`];
+  return f ? enqueue(clipJob([f], speechJob(word, "ja")), interrupt) : sayWord(kana, interrupt);
+}
+
+/** A whole sentence: its own clip, else the device's Japanese speech voice. */
+export function saySentence(id: string, text: string, interrupt = true): Promise<void> {
+  const f = sentenceClips[id];
+  const speech = speechJob(text.replace(/ /g, ""), "ja");
+  return enqueue(f ? clipJob([f], speech) : speech, interrupt);
+}
+
+/** Fetch and decode sentence and card clips ahead of time. */
+export function preloadSentences(ids: Iterable<string>, cards: Iterable<string>): void {
+  for (const k of [...ids, ...[...cards].map((c) => `card:${c}`)]) {
+    const f = sentenceClips[k];
+    if (f) void buffer(f);
+  }
 }
 
 /** The file for one Look & Write clip ("tsuki.mp3" → "words/tsuki.mp3"), if it shipped. */

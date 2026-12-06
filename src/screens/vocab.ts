@@ -20,7 +20,7 @@ import { boop, clink, onVoiceTrouble, pop, preloadKana, preloadVocab, sayKana, s
 import { pageBurst } from "../ui/burst";
 import { preloadDance } from "../ui/dance";
 import { h, ICON, iconButton, kanaSvg } from "../ui/dom";
-import { isPalmContact, isTapDistance } from "../ui/pen";
+import { isHandContact, isRestingTouch, isTapDistance } from "../ui/pen";
 import { getInProgress, getSettings, recordVocab, saveInProgress, saveSettings, vocabBestStars } from "../store";
 import { VocabGame, type PlaceResult } from "../vocab/game";
 import { setKana, stageById, VOCAB_STAGES, VOCAB_WORDS, type VocabSense, type VocabStage, type VocabWord } from "../vocab/stages";
@@ -203,8 +203,8 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
 
   // ---------- taps and drags on tiles ----------
   //
-  // One finger at a time: while one is down every other contact is ignored,
-  // and a palm-sized contact never counts. Released without moving: a tap,
+  // One finger at a time (a resting one gives way to a new touch); a
+  // whole-hand contact never counts. Released without moving: a tap,
   // Lifted within TAP_SLOP_PX of where it landed, and not over a slot: a tap,
   // wherever the finger wandered (a wobbly tap is still a tap). Moved past
   // DRAG_PX the tile follows the finger; released over a slot (generously),
@@ -213,13 +213,15 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
   // only when let go right over the slot; short of it, it just slides home.
   // pointercancel slides it home too, never counted.
 
-  let held: { id: number; tile: HTMLButtonElement; x0: number; y0: number; dragging: boolean; over: HTMLElement | null } | null = null;
+  let held: { id: number; tile: HTMLButtonElement; x0: number; y0: number; t0: number; dragging: boolean; over: HTMLElement | null } | null = null;
 
   tileRow.addEventListener("pointerdown", (e) => {
     const tile = (e.target as Element).closest<HTMLButtonElement>(".match-tile");
-    if (!tile || held || isPalmContact(e) || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (!tile || isHandContact(e) || (e.pointerType === "mouse" && e.button !== 0)) return;
+    // One finger at a time, but a thumb resting on a tile gives way to a new touch.
+    if (held && (held.dragging || !isRestingTouch(held.t0))) return;
     if (game.isLocked) return; // touches during a lock are ignored, not counted
-    held = { id: e.pointerId, tile, x0: e.clientX, y0: e.clientY, dragging: false, over: null };
+    held = { id: e.pointerId, tile, x0: e.clientX, y0: e.clientY, t0: performance.now(), dragging: false, over: null };
     hideHand();
     try {
       tile.setPointerCapture(e.pointerId);

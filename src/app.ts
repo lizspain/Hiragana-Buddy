@@ -12,6 +12,10 @@ import { pathScreen, type PathArrival } from "./screens/path";
 import { vocabScreen } from "./screens/vocab";
 import { vocabPathScreen } from "./screens/vocab-path";
 import { parentScreen } from "./screens/parent";
+import { fillScreen } from "./screens/fill";
+import { lineUpScreen } from "./screens/lineup";
+import { sentencePathScreen } from "./screens/sentence-path";
+import type { SentenceGameKind } from "./sentence/sentences";
 import { writeScreen } from "./screens/write";
 
 export interface Screen {
@@ -50,6 +54,12 @@ export interface Nav {
   vocab(stageId?: string): void;
   /** The Look & Write stage path; `arrival` animates a just-finished game's stars onto its stone. */
   vocabPath(arrival?: PathArrival): void;
+  /** Find & Fill, one game on a stage. */
+  fill(stageId?: string): void;
+  /** Line Up, one game on a stage. */
+  lineUp(stageId?: string): void;
+  /** A sentence game's stage path; `arrival` animates a just-finished game's stars onto its stone. */
+  sentencePath(game: SentenceGameKind, arrival?: PathArrival): void;
 }
 
 let current: Screen | null = null;
@@ -87,4 +97,7 @@ export const nav: Nav = {
   path: (arrival) => show(pathScreen(nav, arrival), "path"),
   vocab: (stageId) => show(vocabScreen(nav, stageId), "vocab"),
   vocabPath: (arrival) => show(vocabPathScreen(nav, arrival), "vocab-path"),
+  fill: (stageId) => show(fillScreen(nav, stageId), "fill"),
+  lineUp: (stageId) => show(lineUpScreen(nav, stageId), "lineup"),
+  sentencePath: (game, arrival) => show(sentencePathScreen(nav, game, arrival), `${game}-path`),
 };

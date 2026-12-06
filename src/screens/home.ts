@@ -3,6 +3,7 @@ import { setSoundEnabled, unlockAudio } from "../ui/audio";
 import { h, holdButton, html, ICON, kanaSvg, mascot, modal } from "../ui/dom";
 import { getSettings, saveSettings } from "../store";
 import { VOCAB_ICON, VOCAB_NAME } from "../vocab/config";
+import { SENTENCE_GAMES, type SentenceGameKind } from "../sentence/sentences";
 
 export function homeScreen(nav: Nav): Screen {
   const el = h(
@@ -55,6 +56,8 @@ export function homeScreen(nav: Nav): Screen {
       ),
       listenButton(nav),
       vocabButton(nav),
+      // Grades 2–3, behind their own grown-ups' switch (Liz, Dec 5).
+      ...(getSettings().sentenceGames ? [sentenceButton(nav, "fill"), sentenceButton(nav, "lineup")] : []),
     ),
   );
 
@@ -106,6 +109,23 @@ function vocabButton(nav: Nav): HTMLButtonElement {
     },
     h("span", { class: "big-icon picture" }, h("img", { src: VOCAB_ICON, alt: "", draggable: "false" })),
     h("span", { class: "big-label" }, VOCAB_NAME.en),
+  );
+}
+
+/** A sentence game: opens its stage path. */
+function sentenceButton(nav: Nav, game: SentenceGameKind): HTMLButtonElement {
+  return h(
+    "button",
+    {
+      class: `big-btn sentence ${game}`,
+      "data-testid": `go-${game}`,
+      onclick: () => {
+        unlockAudio();
+        nav.sentencePath(game);
+      },
+    },
+    html(`<span class="big-icon">${game === "fill" ? ICON.fillCards : ICON.lineCards}</span>`),
+    h("span", { class: "big-label" }, SENTENCE_GAMES[game].name),
   );
 }
 

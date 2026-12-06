@@ -41,10 +41,12 @@ export function parentScreen(nav: Nav): Screen {
         toggle("sound", "Sound and voice", "Chimes and spoken prompts. Turn off for classrooms."),
         toggle("skipPhase1WhenMastered", "Skip “watch” for known letters", "After a 3-star letter, start it at the tracing step."),
         toggle("expandLongVowel", "Spell ー as a vowel", "じぇーむず becomes じぇえむず for new words."),
+        toggle("katakana", "Katakana", "Adds a ひらがな / カタカナ switch to the letter chart and the word screen."),
         voiceStatus(),
       ),
       matchCard(),
       vocabCard(),
+      sentenceCard(),
       h("section", { class: "card" }, h("h3", null, "Practice history"), items.length ? historyList(items) : h("p", null, "Nothing practised yet.")),
       ...weakest(items),
       h(
@@ -67,6 +69,7 @@ export function parentScreen(nav: Nav): Screen {
         h("p", null, "Stroke order data: KanjiVG, © Ulrich Apel, CC BY-SA 3.0."),
         letterSoundsCredit(),
         h("p", null, "Romaji conversion: WanaKana (MIT)."),
+        h("p", { "data-testid": "word-list-credit" }, "Word list: JMdict (EDRDG) and FrequencyWords (Hermit Dave, from OpenSubtitles), CC BY-SA 4.0."),
         h("p", null, "Fonts: Nunito and Klee One, SIL Open Font License 1.1."),
         voiceCredit() ? h("p", null, voiceCredit()!) : null,
         h("p", null, "Name spellings are a seed list; check them with a Japanese speaker."),
@@ -81,6 +84,18 @@ export function parentScreen(nav: Nav): Screen {
       { class: "card", "data-testid": "vocab-card" },
       h("h3", null, VOCAB_NAME.en),
       toggle("vocabUnlockPath", "Unlock whole path", "Open every stage now, for a child who is stuck or already knows these words. Turning it off closes stages not yet earned; stars are kept."),
+    );
+  }
+
+  /** The sentence games (grades 2–3): on the home screen only when turned on. */
+  function sentenceCard() {
+    return h(
+      "section",
+      { class: "card", "data-testid": "sentence-card" },
+      h("h3", null, "Sentence games"),
+      toggle("sentenceGames", "Find & Fill and Line Up", "Two sentence games for grades 2–3 on the home screen. Cards show kana; every card is said when tapped."),
+      toggle("sentenceUnlockPath", "Unlock whole path", "Open every stage of both games now. Turning it off closes stages not yet earned; stars are kept."),
+      h("p", null, "The sentences are a first draft, waiting for a teacher's check."),
     );
   }
 
