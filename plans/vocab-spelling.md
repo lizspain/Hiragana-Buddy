@@ -140,3 +140,12 @@ the engine got backwards for standard Tokyo pitch: かみ (it said "god"), み�
 - Orange (Dec 5): おれんじ joins Colours as its 9th word, spelled as on the
   teacher's worksheet; ちゃいろ stays. It comes last in the list so the other
   splats keep their shapes (each splat's seed is its place in the list).
+- Golden stones and 2-star unlocks (Dec 6, Liz; spec "Golden stones"):
+  every stone path opens the next stone at 2 stars (`UNLOCK_STARS`). Each
+  Look & Write stage has a golden stone at its right, out at 3 stars
+  (`GOLD_OPENS_AT`), with id `gold:<stage>` for its results and saved game.
+  It plays with no spoken prompt, no play button and no word after a wrong
+  tile; the finished word is said as the confirmation. 3 stars on it
+  (`WREATH_STARS`) win a wreath of leaves, drawn in code (`WREATH` in
+  stone-path.ts). The trail moves left on this path to make room for them
+  on a phone.

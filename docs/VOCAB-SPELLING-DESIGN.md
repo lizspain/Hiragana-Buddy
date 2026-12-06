@@ -177,7 +177,7 @@ Each stone shows the picture of the stage's first word (the hand for 1A) and the
 
 - Stage 1A is open from the start.
 
-- A stage opens when the stage before it reaches 3 stars. Stages behind the mascot stay open for replay.
+- A stage opens when the stage before it reaches 2 stars. Stages behind the mascot stay open for replay. *(Liz, Dec 6 2026: 2 stars, in every game with a stone path; it was 3.)*
 
 - A stage that isn't open isn't shown: the path ends at the last open stone, and the next stone appears when it opens. *(Changed Nov 2026.)*
 
@@ -193,9 +193,27 @@ Each stone shows the picture of the stage's first word (the hand for 1A) and the
 
 - **End of game:** the same results sequence as Listen & Match. The full tray is cheered first, the gold pebbles count up into stars, and two picture buttons offer play again or go on along the path.
 
-- **On the path:** new best stars fly onto the stone. When a stage first reaches 3 stars, the next stone appears on the path and the mascot hops onto it.
+- **On the path:** new best stars fly onto the stone. When a stage first reaches 2 stars, the next stone appears on the path and the mascot hops onto it. When it first reaches 3 stars, its golden stone appears beside it.
+
+- **Golden stone at 3 stars:** a wreath of leaves grows round it.
 
 The game never uses streaks, daily rewards, countdowns, coins, shops or surprise prizes.
+
+### Golden stones
+
+*(Liz, Dec 6 2026.)* Each stage has a golden stone at the right of its stone on the path: the same words, spelled from memory.
+
+- **When it appears:** once its stage has a best of 3 stars, or when the parent switch Unlock whole path is on. Until then it isn't shown.
+
+- **How it plays:** the same game with no spoken prompt. The picture arrives and the child spells the word they remember. There is no play button, tapping the picture says nothing, and a wrong tile doesn't say the word again. Tiles still say their sounds as they land.
+
+- **The confirmation:** a finished word says its letters, then the word, as in every game. Here the word is the reward for remembering it.
+
+- **Stars:** counted as for its stage, and kept apart from the stage's own (its stone id is `gold:` plus the stage id, as in `gold:1A`). Its game is saved part way under the same id.
+
+- **Mastery:** 3 stars on a golden stone win it a wreath of leaves, which grows round it when the child comes back to the path. The wreath stays.
+
+- **On the path:** golden stones sit off the main path. The mascot never stands on one, and they don't open other stones.
 
 ## Audio and pictures
 
@@ -283,7 +301,7 @@ VocabResult { profileId, stageId, playedAt, cleanWords: 0..8, stars: 1..3 }
 
 - Drag uses the writing game's touch rules: one active pointer, palm rejection, and pointercancel returns the tile without a wrong-tile count.
 
-- A stage is unlocked when the stage before it has a best result of 3 stars, or the parent switch is on.
+- A stage is unlocked when the stage before it has a best result of 2 stars, or the parent switch is on. Its golden stone is out when the stage itself has 3 stars.
 
 ### Testing
 
@@ -319,7 +337,7 @@ Four theme stages extend the game beyond the class lists: Colours, Shapes, Anima
 
 - The four stones follow 2B along the path, one after another like the class stones: Colours, Shapes, Animals, then Numbers. *(Numbers added Dec 2026.)* *(Liz, Nov 2026: separate stones along the path, not side by side on a branch.)*
 
-- They open when stage 2B first reaches 3 stars. The theme stones open together and can be played in any order, because they don't build on each other.
+- They open when stage 2B first reaches 2 stars. The theme stones open together and can be played in any order, because they don't build on each other.
 
 - The parent switch Unlock whole path opens them too.
 
@@ -415,7 +433,7 @@ Five more stages come from the class's weekly "What are we learning" newsletters
 
 ### Where they sit
 
-- The five stages continue the main path after stage 2B, in the order below. Each opens when the stage before it reaches 3 stars, and the parent switch Unlock whole path opens them too. *(Dec 2026: on the path they come after the four theme stones, so 2B's 3 stars open Colours to Numbers and Body together.)*
+- The five stages continue the main path after stage 2B, in the order below. Each opens when the stage before it reaches 2 stars, and the parent switch Unlock whole path opens them too. *(Dec 2026: on the path they come after the four theme stones, so 2B's 2 stars open Colours to Numbers and Body together.)*
 
 - Every word in a stage plays in each game, so stages have 8 to 10 words, like the Numbers stage.
 
@@ -533,7 +551,7 @@ Five more stages come from the class's weekly "What are we learning" newsletters
 
 - [ ] Should words a child has spelled cleanly be collected somewhere they can look at, such as a picture shelf? This could wait for a later version.
 
-**Decided 2026-11-27:** the prompt is the picture plus the spoken word. Tiles are one per letter plus one extra tile from the set, never a kana in the word. Taps fill the leftmost slot, and drags are accepted in any correct slot. はし shows both pictures and plays both readings. A game is 8 words, and each set is two stages in worksheet order. Stars count words spelled with no wrong tile. The game has its own home button and path, independent of Listen & Match, and a stage opens at 3 stars. Three wrong tiles on a word make the next tile glow. A finished word plays its sounds, then the word, then the bounce and a spray of stars. We draw the pictures ourselves.
+**Decided 2026-11-27:** the prompt is the picture plus the spoken word. Tiles are one per letter plus one extra tile from the set, never a kana in the word. Taps fill the leftmost slot, and drags are accepted in any correct slot. はし shows both pictures and plays both readings. A game is 8 words, and each set is two stages in worksheet order. Stars count words spelled with no wrong tile. The game has its own home button and path, independent of Listen & Match, and a stage opens at 3 stars (2 from Dec 6 2026). Three wrong tiles on a word make the next tile glow. A finished word plays its sounds, then the word, then the bounce and a spray of stars. We draw the pictures ourselves.
 
 **Risks**
 
