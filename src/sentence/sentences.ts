@@ -9,14 +9,19 @@ export interface Sentence {
   stage: string;
   /** The sentence's words in order: one card each, particles their own card. */
   cards: string[];
+  /** Other word orders that are just as right (Line Up takes any): the same cards. */
+  orders?: string[][];
   /** Find & Fill: the card left out. */
   gap: number;
   /** What the missing word is: never a noun (Liz, Dec 5: grades 2–3 need the rest most). */
   gapKind: "verb" | "adjective" | "adverb" | "particle";
   /** Find & Fill: the cards offered in the gap, the answer first. */
   choices: string[];
-  /** A Look & Write picture, in public/vocab/. */
-  picture: string;
+  /**
+   * A Look & Write picture, in public/vocab/, or none: grades 2–3 read the
+   * sentence, so a picture is a help, not a must (Liz, Dec 6).
+   */
+  picture?: string;
   /** For grown-ups only. */
   en: string;
   review?: boolean;
@@ -41,8 +46,14 @@ export const SENTENCE_STAGES: readonly SentenceStage[] = Object.entries(data.met
 
 export const sentenceStageById = (id: string): SentenceStage | undefined => SENTENCE_STAGES.find((s) => s.id === id);
 
-/** The sentence as one line, with the spaces the cards show (ねこ が います。). */
-export const sentenceText = (s: Sentence): string => `${s.cards.join(" ")}。`;
+/** Every right word order: the sentence's own first, then its `orders`. */
+export const rightOrders = (s: Sentence): string[][] => [s.cards, ...(s.orders ?? [])];
+
+/** The sentence as one line, with the spaces the cards show (ねこ が います。); `order` picks another right order. */
+export const sentenceText = (s: Sentence, order = 0): string => `${rightOrders(s)[order].join(" ")}。`;
+
+/** The clip id for a right order: the sentence's own id, then `s5-03~1` for its first other order. */
+export const orderClipId = (s: Sentence, order = 0): string => (order ? `${s.id}~${order}` : s.id);
 
 /**
  * What a one-kana card is said as: は and へ as particles say "wa" and "e"

@@ -9,7 +9,14 @@ import { PARTICLE_SOUND, type Sentence } from "../sentence/sentences";
 export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const UNDER_TEST = typeof navigator !== "undefined" && navigator.webdriver;
 
-export const sentencePicture = (s: Sentence) => `vocab/${s.picture}`;
+/** The sentence's picture, if it has one. */
+export const sentencePicture = (s: Sentence): string | null => (s.picture ? `vocab/${s.picture}` : null);
+
+/** A pebble: the sentence's picture on it, or a plain stone. */
+const pebbleFace = (s: Sentence) => {
+  const src = sentencePicture(s);
+  return src ? [h("img", { src, alt: "" })] : [];
+};
 
 /** A card as it reads: is a one-kana particle card (は) said "wa"? Only when it is one. */
 export const sayWordCard = (word: string, interrupt = true) => sayCard(word, PARTICLE_SOUND[word], interrupt);
@@ -31,6 +38,9 @@ export const cardFace = (word: string) => wordSvg(word, "word");
  */
 export const BLANK_KANA = 2;
 
+/** The widest row (kana, blanks counted at BLANK_KANA) a tablet shows on one line. */
+const ONE_LINE_KANA = 16;
+
 /** An empty blank, the same for every word. */
 export const blankSlot = (attrs: Record<string, string>) => h("span", { class: "vocab-slot word-gap", ...attrs });
 
@@ -41,7 +51,11 @@ export const blankSlot = (attrs: Record<string, string>) => h("span", { class: "
 export function sizeVars(sentences: readonly Sentence[]): string {
   const glyphs = Math.max(...sentences.map((s) => s.cards.reduce((n, w) => n + Math.max([...w].length, BLANK_KANA), 0)));
   const cards = Math.max(...sentences.map((s) => s.cards.length));
-  return `--glyphs:${glyphs};--cards:${cards};--blank:${BLANK_KANA}`;
+  // Past ONE_LINE_KANA, one line would shrink the kana below a child's size on
+  // a tablet: size for two lines instead (a little under twice the room, as
+  // breaks never fall exactly at the edge).
+  const fill = glyphs > ONE_LINE_KANA ? 1.7 : 1;
+  return `--glyphs:${glyphs};--cards:${cards};--blank:${BLANK_KANA};--fill:${fill}`;
 }
 
 /** The picture (tap to hear it again) with the speaker badge at its lower right. */
@@ -57,7 +71,10 @@ export function lookArea() {
   const look = h("div", { class: "vocab-look" }, pictures, speaker);
   const show = (s: Sentence) => {
     pictures.classList.remove("bounce");
-    pictures.replaceChildren(h("span", { class: "vocab-picture arrive" }, h("img", { src: sentencePicture(s), alt: "", draggable: "false" })));
+    const src = sentencePicture(s);
+    // No picture: the words alone, with the say-it-again button where the picture was.
+    look.classList.toggle("no-picture", !src);
+    pictures.replaceChildren(...(src ? [h("span", { class: "vocab-picture arrive" }, h("img", { src, alt: "", draggable: "false" }))] : []));
   };
   return { look, speaker, pictures, soundHint, show };
 }
@@ -67,7 +84,7 @@ export function pebbleTray(n: number) {
   const slots = Array.from({ length: n }, (_, i) => h("span", { class: "slot", style: `--i:${i}` }));
   const tray = h("div", { class: "match-tray", style: `--count:${n}`, "data-testid": "tray", role: "img", "aria-label": "Pebble tray" }, slots);
   const set = (i: number, s: Sentence, clean: boolean) => {
-    slots[i].replaceChildren(h("span", { class: clean ? "pebble gold" : "pebble" }, h("img", { src: sentencePicture(s), alt: "" })));
+    slots[i].replaceChildren(h("span", { class: clean ? "pebble gold" : "pebble" }, ...pebbleFace(s)));
     slots[i].classList.add("filled");
     slots[i].dataset.clean = String(clean);
   };
@@ -79,7 +96,7 @@ export async function flyPebble(from: Element | null, slot: HTMLElement, s: Sent
   const a = from?.getBoundingClientRect();
   if (reducedMotion() || !a?.width) return put();
   const to = slot.getBoundingClientRect();
-  const fly = h("span", { class: clean ? "pebble gold" : "pebble", "aria-hidden": "true" }, h("img", { src: sentencePicture(s), alt: "" }));
+  const fly = h("span", { class: clean ? "pebble gold" : "pebble", "aria-hidden": "true" }, ...pebbleFace(s));
   Object.assign(fly.style, { position: "fixed", zIndex: "40", left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` });
   document.body.appendChild(fly);
   cleanups.push(() => fly.remove());
@@ -125,9 +142,9 @@ export function flipFrom(el: HTMLElement, from: DOMRect) {
  * down. Breaks are worked out again only when the row's width changes.
  *
  * `items` are the row's children in order, with the word each one shows or
- * will show. Returns a cleanup.
+ * will show (or every word it might: the widest sets its room). Returns a cleanup.
  */
-export function fixLines(row: HTMLElement, items: readonly { el: HTMLElement; word: string }[]): () => void {
+export function fixLines(row: HTMLElement, items: readonly { el: HTMLElement; word: string | readonly string[] }[]): () => void {
   let lastWidth = -1;
   const lay = () => {
     const width = row.clientWidth;
@@ -136,12 +153,13 @@ export function fixLines(row: HTMLElement, items: readonly { el: HTMLElement; wo
     // Measure each card and one empty blank, unseen, with the row's own sizes.
     const probe = h("div", { class: "sentence-line sentence-probe", "aria-hidden": "true" });
     const blank = blankSlot({});
-    const cards = items.map((it) => h("span", { class: "word-card" }, cardFace(it.word)));
-    probe.append(blank, ...cards);
+    const words = items.map((it) => [...new Set(typeof it.word === "string" ? [it.word] : it.word)]);
+    const cards = words.map((ws) => ws.map((w) => h("span", { class: "word-card" }, cardFace(w))));
+    probe.append(blank, ...cards.flat());
     row.append(probe);
     const gap = parseFloat(getComputedStyle(probe).columnGap) || 0;
     const blankW = blank.getBoundingClientRect().width;
-    const room = cards.map((c) => Math.max(c.getBoundingClientRect().width, blankW));
+    const room = cards.map((cs) => Math.max(blankW, ...cs.map((c) => c.getBoundingClientRect().width)));
     probe.remove();
 
     const lines: HTMLElement[][] = [];

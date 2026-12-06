@@ -25,7 +25,7 @@ import { h, ICON, iconButton } from "../ui/dom";
 import { isHandContact, isRestingTouch, isTapDistance } from "../ui/pen";
 import { getInProgress, recordSentence, saveInProgress, sentenceBestStars } from "../store";
 import { LineUpGame, type LineUpPlace } from "../sentence/lineup";
-import { SENTENCE_STAGES, sentenceStageById, sentenceText, stoneId, type Sentence } from "../sentence/sentences";
+import { orderClipId, rightOrders, SENTENCE_STAGES, sentenceStageById, sentenceText, stoneId, type Sentence } from "../sentence/sentences";
 import { blankSlot, cardFace, fixLines, flipFrom, flyPebble, logSaid, lookArea, pebbleTray, reducedMotion, restart, sayWordCard, sizeVars, UNDER_TEST } from "./sentence-common";
 
 /** A press that moves this far (px) picks the card up to follow the finger. */
@@ -92,7 +92,8 @@ export function lineUpScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen 
     slotEls = s.cards.map((w, i) => blankSlot({ "data-slot": String(i), ...(UNDER_TEST ? { "data-word": w } : {}) }));
     slotRow.replaceChildren(...slotEls);
     unfix();
-    unfix = fixLines(slotRow, slotEls.map((el, i) => ({ el, word: s.cards[i] })));
+    // A slot is as wide as the widest word any right order puts there.
+    unfix = fixLines(slotRow, slotEls.map((el, i) => ({ el, word: rightOrders(s).map((o) => o[i]) })));
     cardEls = new Map();
     cardRow.replaceChildren(
       ...game.cards.map((c) => {
@@ -272,19 +273,20 @@ export function lineUpScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen 
     const clean = game.wrongCards[i] === 0;
     setState("finish");
     speaker.classList.remove("talking");
-    await sayWordCard(s.cards[s.cards.length - 1]);
+    const built = game.builtOrder; // the right order the child chose
+    await sayWordCard(rightOrders(s)[built].at(-1)!);
     await wait(250);
     if (!alive || my !== seq) return;
     slotRow.classList.add("saying");
-    logSaid(s.id);
-    await saySentence(s.id, sentenceText(s));
+    logSaid(orderClipId(s, built));
+    await saySentence(orderClipId(s, built), sentenceText(s, built));
     slotRow.classList.remove("saying");
     if (!alive || my !== seq) return;
     restart(pictures, "bounce");
     if (reducedMotion()) restart(pictures, "glow-fade");
     else cleanups.push(pageBurst(pictures, 1100));
     twinkle();
-    await flyPebble(pictures.firstElementChild, pebbles.slots[i], s, clean, cleanups, () => {
+    await flyPebble(pictures.firstElementChild ?? slotRow, pebbles.slots[i], s, clean, cleanups, () => {
       pebbles.set(i, s, clean);
       clink(clean);
     });

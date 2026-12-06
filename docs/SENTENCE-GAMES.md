@@ -46,18 +46,26 @@ out a noun. The missing word is a verb, adjective, adverb or particle
 (Japanese has no articles; particles do that work), since that is what
 grades 2–3 need most.
 
-| Stage | Pattern | Find & Fill's missing word | Examples |
-| --- | --- | --- | --- |
-| 1 | N が います / あります | verb: います or あります (living or not) | ねこ が います。 りんご が あります。 |
-| 2 | N は Adj です | adjective | ぞう は おおきい です。 りんご は あかい です。 |
-| 3 | N を V ます | verb | りんご を たべます。 みず を のみます。 |
-| 4 | N が すき / きらい です | particle が | いぬ が すき です。 |
-| 5 | Place に N が います | particle に | うみ に さかな が います。 |
-| 6 | Questions | particle は | これ は なん です か。 |
-| 7 | Adverbs | adverb: とても, たくさん, ゆっくり, はやく | ぞう は とても おおきい です。 かめ は ゆっくり あるきます。 |
+**Decided (Liz, Dec 6):** the first draft was too simple (a beginner earned
+gold first try on three-card sentences). Stages 1–2 stay short; from stage
+3 each stage adds a piece of Japanese sentence structure, up to 7 cards.
 
-8 sentences per stage, 56 in all. Missing words: 16 verbs, 8 adjectives,
-8 adverbs, 24 particles, no nouns.
+| Stage | Cards | Pattern | Find & Fill's missing word | Examples |
+| --- | --- | --- | --- | --- |
+| 1 | 3 | N が います / あります | verb: います or あります (living or not) | ねこ が います。 |
+| 2 | 4 | N は Adj です | adjective | ぞう は おおきい です。 |
+| 3 | 5 | Who does what: N は N を V | verb or を | ねこ は さかな を たべます。 |
+| 4 | 5 | When: きのう → ました, あした → ます | verb (its tense) | きのう は りんご を たべました。 |
+| 5 | 4–6 | A describing word before its noun; place に | adjective, に, が, たくさん | うみ に ちいさい たこ が います。 |
+| 6 | 4–5 | Where で, with whom と, how | で, と, はやく, ゆっくり | いぬ と こうえん で あそびます。 |
+| 7 | 7 | N の うえ / した / なか / まえ / うしろ に | の, に, が, います / あります | き の うえ に とり が います。 |
+| 8 | 4–7 | Two parts with から; あまり / ぜんぜん + a negative; N は N が Adj | から, を, verb, あまり, が, adjective | あめ が ふります から かさ を もちます。 ぞう は はな が ながい です。 |
+
+8 sentences per stage, 64 in all; no missing word is a noun. Where a
+sentence has more than one right word order (the place phrase or the thing
+first: き の うえ に とり が います / とり が き の うえ に います), its other
+orders are listed and **Line Up takes any of them**, then says the sentence
+as the child built it. Each order has its own clip.
 
 **Decided:** both. Claude drafts ~50 sentences on these six stages into a
 review sheet so the games can be built now; a teacher or native speaker
@@ -124,6 +132,10 @@ worksheets) replace or join them as Liz sends them.
   recording replaces it later (`docs/RECORDING.md`). Sentence pitch is
   harder for an engine, so the clips get checked by ear.
 
+**Sizing.** Every empty blank is two kana wide; a stage whose widest row
+is over 16 kana is sized for two lines on a tablet rather than one line of
+small kana (`sizeVars`).
+
 ## Data
 
 `data/sentences.json`, one entry per sentence:
@@ -134,7 +146,7 @@ worksheets) replace or join them as Liz sends them.
 ```
 
 `gap` and `choices` are for Fill in the word; Build the sentence uses
-`cards` in order. A unit test checks that every card's kana can be drawn
+`cards` in order, or any of `orders` (other right orders, the same cards). A unit test checks that every card's kana can be drawn
 and has a clip, that every picture exists, and that no `choices` list
 contains a second correct answer from a hand-kept list.
 

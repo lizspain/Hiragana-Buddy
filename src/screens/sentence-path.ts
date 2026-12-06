@@ -6,7 +6,7 @@
 import "../vocab/vocab.css";
 import type { Nav, Screen } from "../app";
 import { getSettings, sentenceBestStars } from "../store";
-import { h } from "../ui/dom";
+import { h, ICON } from "../ui/dom";
 import { SENTENCE_GAMES, SENTENCE_STAGES, stoneId, type SentenceGameKind } from "../sentence/sentences";
 import { sentencePicture } from "./sentence-common";
 import { stonePath, type PathArrival } from "./stone-path";
@@ -16,7 +16,13 @@ export function sentencePathScreen(nav: Nav, game: SentenceGameKind, arrival?: P
   return stonePath(
     {
       ids: SENTENCE_STAGES.map((s) => stoneId(game, s.id)),
-      face: (id) => h("img", { class: "stone-picture", src: sentencePicture(stageOf(id).sentences[0]), alt: "", draggable: "false" }),
+      face: (id) => {
+        // The stage's first picture; a stage of words alone shows the game's icon.
+        const src = stageOf(id).sentences.map(sentencePicture).find(Boolean);
+        return src
+          ? h("img", { class: "stone-picture", src, alt: "", draggable: "false" })
+          : h("span", { class: "stone-picture", html: game === "fill" ? ICON.fillCards : ICON.lineCards });
+      },
       best: sentenceBestStars,
       unlockAll: getSettings().sentenceUnlockPath,
       play: (id) => (game === "fill" ? nav.fill(stageOf(id).id) : nav.lineUp(stageOf(id).id)),

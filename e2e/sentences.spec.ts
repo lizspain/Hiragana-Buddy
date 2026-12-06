@@ -57,11 +57,10 @@ test("Find & Fill: the right card every time fills 8 pebbles gold and earns 3 st
 });
 
 test("Find & Fill: a wrong card only wiggles and the sentence is read again; the third makes the right one glow", async ({ page }) => {
-  await openGame(page, "fill", "4", { sentenceUnlockPath: true });
+  await openGame(page, "fill", "3", { sentenceUnlockPath: true });
   const fill = page.getByTestId("fill");
   await awaitTurn(page, "fill", 0);
   const answer = (await fill.getAttribute("data-answer"))!;
-  expect(answer).toBe("が");
   const wrong = page.getByTestId("choices").locator(`.word-card:not([data-word="${answer}"])`);
   for (let n = 0; n < 3; n++) {
     await wrong.nth(n % 2).click();
@@ -112,18 +111,21 @@ test("Line Up: a card in the wrong place slides back and nothing is marked wrong
   await awaitTurn(page, "lineup", 0);
 });
 
-test("Line Up's longest sentences fit the screen: every slot and card is in view", async ({ page }) => {
-  await openGame(page, "lineup", "7", { sentenceUnlockPath: true }); // the longest sentences
-  await awaitTurn(page, "lineup", 0);
-  const vw = page.viewportSize()!;
-  for (const box of [...(await page.locator(".vocab-slot").all()), ...(await page.getByTestId("cards").locator(".word-card").all())]) {
-    const b = (await box.boundingBox())!;
-    expect(b.x).toBeGreaterThanOrEqual(0);
-    expect(b.x + b.width).toBeLessThanOrEqual(vw.width);
-    expect(b.y + b.height).toBeLessThanOrEqual(vw.height);
-    expect(b.height).toBeGreaterThanOrEqual(40); // big enough for a child's finger
-  }
-});
+for (const game of ["lineup", "fill"] as const)
+  for (const stage of ["7", "8"])
+    test(`${game} stage ${stage}'s longest sentences fit the screen: every slot and card is in view`, async ({ page }) => {
+      await openGame(page, game, stage, { sentenceUnlockPath: true }); // seven cards a sentence
+      await awaitTurn(page, game, 0);
+      const vw = page.viewportSize()!;
+      const row = game === "lineup" ? "cards" : "choices";
+      for (const box of [...(await page.locator(".vocab-slot, [data-testid=sentence] .word-card").all()), ...(await page.getByTestId(row).locator(".word-card").all())]) {
+        const b = (await box.boundingBox())!;
+        expect(b.x).toBeGreaterThanOrEqual(0);
+        expect(b.x + b.width).toBeLessThanOrEqual(vw.width);
+        expect(b.y + b.height).toBeLessThanOrEqual(vw.height);
+        expect(b.height).toBeGreaterThanOrEqual(40); // big enough for a child's finger
+      }
+    });
 
 test("Line Up says nothing of the sentence until it is built, and has no say-it-again button", async ({ page }) => {
   await openGame(page, "lineup", "5", { sentenceUnlockPath: true }); // five cards a sentence
@@ -179,15 +181,15 @@ const lineYs = (page: Page, row: string, item: string) =>
   page.getByTestId(row).locator(item).evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)));
 
 test("a blank waits on the line its word will have: filling one never moves a word to another line", async ({ page }) => {
-  // Stage 7's sentences are the longest; on a phone they wrap to two lines.
+  // Stage 7's sentences are seven cards; they wrap on a phone and a tablet.
   await openGame(page, "lineup", "7", { sentenceUnlockPath: true });
   const lineup = page.getByTestId("lineup");
   for (let i = 0; i < 2; i++) {
     await awaitTurn(page, "lineup", i);
     const words = (await lineup.getAttribute("data-sentence"))!.split(" ");
-    // A tablet has room for the whole sentence on one line; a phone wraps it, at most to three.
+    // Seven cards: two lines on a tablet, up to four on a phone.
     const lines = await page.getByTestId("slots").locator(".sentence-line").count();
-    expect(lines).toBeLessThanOrEqual(page.viewportSize()!.width > 560 ? 1 : 3);
+    expect(lines).toBeLessThanOrEqual(page.viewportSize()!.width > 560 ? 2 : 4);
     if (page.viewportSize()!.width <= 560) expect(lines).toBeGreaterThan(1); // so the test sees a wrap
     const before = await lineYs(page, "slots", ".vocab-slot");
     for (let s = 0; s < words.length; s++) {

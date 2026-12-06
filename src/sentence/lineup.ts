@@ -3,8 +3,9 @@
 // A game is 5 of a stage's sentences, in a shuffled order. Each deals its
 // cards, shuffled, under a row of empty slots. A tap sends a card to the
 // leftmost empty slot; a drag offers it to the slot it was dropped on. It
-// stays only if its word is that slot's word (cards with the same word are
-// interchangeable). A wrong card counts against the sentence, never the game;
+// stays only if its word is that slot's word in a right order that also fits
+// the cards already placed (a sentence may list other right orders; cards
+// with the same word are interchangeable). A wrong card counts against the sentence, never the game;
 // at three, the card for the leftmost empty slot glows. A clean sentence has
 // no wrong card. Stars: 5 clean → 3, 3+ → 2, else 1. Input is locked while
 // the sentence is said; a touch then is ignored and not counted. The API
@@ -12,7 +13,7 @@
 
 import { HINT_AFTER_WRONG } from "../match/config";
 import { shuffle } from "../match/game";
-import { SENTENCE_GAMES, type Sentence, type SentenceStage } from "./sentences";
+import { rightOrders, SENTENCE_GAMES, type Sentence, type SentenceStage } from "./sentences";
 
 export interface LineUpCard {
   id: number;
@@ -31,9 +32,10 @@ export type LineUpPlace = { kind: "ignored" } | { kind: "wrong"; wrongs: number;
 /** Stars for clean sentences out of 5 (Liz's draft, Dec 5): 5 → 3, 3+ → 2, else 1. */
 export const lineUpStars = (clean: number): 1 | 2 | 3 => (clean >= 5 ? 3 : clean >= 3 ? 2 : 1);
 
-/** A sentence's cards, shuffled; never left in the right order when they can be moved. */
+/** A sentence's cards, shuffled; never left in a right order when they can be moved. */
 export function dealCards(s: Sentence, rand: () => number = Math.random): LineUpCard[] {
-  const inOrder = (xs: string[]) => xs.join(" ") === s.cards.join(" ");
+  const right = new Set(rightOrders(s).map((o) => o.join(" ")));
+  const inOrder = (xs: string[]) => right.has(xs.join(" "));
   let words = shuffle(s.cards, rand);
   for (let n = 0; n < 8 && inOrder(words) && new Set(s.cards).size > 1; n++) words = shuffle(s.cards, rand);
   if (inOrder(words) && new Set(s.cards).size > 1) words = [...words.slice(1), words[0]];
@@ -109,12 +111,30 @@ export class LineUpGame {
   get stars(): 1 | 2 | 3 {
     return lineUpStars(Math.round((this.cleanSentences * SENTENCE_GAMES.lineup.perGame) / this.sentences.length));
   }
+  /** The right orders that agree with every card placed so far (indexes into rightOrders). */
+  get openOrders(): number[] {
+    const slots = this.slots;
+    const word = (id: number) => this.cards.find((c) => c.id === id)!.word;
+    return rightOrders(this.sentence!)
+      .map((o, i) => ({ o, i }))
+      .filter(({ o }) => slots.every((id, n) => id === null || word(id) === o[n]))
+      .map(({ i }) => i);
+  }
+  /** Which right order the finished row is (for saying it as built). */
+  get builtOrder(): number {
+    return this.sentenceDone ? this.openOrders[0] ?? 0 : 0;
+  }
+  /** May a card with this word go in this slot: some right order still open puts it there. */
+  private wordFits(word: string, slot: number): boolean {
+    const orders = rightOrders(this.sentence!);
+    return this.openOrders.some((i) => orders[i][slot] === word);
+  }
   /** The card that glows after the third wrong one: one that fits the leftmost empty slot. */
   get hintCard(): number | null {
     if (this.done || this.wrongCards[this.index] < HINT_AFTER_WRONG) return null;
     const slot = this.leftmostEmpty;
     if (slot < 0) return null;
-    return this.cards.find((c) => c.slot === null && c.word === this.sentence!.cards[slot])?.id ?? null;
+    return this.cards.find((c) => c.slot === null && this.wordFits(c.word, slot))?.id ?? null;
   }
 
   lock(): void {
@@ -126,7 +146,7 @@ export class LineUpGame {
 
   fits(cardId: number, slot: number = this.leftmostEmpty): boolean {
     const c = this.cards.find((x) => x.id === cardId);
-    return !this.isLocked && !!c && c.slot === null && slot >= 0 && this.slots[slot] === null && c.word === this.sentence!.cards[slot];
+    return !this.isLocked && !!c && c.slot === null && slot >= 0 && this.slots[slot] === null && this.wordFits(c.word, slot);
   }
 
   tap(cardId: number): LineUpPlace {
@@ -141,7 +161,7 @@ export class LineUpGame {
   private place(cardId: number, slot: number): LineUpPlace {
     const c = this.cards.find((x) => x.id === cardId);
     if (this.isLocked || !c || c.slot !== null || slot < 0 || slot >= this.sentence!.cards.length) return { kind: "ignored" };
-    if (c.word !== this.sentence!.cards[slot]) {
+    if (!this.wordFits(c.word, slot)) {
       const wrongs = ++this.wrongCards[this.index];
       return { kind: "wrong", wrongs, hint: wrongs >= HINT_AFTER_WRONG };
     }

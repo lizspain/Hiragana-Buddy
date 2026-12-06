@@ -471,6 +471,8 @@ async function wordsMain() {
 interface SentenceRow {
   id: string;
   cards: string[];
+  /** Other right word orders: each gets its own clip (`s5-03~1` → s5-03-1.mp3). */
+  orders?: string[][];
   choices: string[];
 }
 
@@ -535,11 +537,22 @@ async function sentencesMain() {
     console.log(`${VOICE_NAME} ${STYLE_NAME}: style ${speaker}. speed ${SPEED}, pre ${PRE}s, post ${POST}s`);
     return speaker;
   };
-  const jobs: { key: string; file: string; first: string; make: (warn: (m: string) => void) => Promise<Buffer> }[] = [
-    ...list.map((s) => ({ key: s.id, file: `${s.id}.mp3`, first: s.cards[0][0], make: async (warn: (m: string) => void) => synthesizeSentence(s, await engine(), warn) })),
+  // `text` is what the clip says: a cached raw clip is remade when it changes
+  // (sentence ids stay put when their words are rewritten).
+  const jobs: { key: string; file: string; text: string; first: string; make: (warn: (m: string) => void) => Promise<Buffer> }[] = [
+    ...list.flatMap((s) =>
+      [s.cards, ...(s.orders ?? [])].map((cards, n) => ({
+        key: n ? `${s.id}~${n}` : s.id,
+        file: n ? `${s.id}-${n}.mp3` : `${s.id}.mp3`,
+        text: cards.join(" "),
+        first: cards[0][0],
+        make: async (warn: (m: string) => void) => synthesizeSentence({ ...s, cards }, await engine(), warn),
+      })),
+    ),
     ...cards.map((c, i) => ({
       key: `card:${c}`,
       file: names[i],
+      text: c,
       first: c[0],
       make: async (warn: (m: string) => void) => (await synthesizeWord({ id: c, kana: [...c], meaning: c, senses: [] }, { clip: names[i] }, await engine(), warn)).wav,
     })),
@@ -549,8 +562,11 @@ async function sentencesMain() {
     if (ONLY.size && !ONLY.has(j.key)) continue;
     const warn = (m: string) => warnings.set(j.file, [...(warnings.get(j.file) ?? []), m]);
     const raw = join(rawDir, j.file.replace(".mp3", ".wav"));
-    if (FRESH || ONLY.size || !existsSync(raw)) {
+    const said = raw.replace(/\.wav$/, ".txt");
+    const stale = !existsSync(said) || readFileSync(said, "utf8") !== j.text;
+    if (FRESH || ONLY.size || !existsSync(raw) || stale) {
       writeFileSync(raw, await j.make(warn));
+      writeFileSync(said, j.text);
       process.stdout.write(j.key + " ");
     }
     const { pcm } = processClip(decode(raw), warn, HISS_START.has(j.first));

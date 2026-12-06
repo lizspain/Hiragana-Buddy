@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { HIDDEN_KANA } from "../engine/kana";
 import { FillGame } from "./fill";
 import { dealCards, LineUpGame, lineUpStars } from "./lineup";
-import { SENTENCE_GAMES, SENTENCE_STAGES, SENTENCES, stoneId } from "./sentences";
+import { orderClipId, SENTENCE_GAMES, SENTENCE_STAGES, SENTENCES, sentenceStageById, stoneId } from "./sentences";
 
 function seeded(seed: number) {
   return () => {
@@ -22,27 +22,43 @@ const pub = (p: string) => new URL(`../../public/${p}`, import.meta.url);
 const ALSO_RIGHT: Record<string, string[]> = { が: ["も", "は"], を: ["も"], に: ["にも", "と"], は: ["も"] };
 
 describe("the sentence list", () => {
-  it("has seven stages of eight sentences", () => {
-    expect(SENTENCE_STAGES.map((s) => s.id)).toEqual(["1", "2", "3", "4", "5", "6", "7"]);
+  it("has eight stages of eight sentences", () => {
+    expect(SENTENCE_STAGES.map((s) => s.id)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8"]);
     for (const s of SENTENCE_STAGES) expect(s.sentences, s.id).toHaveLength(8);
   });
 
-  it("draws every card with kana the app has, 3 to 5 cards a sentence", () => {
+  it("draws every card with kana the app has, 3 to 7 cards a sentence", () => {
     for (const s of SENTENCES) {
       for (const k of [...s.cards.join(""), ...s.choices.join("")]) expect(k in strokes && !HIDDEN_KANA.has(k), `${s.id} ${k}`).toBe(true);
       expect(s.cards.length, s.id).toBeGreaterThanOrEqual(3);
-      expect(s.cards.length, s.id).toBeLessThanOrEqual(5);
+      expect(s.cards.length, s.id).toBeLessThanOrEqual(7);
     }
+  });
+
+  it("starts simple and grows: stages 1–2 short, then longer sentences (Liz, Dec 6)", () => {
+    const most = (id: string) => Math.max(...sentenceStageById(id)!.sentences.map((s) => s.cards.length));
+    const mean = (id: string) => sentenceStageById(id)!.sentences.reduce((n, s) => n + s.cards.length, 0) / 8;
+    expect(most("1")).toBe(3);
+    expect(most("2")).toBe(4);
+    for (const id of ["3", "4", "5", "6", "7", "8"]) expect(mean(id), id).toBeGreaterThan(mean("2"));
+    expect(most("7")).toBe(7);
+    expect(most("8")).toBe(7);
+  });
+
+  it("lists other right orders only as the same cards rearranged", () => {
+    for (const s of SENTENCES)
+      for (const o of s.orders ?? []) {
+        expect([...o].sort(), s.id).toEqual([...s.cards].sort());
+        expect(o.join(" "), s.id).not.toBe(s.cards.join(" "));
+        expect(o.at(-1), `${s.id}: the verb stays last`).toBe(s.cards.at(-1));
+      }
   });
 
   it("never leaves out a noun: verbs, adjectives, adverbs and particles only", () => {
     const kinds = new Map<string, number>();
     for (const s of SENTENCES) kinds.set(s.gapKind, (kinds.get(s.gapKind) ?? 0) + 1);
     expect([...kinds.keys()].sort()).toEqual(["adjective", "adverb", "particle", "verb"]);
-    for (const [k, n] of kinds) expect(n, k).toBeGreaterThanOrEqual(8);
-    // Line Up's picture words are never Find & Fill's answers either.
-    const firstWords = new Set(SENTENCES.map((s) => s.cards[0]));
-    for (const s of SENTENCES) expect(firstWords.has(s.cards[s.gap]), s.id).toBe(false);
+    for (const [k, n] of kinds) expect(n, k).toBeGreaterThanOrEqual(4);
   });
 
   it("offers three different choices, the answer first, none also right", () => {
@@ -56,8 +72,9 @@ describe("the sentence list", () => {
   it("shows a picture the app ships, and has a clip for every sentence and longer card", () => {
     const manifest = JSON.parse(readFileSync(pub("audio/sentences/manifest.json"), "utf8")) as Record<string, string>;
     for (const s of SENTENCES) {
-      expect(existsSync(pub(`vocab/${s.picture}`)), s.picture).toBe(true);
+      if (s.picture) expect(existsSync(pub(`vocab/${s.picture}`)), s.picture).toBe(true);
       expect(manifest[s.id], s.id).toBeTruthy();
+      (s.orders ?? []).forEach((_, i) => expect(manifest[orderClipId(s, i + 1)], `${s.id} order ${i + 1}`).toBeTruthy());
       for (const c of [...s.cards, ...s.choices]) if (c.length > 1) expect(manifest[`card:${c}`], c).toBeTruthy();
     }
     for (const f of Object.values(manifest)) if (typeof f === "string" && f.endsWith(".mp3")) expect(existsSync(pub(`audio/sentences/${f}`)), f).toBe(true);
@@ -192,6 +209,35 @@ describe("Line Up", () => {
     expect(g.tap(first.id).kind).toBe("placed"); // the leftmost empty slot is 0
     const bad = g.cards.find((c) => c.slot === null && c.word !== s.cards[1])!;
     expect(g.tap(bad.id)).toEqual({ kind: "wrong", wrongs: 3, hint: true });
+    expect(g.cards.find((c) => c.id === g.hintCard)!.word).toBe(s.cards[1]);
+  });
+
+  it("takes any right order: the place phrase first or the thing first", () => {
+    const st = sentenceStageById("7")!;
+    const g = new LineUpGame(st, seeded(3));
+    g.unlock();
+    const s = g.sentence!;
+    const other = s.orders![0];
+    for (const w of other) {
+      const c = g.cards.find((x) => x.slot === null && x.word === w)!;
+      expect(g.tap(c.id).kind, w).toBe("placed");
+    }
+    expect(g.sentenceDone).toBe(true);
+    expect(g.builtOrder).toBe(1);
+    expect(g.wrongCards[0]).toBe(0);
+  });
+
+  it("once a card picks an order, a card from another order is wrong", () => {
+    const g = new LineUpGame(sentenceStageById("7")!, seeded(4));
+    g.unlock();
+    const s = g.sentence!;
+    const first = (w: string) => g.cards.find((x) => x.slot === null && x.word === w)!;
+    expect(g.tap(first(s.cards[0]).id).kind).toBe("placed"); // e.g. き: the place first
+    // The thing's own word (とり) can't come second now, though another order starts with it.
+    expect(g.tap(first(s.orders![0][0]).id).kind).toBe("wrong");
+    expect(g.fits(first(s.cards[1]).id)).toBe(true);
+    g.tap(first(s.orders![0][0]).id);
+    g.tap(first(s.orders![0][0]).id);
     expect(g.cards.find((c) => c.id === g.hintCard)!.word).toBe(s.cards[1]);
   });
 

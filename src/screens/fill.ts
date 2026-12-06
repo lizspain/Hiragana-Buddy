@@ -226,7 +226,7 @@ export function fillScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen {
     if (reducedMotion()) restart(pictures, "glow-fade");
     else cleanups.push(pageBurst(pictures, 1100));
     twinkle();
-    await flyPebble(pictures.firstElementChild, pebbles.slots[i], s, clean, cleanups, () => {
+    await flyPebble(pictures.firstElementChild ?? sentenceRow, pebbles.slots[i], s, clean, cleanups, () => {
       pebbles.set(i, s, clean);
       clink(clean);
     });
