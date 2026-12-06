@@ -2,10 +2,10 @@
 // "Words and stages", "Expansion stages"). Each class set's 16 words become
 // two stages of 8, in worksheet order. Theme stages (Colours, Shapes, Animals:
 // 8 words; Numbers: 10) follow a class stage on the path: they open together
-// when that stage reaches 3 stars. Newsletter stages (Body and family, Food,
+// when that stage reaches 2 stars. Newsletter stages (Body and family, Food,
 // Sizes and places, Fall and the moon, Friends, things and feelings: 8 to 10
 // words of up to 5 kana) carry the main path on after the class stages, each
-// opening when the one before reaches 3 stars. The list is checked when the module loads in
+// opening when the one before reaches 2 stars. The list is checked when the module loads in
 // development and by the unit tests.
 
 import raw from "../../data/vocab-words.json";
@@ -142,7 +142,7 @@ export function buildStages(words: readonly VocabWord[]): VocabStage[] {
   return [...classes.flatMap((c) => [c, ...themes.filter((t) => t.branch === c.id)]), ...news];
 }
 
-/** The stage that must reach 3 stars before this one opens: a theme stage's branch, else the main-path stage (class or newsletter) before. */
+/** The stage that must reach 2 stars before this one opens: a theme stage's branch, else the main-path stage (class or newsletter) before. */
 export function opensAfter(stages: readonly VocabStage[], id: string): string | null {
   const s = stages.find((x) => x.id === id);
   if (!s) return null;

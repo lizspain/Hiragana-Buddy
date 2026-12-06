@@ -343,7 +343,7 @@ test("the path: 1A open from the start, each stone shows its first picture, the 
   await expect(stone(page, "1A")).toHaveAttribute("data-open", "true");
   for (const id of ["1B", "2A", "2B"]) {
     await expect(stone(page, id)).toHaveAttribute("data-open", "false");
-    await expect(stone(page, id)).toBeHidden(); // not on the path until the stage before has 3 stars
+    await expect(stone(page, id)).toBeHidden(); // not on the path until the stage before has 2 stars
   }
   await expect(stone(page, "1A").locator("img.stone-picture")).toHaveAttribute("src", "vocab/te.webp");
   await expect(stone(page, "2A").locator("img.stone-picture")).toHaveAttribute("src", "vocab/ha.webp"); // there, though hidden
@@ -366,15 +366,23 @@ test("a game of 8 clean words opens 1B: Go on, its stars fly onto 1A, 1B flips o
   await expect(stone(page, "2A")).toBeHidden();
 });
 
-test("a best below 3 stars keeps the next stage closed, and shows only the stars earned", async ({ page }) => {
-  await home(page, { vocabPracticeDone: true }, [result("1A", 2)]);
+test("a best below 2 stars keeps the next stage closed, and shows only the stars earned", async ({ page }) => {
+  await home(page, { vocabPracticeDone: true }, [result("1A", 1)]);
   await page.getByTestId("go-vocab").click();
-  await expect(stone(page, "1A").locator(".stone-stars .star")).toHaveCount(2);
+  await expect(stone(page, "1A").locator(".stone-stars .star")).toHaveCount(1);
   await expect(stone(page, "1B")).toBeHidden();
 });
 
+test("2 stars are enough to open the next stage (Liz, Dec 6)", async ({ page }) => {
+  await home(page, { vocabPracticeDone: true }, [result("1A", 2)]);
+  await page.getByTestId("go-vocab").click();
+  await expect(stone(page, "1B")).toHaveAttribute("data-open", "true");
+  await expect(stone(page, "1B")).toHaveClass(/current/);
+  await expect(stone(page, "2A")).toBeHidden();
+});
+
 test("grown-ups: Unlock whole path opens every stage; off again closes the unearned ones and keeps stars", async ({ page }) => {
-  await home(page, { vocabPracticeDone: true }, [result("1A", 3), result("2A", 2)]);
+  await home(page, { vocabPracticeDone: true }, [result("1A", 3), result("2A", 1)]);
   await page.getByRole("button", { name: /Settings/ }).focus();
   for (let i = 0; i < 3; i++) await page.keyboard.press("Enter"); // the hold gate's keyboard route
   const card = page.getByTestId("vocab-card");
@@ -392,7 +400,7 @@ test("grown-ups: Unlock whole path opens every stage; off again closes the unear
   await expect(stone(page, "1B")).toHaveAttribute("data-open", "true"); // earned: 1A has 3 stars
   await expect(stone(page, "2A")).toBeHidden();
   await expect(stone(page, "2B")).toBeHidden();
-  await expect(stone(page, "2A")).toHaveAttribute("data-best", "2"); // stars kept
+  await expect(stone(page, "2A")).toHaveAttribute("data-best", "1"); // stars kept
 });
 
 test("first visit: the practice word つき, with a hand showing tap then drag; unscored; then the game", async ({ page }) => {
@@ -459,12 +467,12 @@ test("every word has its picture: all 112 files load at 512 px", async ({ page }
 
 const CLASS_DONE = ["1A", "1B", "2A"].map((id) => result(id, 3));
 
-test("theme stages are hidden until 2B has 3 stars, then follow it as four stones along the path", async ({ page }) => {
-  await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 2)]);
+test("theme stages are hidden until 2B has 2 stars, then follow it as four stones along the path", async ({ page }) => {
+  await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 1)]);
   await page.getByTestId("go-vocab").click();
   for (const id of ["colours", "shapes", "animals", "numbers"]) await expect(stone(page, id)).toBeHidden();
 
-  await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 3)]);
+  await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 2)]);
   await page.getByTestId("go-vocab").click();
   const boxes = [];
   for (const id of ["colours", "shapes", "animals", "numbers"]) {

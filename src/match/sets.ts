@@ -45,7 +45,7 @@ export const PATH_SETS: readonly KanaSet[] = [...CLASS_SETS, ...AUTO_SETS];
  * Katakana stones, after the hiragana ones: each hiragana stone's kana in
  * katakana (same sounds, so the same sound rules hold), then the look-alikes
  * that trip children up in reading: シ/ツ, ソ/ン, ワ/ウ, メ/ヌ. The first
- * opens once the last hiragana stone has 3 stars (or the path is unlocked).
+ * opens once the last hiragana stone has 2 stars (or the path is unlocked).
  */
 export const KATAKANA_SETS: readonly KanaSet[] = [
   ...PATH_SETS.map((s, i) => ({ id: `kata-${i + 1}`, kind: "katakana" as const, kana: s.kana.map(hiraToKata) })),

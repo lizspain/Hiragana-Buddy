@@ -202,36 +202,36 @@ describe("a game", () => {
 });
 
 describe("the stage path", () => {
-  it("1A opens first; each next stage opens at a best of 3 stars; the parent switch opens all", () => {
+  it("1A opens first; each next stage opens at a best of 2 stars; the parent switch opens all", () => {
     const ids = VOCAB_STAGES.filter((s) => s.kind === "class").map((s) => s.id);
     const best = (b: Record<string, 0 | 1 | 2 | 3>) => (id: string) => b[id] ?? 0;
     expect(pathState(ids, best({})).map((s) => s.open)).toEqual([true, false, false, false]);
-    expect(pathState(ids, best({ "1A": 2 })).map((s) => s.open)).toEqual([true, false, false, false]);
-    expect(pathState(ids, best({ "1A": 3 })).map((s) => s.open)).toEqual([true, true, false, false]);
-    expect(pathState(ids, best({ "1A": 3, "1B": 3, "2A": 1 })).map((s) => s.open)).toEqual([true, true, true, false]);
+    expect(pathState(ids, best({ "1A": 1 })).map((s) => s.open)).toEqual([true, false, false, false]);
+    expect(pathState(ids, best({ "1A": 2 })).map((s) => s.open)).toEqual([true, true, false, false]);
+    expect(pathState(ids, best({ "1A": 3, "1B": 2, "2A": 1 })).map((s) => s.open)).toEqual([true, true, true, false]);
     expect(pathState(ids, best({}), true).map((s) => s.open)).toEqual([true, true, true, true]);
     // Switch off again: unearned stages close, the stars stay. (2B stays open: the
-    // stage right before it has 3 stars, the same rule as Listen & Match.)
-    const off = pathState(ids, best({ "1B": 2, "2A": 3 }), false);
+    // stage right before it has 2 stars, the same rule as Listen & Match.)
+    const off = pathState(ids, best({ "1B": 1, "2A": 2 }), false);
     expect(off.map((s) => s.open)).toEqual([true, false, false, true]);
-    expect(off.map((s) => s.best)).toEqual([0, 2, 3, 0]);
-    expect(currentStone(pathState(ids, best({ "1A": 3 })))).toBe(1);
+    expect(off.map((s) => s.best)).toEqual([0, 1, 2, 0]);
+    expect(currentStone(pathState(ids, best({ "1A": 2 })))).toBe(1);
   });
 
-  it("opens Colours, Shapes, Animals and Numbers together when 2B reaches 3 stars, whatever 1A–2A have", () => {
+  it("opens Colours, Shapes, Animals and Numbers together when 2B reaches 2 stars, whatever 1A–2A have", () => {
     const ids = VOCAB_STAGES.map((s) => s.id);
     expect(ids).toEqual(["1A", "1B", "2A", "2B", "colours", "shapes", "animals", "numbers", "body", "food", "sizes", "fall", "friends"]);
     const after = (id: string) => opensAfter(VOCAB_STAGES, id);
     const open = (b: Record<string, 0 | 1 | 2 | 3>, all = false) => pathState(ids, (id) => b[id] ?? 0, all, after).map((s) => s.open);
     const T = true, F = false;
     expect(open({ "1A": 3, "1B": 3, "2A": 3 })).toEqual([T, T, T, T, F, F, F, F, F, F, F, F, F]);
-    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 2 })).toEqual([T, T, T, T, F, F, F, F, F, F, F, F, F]);
-    // 2B's 3 stars open the theme stones and the first newsletter stone together.
-    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 3 })).toEqual([T, T, T, T, T, T, T, T, T, F, F, F, F]);
+    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 1 })).toEqual([T, T, T, T, F, F, F, F, F, F, F, F, F]);
+    // 2B's 2 stars open the theme stones and the first newsletter stone together.
+    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 2 })).toEqual([T, T, T, T, T, T, T, T, T, F, F, F, F]);
     // A theme stage doesn't open the next one: they wait on 2B only.
     expect(open({ colours: 3 })).toEqual([T, F, F, F, F, F, F, F, F, F, F, F, F]);
     // Newsletter stages open one by one.
-    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 3, body: 3, food: 2 })).toEqual([T, T, T, T, T, T, T, T, T, T, F, F, F]);
+    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 3, body: 3, food: 1 })).toEqual([T, T, T, T, T, T, T, T, T, T, F, F, F]);
     expect(open({}, true).every(Boolean)).toBe(true);
     // The mascot goes to the first theme stage without 3 stars.
     expect(currentStone(pathState(ids, (id) => (({ "1A": 3, "1B": 3, "2A": 3, "2B": 3, colours: 3 }) as Record<string, 3>)[id] ?? 0, false, after))).toBe(5);

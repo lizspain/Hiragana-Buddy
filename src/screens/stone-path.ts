@@ -3,16 +3,16 @@
 // "Getting in".
 //
 // One stone per set or stage, with the mascot standing on the current one (the
-// first open stone without 3 stars), centred and bobbing: one tap on it starts
+// first open stone short of 2 stars), centred and bobbing: one tap on it starts
 // a game, so a child never chooses from a grid. Each stone shows its face (a
 // kana, or a picture) and the best stars earned on it (never empty outlines).
-// A stone opens when the one before reaches 3 stars, or when a grown-up has
+// A stone opens when the one before reaches 2 stars (UNLOCK_STARS), or when a grown-up has
 // unlocked the whole path. A stone that isn't open isn't shown at all: the
 // path ends at the last open stone (Liz, Nov 2026), so there is never a row of
 // closed stones to feel behind on.
 //
 // Arriving from a game, its new best stars fly onto its stone; if that stone
-// just reached 3 stars, the next one appears on the path and the mascot hops
+// just reached 2 stars, the next one appears on the path and the mascot hops
 // onto it.
 
 import "../match/path.css";
@@ -44,7 +44,7 @@ export interface PathSpec {
   name: (id: string, i: number) => string;
   /** The screen's testid ("path", "vocab-path"). */
   testId: string;
-  /** The stone that must reach 3 stars before this one opens (default: the one before; null: always open). */
+  /** The stone that must reach 2 stars before this one opens (default: the one before; null: always open). */
   opensAfter?: (id: string, i: number) => string | null;
   /** Anything above the path (Listen & Match's My word row). Stones it makes get `stone(...)`. */
   top?: (tools: PathTools) => HTMLElement | null;
@@ -108,7 +108,7 @@ export function stonePath(spec: PathSpec, arrival?: PathArrival): Screen {
       starSlots(s.best, real(s.id)),
     );
     stoneEls.set(s.id, b);
-    // Not open yet: not shown (it appears when the stone before reaches 3 stars).
+    // Not open yet: not shown (it appears when the stone before reaches 2 stars).
     return h("li", { class: s.open ? "stone-spot" : "stone-spot unseen", style: `--i:${i}` }, b);
   }
 
