@@ -165,3 +165,17 @@ export const VOCAB_STAGES: readonly VocabStage[] = buildStages(VOCAB_WORDS);
 export const stageFace = (s: VocabStage): VocabSense => (s.words.find((w) => w.face) ?? s.words[0]).senses[0];
 
 export const stageById = (id: string): VocabStage | undefined => VOCAB_STAGES.find((s) => s.id === id);
+
+// ---------- golden stones ----------
+//
+// Beside each stage's stone sits its golden stone (Liz, Dec 6 2026): the same
+// words with no spoken prompt, so the child spells from memory; the word is
+// said only once it's spelled, as the confirmation. It has its own stars,
+// saved under its own id, and appears once its stage has GOLD_OPENS_AT stars.
+
+const GOLD_PREFIX = "gold:";
+/** The golden stone's id for a stage ("1A" → "gold:1A"): its results and saved game use it. */
+export const goldId = (stageId: string): string => GOLD_PREFIX + stageId;
+export const isGoldId = (id: string): boolean => id.startsWith(GOLD_PREFIX);
+/** The stage a stone plays: a golden stone's stage, or the id itself. */
+export const baseStageId = (id: string): string => (isGoldId(id) ? id.slice(GOLD_PREFIX.length) : id);

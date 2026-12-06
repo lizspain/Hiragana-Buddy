@@ -11,6 +11,10 @@
 // tray (gold when no tile was wrong) and the next word starts by itself.
 // Home leaves at once; the game is kept after every tile, and the same stage
 // picks up where it stopped (Liz, Nov 2026).
+//
+// A golden stone plays the same stage from memory (Liz, Dec 6 2026): the word
+// isn't said when its picture arrives or after a wrong tile, and there is no
+// play button; only the finished word says its letters and then the word.
 
 import "../match/match.css";
 import "../vocab/vocab.css";
@@ -23,7 +27,7 @@ import { h, ICON, iconButton, kanaSvg } from "../ui/dom";
 import { isHandContact, isRestingTouch, isTapDistance } from "../ui/pen";
 import { getInProgress, getSettings, recordVocab, saveInProgress, saveSettings, vocabBestStars } from "../store";
 import { VocabGame, type PlaceResult } from "../vocab/game";
-import { setKana, stageById, VOCAB_STAGES, VOCAB_WORDS, type VocabSense, type VocabStage, type VocabWord } from "../vocab/stages";
+import { baseStageId, goldId, isGoldId, setKana, stageById, VOCAB_STAGES, VOCAB_WORDS, type VocabSense, type VocabStage, type VocabWord } from "../vocab/stages";
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const UNDER_TEST = typeof navigator !== "undefined" && navigator.webdriver;
@@ -52,19 +56,23 @@ function logSaid(what: string) {
 }
 
 export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
-  const stage = stageById(stageId) ?? VOCAB_STAGES[0];
-  /** For the path: this stage's best before this game, so new stars can fly onto its stone. */
-  const bestBefore = vocabBestStars(stage.id);
-  const saved = getInProgress("vocab", stage.id);
+  const stage = stageById(baseStageId(stageId)) ?? VOCAB_STAGES[0];
+  /** A golden stone: the words aren't said until they're spelled. */
+  const gold = isGoldId(stageId) && stage.id === baseStageId(stageId);
+  /** The stone this game counts for: the stage, or its golden stone. */
+  const stoneId = gold ? goldId(stage.id) : stage.id;
+  /** For the path: this stone's best before this game, so new stars can fly onto it. */
+  const bestBefore = vocabBestStars(stoneId);
+  const saved = getInProgress("vocab", stoneId);
   const realGame = new VocabGame(stage, undefined, saved);
   /** Carrying on a game left part way. */
   const resumed = !!saved && VocabGame.fits(saved, stage);
   /** The finished game's result has been saved. */
   let recorded = false;
   /** Keep the game as it stands, so this stage picks up here next time. */
-  const keep = () => void saveInProgress("vocab", stage.id, realGame.save());
+  const keep = () => void saveInProgress("vocab", stoneId, realGame.save());
   /** The very first game opens with the practice word. */
-  let practicing = !getSettings().vocabPracticeDone && PRACTICE.words.length === 1 && !resumed;
+  let practicing = !gold && !getSettings().vocabPracticeDone && PRACTICE.words.length === 1 && !resumed;
   let game = practicing ? new VocabGame(PRACTICE) : realGame;
   const timers = new Set<number>();
   const later = (fn: () => void, ms: number) => {
@@ -97,16 +105,18 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
   const pictures = h("button", { class: "vocab-pictures", "data-quiet": "", "data-testid": "picture", "aria-label": "Hear it again" });
   const slotRow = h("div", { class: "vocab-slots", "data-testid": "slots" });
   const tileRow = h("div", { class: "vocab-tiles", "data-testid": "tiles" });
-  const look = h("div", { class: "vocab-look" }, pictures, speaker);
+  // Golden: nothing to tap for the word, so no play button.
+  const look = h("div", { class: "vocab-look" }, pictures, gold ? null : speaker);
   const stageEl = h("main", { class: "vocab-stage" }, look, slotRow, tileRow);
 
   const el = h(
     "div",
     {
-      class: "screen vocab",
+      class: gold ? "screen vocab gold" : "screen vocab",
       "data-testid": "vocab",
       "data-state": "prompt",
       "data-stage": stage.id,
+      "data-gold": String(gold),
       "data-index": "0",
       "data-practice": String(practicing),
       // Tiles are sized for the stage's longest word, so 5 tiles (むらさき + the extra) fit a phone.
@@ -183,9 +193,12 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
     const my = ++seq;
     game.lock();
     setState("prompt");
-    speaker.classList.add("talking");
-    await sayWord(my);
-    if (!alive || my !== seq) return;
+    // Golden: the picture is the whole prompt; the word waits until it's spelled.
+    if (!gold) {
+      speaker.classList.add("talking");
+      await sayWord(my);
+      if (!alive || my !== seq) return;
+    }
     speaker.classList.remove("talking");
     game.unlock();
     setState("await");
@@ -194,6 +207,7 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
 
   const replay = () => {
     unlockAudio();
+    if (gold) return; // golden: the picture says nothing until its word is spelled
     soundHint.classList.remove("show");
     if (el.dataset.state === "await" || el.dataset.state === "prompt" || el.dataset.state === "wrong") void prompt();
   };
@@ -529,8 +543,8 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
   function record() {
     if (recorded) return;
     recorded = true;
-    void recordVocab(stage.id, realGame.cleanWords, realGame.stars);
-    void saveInProgress("vocab", stage.id, undefined);
+    void recordVocab(stoneId, realGame.cleanWords, realGame.stars);
+    void saveInProgress("vocab", stoneId, undefined);
   }
 
   function results() {
@@ -543,8 +557,8 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
       stage: stageEl,
       tray,
       stars: game.stars,
-      playAgain: () => nav.vocab(stage.id),
-      goOn: () => nav.vocabPath({ setId: stage.id, before: bestBefore }),
+      playAgain: () => nav.vocab(stoneId),
+      goOn: () => nav.vocabPath({ setId: stoneId, before: bestBefore }),
       later,
       cleanups,
     });

@@ -273,3 +273,129 @@ body[data-screen="match"] {
     --screen-pad: 30px;
   }
 }
+
+/* ---------- golden stones (Look & Write) ----------
+   Each stone's golden stone sits at its right, a little lower, so the mascot
+   standing on the stone stays clear of it. The trail moves left and wanders
+   less to make room. Hidden until it comes out. */
+
+.trail.with-gold {
+  /* The main stone's width: the golden stone sits just past its right edge. */
+  --main-w: clamp(104px, 28vw, 132px);
+}
+
+.trail.with-gold .stone-spot {
+  transform: translateX(calc(var(--wander) * min(19vw, 110px) - min(14vw, 60px)));
+}
+
+.stone.gold {
+  --edge: #b7791f;
+  position: absolute;
+  z-index: 1;
+  left: calc(50% + var(--main-w) / 2 + 10px);
+  top: 26%;
+  width: clamp(84px, 22vw, 108px);
+  background: radial-gradient(circle at 35% 28%, #fff7d1, #f7d36e 55%, #dc9f24 100%);
+  overflow: visible;
+}
+
+.stone.gold.unseen {
+  display: none;
+}
+
+/* Gold stars on a gold stone: a soft light halo keeps them clear. */
+.stone.gold .stone-stars {
+  filter: drop-shadow(0 0 2px #fffbe8) drop-shadow(0 0 1px #fffbe8);
+}
+
+/* A slow glint across the gold. */
+.stone.gold::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 55%) 48%, transparent 60%) no-repeat;
+  background-size: 250% 100%;
+  animation: gold-glint 4.5s ease-in-out infinite;
+}
+
+@keyframes gold-glint {
+  0%,
+  60% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -40% 0;
+  }
+}
+
+/* The wreath of leaves round a golden stone with 3 stars: those words are mastered. */
+.stone .wreath {
+  display: none;
+  position: absolute;
+  inset: -17% -15% -21%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.stone.wreathed .wreath {
+  display: block;
+}
+
+.wreath svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wreath-stem polyline {
+  fill: none;
+  stroke: #4d7a2a;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.wreath-leaves path {
+  fill: #6aa84f;
+  stroke: #3d6b22;
+  stroke-width: 1.5;
+}
+
+.wreath-berry {
+  fill: #e2553f;
+  stroke: #8a2b1c;
+  stroke-width: 1.5;
+}
+
+.stone.wreath-new .wreath {
+  animation: wreath-grow 900ms var(--ease-bounce) backwards;
+}
+
+@keyframes wreath-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-14deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail.with-gold .stone-spot {
+    transform: translateX(calc(-1 * min(14vw, 60px)));
+  }
+
+  .stone.gold::after {
+    animation: none;
+    display: none;
+  }
+
+  .stone.wreath-new .wreath {
+    animation: wreath-fade 300ms ease-out backwards;
+  }
+}
+
+@keyframes wreath-fade {
+  from {
+    opacity: 0;
+  }
+}

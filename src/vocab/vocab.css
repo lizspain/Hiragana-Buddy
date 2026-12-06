@@ -280,6 +280,21 @@
   width: clamp(130px, 34vw, 172px);
 }
 
+/* The golden stone beside a picture stone: a little smaller, just past its right edge. */
+.trail.with-gold {
+  --main-w: clamp(130px, 34vw, 172px);
+}
+
+.stone.gold:has(.stone-picture) {
+  width: clamp(100px, 26vw, 134px);
+}
+
+/* Golden Look & Write: a warm gold frame round the picture, so the game looks as special as its stone. */
+.screen.vocab.gold .vocab-pictures {
+  border-radius: 22px;
+  box-shadow: 0 0 0 5px #f7d36e, 0 0 0 8px #dc9f24;
+}
+
 .stone .stone-face:has(.stone-picture) {
   height: 72%;
 }
