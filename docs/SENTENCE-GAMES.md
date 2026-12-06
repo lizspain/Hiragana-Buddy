@@ -81,6 +81,10 @@ worksheets) replace or join them as Liz sends them.
 - **Decided (Liz, Dec 2026):** the empty slot is one fixed size (two kana
   wide) whatever word goes there, in both games, so its size never gives the
   answer away. It grows or shrinks to the card once one lands.
+- **Decided (Liz, Dec 2026):** filling a blank never moves a word to another
+  line. Where a sentence wraps, its line breaks are worked out once from the
+  wider of each word's card and the blank, so an empty blank already sits on
+  the line its word will have.
 
 ## Game 2: Build the sentence
 

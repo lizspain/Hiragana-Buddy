@@ -26,7 +26,7 @@ import { isPalmContact, isTapDistance } from "../ui/pen";
 import { getInProgress, recordSentence, saveInProgress, sentenceBestStars } from "../store";
 import { LineUpGame, type LineUpPlace } from "../sentence/lineup";
 import { SENTENCE_STAGES, sentenceStageById, sentenceText, stoneId, type Sentence } from "../sentence/sentences";
-import { blankSlot, cardFace, flipFrom, flyPebble, logSaid, lookArea, pebbleTray, reducedMotion, restart, sayWordCard, sizeVars, UNDER_TEST } from "./sentence-common";
+import { blankSlot, cardFace, fixLines, flipFrom, flyPebble, logSaid, lookArea, pebbleTray, reducedMotion, restart, sayWordCard, sizeVars, UNDER_TEST } from "./sentence-common";
 
 /** A press that moves this far (px) picks the card up to follow the finger. */
 const DRAG_PX = 16;
@@ -84,11 +84,15 @@ export function lineUpScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen 
 
   let cardEls = new Map<number, HTMLButtonElement>();
   let slotEls: HTMLElement[] = [];
+  let unfix = () => {};
+  cleanups.push(() => unfix());
 
   function deal(s: Sentence) {
     show(s);
     slotEls = s.cards.map((w, i) => blankSlot({ "data-slot": String(i), ...(UNDER_TEST ? { "data-word": w } : {}) }));
     slotRow.replaceChildren(...slotEls);
+    unfix();
+    unfix = fixLines(slotRow, slotEls.map((el, i) => ({ el, word: s.cards[i] })));
     cardEls = new Map();
     cardRow.replaceChildren(
       ...game.cards.map((c) => {

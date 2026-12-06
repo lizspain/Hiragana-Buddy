@@ -1,17 +1,39 @@
 /* The sentence games (docs/SENTENCE-GAMES.md): Look & Write's layout (picture
    with its play button, slots, cards below) with word cards instead of kana
    tiles. A card is its word drawn from the stroke data, one cell per kana.
-   --glyphs and --cards (the stage's longest sentence) size the kana so the
-   whole sentence fits one row where it can; it wraps where it can't. */
+   --glyphs and --cards (the stage's widest row) size the kana so the whole
+   sentence fits one line where it can; it wraps where it can't.
+
+   A row of n cards holding G kana is g * (0.88 G + 0.05 n) of kana, plus
+   2 * 0.26g padding and 6px border per card, plus 8px between cards:
+   g * (0.88 G + 0.57 n) + 14n - 8. Solved for g with --room: the screen's
+   width less its side padding (styles.css: 16px, 30px from 600px, 40px from
+   860px). */
 
 .screen.sentence {
+  --room: calc(100vw - 32px);
   --g: clamp(
     18px,
-    min((100vw - 32px - var(--cards, 4) * 18px - (var(--cards, 4) - 1) * 8px) / (var(--glyphs, 8) * 0.9), (100dvh - 400px) / 4.2),
+    min(
+      (var(--room) - var(--cards, 4) * 14px + 8px) / (var(--glyphs, 8) * 0.88 + var(--cards, 4) * 0.57) - 0.5px,
+      (100dvh - 400px) / 4.2
+    ),
     54px
   );
   --pad-y: calc(var(--g) * 0.22);
   --pad-x: calc(var(--g) * 0.26);
+}
+
+@media (min-width: 600px) {
+  .screen.sentence {
+    --room: calc(100vw - 60px);
+  }
+}
+
+@media (min-width: 860px) {
+  .screen.sentence {
+    --room: calc(100vw - 80px);
+  }
 }
 
 /* A phone: a long sentence wraps to two rows rather than shrink its kana
@@ -34,6 +56,37 @@
   align-items: center;
   gap: 8px;
   min-height: calc(var(--g) + 2 * var(--pad-y) + 12px);
+}
+
+/* The sentence (Find & Fill) and the slots (Line Up) come in fixed lines
+   (fixLines in screens/sentence-common.ts): a blank sits on the line its
+   word will have, so filling it never moves a word to another line. */
+.sentence-row {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-self: stretch; /* the lines break on the screen's width, not their own */
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.sentence-line {
+  display: flex;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.sentence-line > * {
+  flex-shrink: 0; /* a blank keeps its size; the line breaks were worked out for it */
+}
+
+.sentence-probe {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .choice-row {

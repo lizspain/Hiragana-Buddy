@@ -23,7 +23,7 @@ import { isPalmContact, isTapDistance } from "../ui/pen";
 import { getInProgress, recordSentence, saveInProgress, sentenceBestStars } from "../store";
 import { FillGame } from "../sentence/fill";
 import { SENTENCE_STAGES, sentenceStageById, sentenceText, stoneId, type Sentence } from "../sentence/sentences";
-import { blankSlot, cardFace, flipFrom, flyPebble, logSaid, lookArea, pebbleTray, reducedMotion, restart, sayWordCard, sizeVars, UNDER_TEST } from "./sentence-common";
+import { blankSlot, cardFace, fixLines, flipFrom, flyPebble, logSaid, lookArea, pebbleTray, reducedMotion, restart, sayWordCard, sizeVars, UNDER_TEST } from "./sentence-common";
 
 const NEXT_MS = 500;
 
@@ -75,6 +75,8 @@ export function fillScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen {
   let cardEls: HTMLElement[] = [];
   let gapEl: HTMLElement = h("span");
   const choiceEls = new Map<string, HTMLButtonElement>();
+  let unfix = () => {};
+  cleanups.push(() => unfix());
 
   function deal(s: Sentence) {
     show(s);
@@ -84,6 +86,8 @@ export function fillScreen(nav: Nav, stageId = SENTENCE_STAGES[0].id): Screen {
         : h("button", { class: "word-card", "data-word": w, "data-quiet": "", "aria-label": "Word" }, cardFace(w)),
     );
     sentenceRow.replaceChildren(...cardEls);
+    unfix();
+    unfix = fixLines(sentenceRow, cardEls.map((el, i) => ({ el, word: s.cards[i] })));
     choiceEls.clear();
     choiceRow.replaceChildren(
       ...game.choices.map((w) => {

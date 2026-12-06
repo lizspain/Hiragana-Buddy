@@ -173,3 +173,43 @@ test("every empty blank is the same size, whatever word goes there; it fits its 
   expect(gaps.size).toBe(2); // います and あります both came up
   expect(new Set(gaps.values()).size).toBe(1);
 });
+
+/** The vertical middle of every item in a sentence row, in order. */
+const lineYs = (page: Page, row: string, item: string) =>
+  page.getByTestId(row).locator(item).evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)));
+
+test("a blank waits on the line its word will have: filling one never moves a word to another line", async ({ page }) => {
+  // Stage 7's sentences are the longest; on a phone they wrap to two lines.
+  await openGame(page, "lineup", "7", { sentenceUnlockPath: true });
+  const lineup = page.getByTestId("lineup");
+  for (let i = 0; i < 2; i++) {
+    await awaitTurn(page, "lineup", i);
+    const words = (await lineup.getAttribute("data-sentence"))!.split(" ");
+    // A tablet has room for the whole sentence on one line; a phone wraps it, at most to three.
+    const lines = await page.getByTestId("slots").locator(".sentence-line").count();
+    expect(lines).toBeLessThanOrEqual(page.viewportSize()!.width > 560 ? 1 : 3);
+    if (page.viewportSize()!.width <= 560) expect(lines).toBeGreaterThan(1); // so the test sees a wrap
+    const before = await lineYs(page, "slots", ".vocab-slot");
+    for (let s = 0; s < words.length; s++) {
+      await page.getByTestId("cards").locator(`.word-card[data-word="${words[s]}"]:not(.gone)`).first().click();
+      await expect(page.locator(`.vocab-slot[data-slot="${s}"]`)).toHaveClass(/filled/);
+      await page.waitForTimeout(350); // the card's flight in
+      const now = await lineYs(page, "slots", ".vocab-slot");
+      for (let k = 0; k < now.length; k++) expect(Math.abs(now[k] - before[k]), `${words.join(" ")}: slot ${k} after ${s}`).toBeLessThanOrEqual(2);
+    }
+    await expect(page.locator(".slot.filled")).toHaveCount(i + 1, { timeout: 20_000 });
+  }
+
+  await openGame(page, "fill", "7");
+  for (let i = 0; i < 3; i++) {
+    await awaitTurn(page, "fill", i);
+    const before = await lineYs(page, "sentence", ":scope > * > *");
+    const answer = (await page.getByTestId("fill").getAttribute("data-answer"))!;
+    await page.getByTestId("choices").locator(`.word-card[data-word="${answer}"]`).click();
+    await expect(page.getByTestId("gap")).toHaveClass(/filled/);
+    await page.waitForTimeout(350);
+    const now = await lineYs(page, "sentence", ":scope > * > *");
+    for (let k = 0; k < now.length; k++) expect(Math.abs(now[k] - before[k]), `fill ${i}: card ${k}`).toBeLessThanOrEqual(2);
+    await expect(page.locator(".slot.filled")).toHaveCount(i + 1, { timeout: 20_000 });
+  }
+});

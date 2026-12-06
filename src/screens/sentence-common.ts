@@ -115,3 +115,49 @@ export function flipFrom(el: HTMLElement, from: DOMRect) {
     easing: "cubic-bezier(.23,1,.32,1)",
   });
 }
+
+/**
+ * Lay a sentence row out as fixed lines, so nothing jumps when a blank fills.
+ * Each item gets the room of the wider of its card and an empty blank, and
+ * the row breaks greedily on those widths (as flex-wrap would). A blank then
+ * sits on the line its word will have, and neither a short word (a narrower
+ * card) nor a long one (a wider card) can pull later words up or push them
+ * down. Breaks are worked out again only when the row's width changes.
+ *
+ * `items` are the row's children in order, with the word each one shows or
+ * will show. Returns a cleanup.
+ */
+export function fixLines(row: HTMLElement, items: readonly { el: HTMLElement; word: string }[]): () => void {
+  let lastWidth = -1;
+  const lay = () => {
+    const width = row.clientWidth;
+    if (!width || width === lastWidth) return;
+    lastWidth = width;
+    // Measure each card and one empty blank, unseen, with the row's own sizes.
+    const probe = h("div", { class: "sentence-line sentence-probe", "aria-hidden": "true" });
+    const blank = blankSlot({});
+    const cards = items.map((it) => h("span", { class: "word-card" }, cardFace(it.word)));
+    probe.append(blank, ...cards);
+    row.append(probe);
+    const gap = parseFloat(getComputedStyle(probe).columnGap) || 0;
+    const blankW = blank.getBoundingClientRect().width;
+    const room = cards.map((c) => Math.max(c.getBoundingClientRect().width, blankW));
+    probe.remove();
+
+    const lines: HTMLElement[][] = [];
+    let used = 0;
+    items.forEach((it, i) => {
+      const w = room[i];
+      if (!lines.length || used + gap + w > width) {
+        lines.push([]);
+        used = w;
+      } else used += gap + w;
+      lines.at(-1)!.push(it.el);
+    });
+    row.replaceChildren(...lines.map((els) => h("div", { class: "sentence-line" }, ...els)));
+  };
+  lay();
+  const ro = new ResizeObserver(lay);
+  ro.observe(row);
+  return () => ro.disconnect();
+}
