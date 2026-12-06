@@ -1,0 +1,928 @@
+{
+ "meta": {
+  "source": "Draft by Claude (Dec 2026) for docs/SENTENCE-GAMES.md, from words Look & Write has pictures for and the grammar core of ja-common-words.json. review: true until a teacher or native speaker checks it. Built by scripts/sentences-src.mjs.",
+  "stages": {
+   "1": "N が います / あります: the picture word is missing",
+   "2": "N は Adj です: the describing word is missing",
+   "3": "N を V ます: the particle を is missing",
+   "4": "N が すき / きらい です: the particle が is missing",
+   "5": "Place に N が います / あります: the particle に is missing",
+   "6": "Questions: the particle は is missing"
+  },
+  "fields": "cards: the sentence's words in order (one card each, particles their own card); gap: the card Find & Fill leaves out; choices: the cards offered there, the answer first; picture: a Look & Write picture (public/vocab/)."
+ },
+ "sentences": [
+  {
+   "id": "s1-01",
+   "stage": "1",
+   "cards": [
+    "ねこ",
+    "が",
+    "います"
+   ],
+   "gap": 0,
+   "choices": [
+    "ねこ",
+    "いぬ",
+    "とり"
+   ],
+   "picture": "neko.webp",
+   "en": "There is a cat.",
+   "review": true
+  },
+  {
+   "id": "s1-02",
+   "stage": "1",
+   "cards": [
+    "いぬ",
+    "が",
+    "います"
+   ],
+   "gap": 0,
+   "choices": [
+    "いぬ",
+    "さる",
+    "うま"
+   ],
+   "picture": "inu.webp",
+   "en": "There is a dog.",
+   "review": true
+  },
+  {
+   "id": "s1-03",
+   "stage": "1",
+   "cards": [
+    "とり",
+    "が",
+    "います"
+   ],
+   "gap": 0,
+   "choices": [
+    "とり",
+    "くま",
+    "かめ"
+   ],
+   "picture": "tori.webp",
+   "en": "There is a bird.",
+   "review": true
+  },
+  {
+   "id": "s1-04",
+   "stage": "1",
+   "cards": [
+    "うさぎ",
+    "が",
+    "います"
+   ],
+   "gap": 0,
+   "choices": [
+    "うさぎ",
+    "ぞう",
+    "しか"
+   ],
+   "picture": "usagi.webp",
+   "en": "There is a rabbit.",
+   "review": true
+  },
+  {
+   "id": "s1-05",
+   "stage": "1",
+   "cards": [
+    "さかな",
+    "が",
+    "います"
+   ],
+   "gap": 0,
+   "choices": [
+    "さかな",
+    "うし",
+    "ぶた"
+   ],
+   "picture": "sakana.webp",
+   "en": "There is a fish.",
+   "review": true
+  },
+  {
+   "id": "s1-06",
+   "stage": "1",
+   "cards": [
+    "りんご",
+    "が",
+    "あります"
+   ],
+   "gap": 0,
+   "choices": [
+    "りんご",
+    "みかん",
+    "もも"
+   ],
+   "picture": "ringo.webp",
+   "en": "There is an apple.",
+   "review": true
+  },
+  {
+   "id": "s1-07",
+   "stage": "1",
+   "cards": [
+    "かさ",
+    "が",
+    "あります"
+   ],
+   "gap": 0,
+   "choices": [
+    "かさ",
+    "くつ",
+    "はさみ"
+   ],
+   "picture": "kasa.webp",
+   "en": "There is an umbrella.",
+   "review": true
+  },
+  {
+   "id": "s1-08",
+   "stage": "1",
+   "cards": [
+    "はこ",
+    "が",
+    "あります"
+   ],
+   "gap": 0,
+   "choices": [
+    "はこ",
+    "たま",
+    "こま"
+   ],
+   "picture": "hako.webp",
+   "en": "There is a box.",
+   "review": true
+  },
+  {
+   "id": "s2-01",
+   "stage": "2",
+   "cards": [
+    "ぞう",
+    "は",
+    "おおきい",
+    "です"
+   ],
+   "gap": 2,
+   "choices": [
+    "おおきい",
+    "ちいさい",
+    "かるい"
+   ],
+   "picture": "zou.webp",
+   "en": "The elephant is big.",
+   "review": true
+  },
+  {
+   "id": "s2-02",
+   "stage": "2",
+   "cards": [
+    "とり",
+    "は",
+    "ちいさい",
+    "です"
+   ],
+   "gap": 2,
+   "choices": [
+    "ちいさい",
+    "おおきい",
+    "おもい"
+   ],
+   "picture": "tori.webp",
+   "en": "The bird is small.",
+   "review": true
+  },
+  {
+   "id": "s2-03",
+   "stage": "2",
+   "cards": [
+    "くま",
+    "は",
+    "おおきい",
+    "です"
+   ],
+   "gap": 2,
+   "choices": [
+    "おおきい",
+    "ちいさい",
+    "かるい"
+   ],
+   "picture": "kuma.webp",
+   "en": "The bear is big.",
+   "review": true
+  },
+  {
+   "id": "s2-04",
+   "stage": "2",
+   "cards": [
+    "りんご",
+    "は",
+    "あかい",
+    "です"
+   ],
+   "gap": 2,
+   "choices": [
+    "あかい",
+    "あおい",
+    "くろい"
+   ],
+   "picture": "ringo.webp",
+   "en": "The apple is red.",
+   "review": true
+  },
+  {
+   "id": "s2-05",
+   "stage": "2",
+   "cards": [
+    "うみ",
+    "は",
+    "あおい",
+    "です"
+   ],
+   "gap": 2,
+   "choices": [
+    "あおい",
+    "あかい",
+    "くろい"
+   ],
+   "picture": "umi.webp",
+   "en": "The sea is blue.",
+   "review": true
+  },
+  {
+   "id": "s2-06",
+   "stage": "2",
+   "cards": [
+    "はっぱ",
+    "は",
+    "みどり",
+    "です"
+   ],
+   "gap": 2,
+   "choices": [
+    "みどり",
+    "あか",
+    "しろ"
+   ],
+   "picture": "happa.webp",
+   "en": "The leaf is green.",
+   "review": true
+  },
+  {
+   "id": "s2-07",
+   "stage": "2",
+   "cards": [
+    "かめ",
+    "は",
+    "おそい",
+    "です"
+   ],
+   "gap": 2,
+   "choices": [
+    "おそい",
+    "はやい",
+    "あかい"
+   ],
+   "picture": "kame.webp",
+   "en": "The turtle is slow.",
+   "review": true
+  },
+  {
+   "id": "s2-08",
+   "stage": "2",
+   "cards": [
+    "あかちゃん",
+    "は",
+    "ちいさい",
+    "です"
+   ],
+   "gap": 2,
+   "choices": [
+    "ちいさい",
+    "おおきい",
+    "ながい"
+   ],
+   "picture": "akachan.webp",
+   "en": "The baby is small.",
+   "review": true
+  },
+  {
+   "id": "s3-01",
+   "stage": "3",
+   "cards": [
+    "りんご",
+    "を",
+    "たべます"
+   ],
+   "gap": 1,
+   "choices": [
+    "を",
+    "が",
+    "に"
+   ],
+   "picture": "ringo.webp",
+   "en": "(I) eat an apple.",
+   "review": true
+  },
+  {
+   "id": "s3-02",
+   "stage": "3",
+   "cards": [
+    "みず",
+    "を",
+    "のみます"
+   ],
+   "gap": 1,
+   "choices": [
+    "を",
+    "が",
+    "に"
+   ],
+   "picture": "mizu.webp",
+   "en": "(I) drink water.",
+   "review": true
+  },
+  {
+   "id": "s3-03",
+   "stage": "3",
+   "cards": [
+    "うた",
+    "を",
+    "うたいます"
+   ],
+   "gap": 1,
+   "choices": [
+    "を",
+    "が",
+    "に"
+   ],
+   "picture": "uta.webp",
+   "en": "(I) sing a song.",
+   "review": true
+  },
+  {
+   "id": "s3-04",
+   "stage": "3",
+   "cards": [
+    "ほし",
+    "を",
+    "みます"
+   ],
+   "gap": 1,
+   "choices": [
+    "を",
+    "が",
+    "に"
+   ],
+   "picture": "hoshi.webp",
+   "en": "(I) look at the stars.",
+   "review": true
+  },
+  {
+   "id": "s3-05",
+   "stage": "3",
+   "cards": [
+    "かみ",
+    "を",
+    "きります"
+   ],
+   "gap": 1,
+   "choices": [
+    "を",
+    "が",
+    "に"
+   ],
+   "picture": "kami.webp",
+   "en": "(I) cut paper.",
+   "review": true
+  },
+  {
+   "id": "s3-06",
+   "stage": "3",
+   "cards": [
+    "おべんとう",
+    "を",
+    "たべます"
+   ],
+   "gap": 1,
+   "choices": [
+    "を",
+    "が",
+    "に"
+   ],
+   "picture": "obentou.webp",
+   "en": "(I) eat my box lunch.",
+   "review": true
+  },
+  {
+   "id": "s3-07",
+   "stage": "3",
+   "cards": [
+    "たま",
+    "を",
+    "なげます"
+   ],
+   "gap": 1,
+   "choices": [
+    "を",
+    "が",
+    "に"
+   ],
+   "picture": "tama.webp",
+   "en": "(I) throw a ball.",
+   "review": true
+  },
+  {
+   "id": "s3-08",
+   "stage": "3",
+   "cards": [
+    "こま",
+    "を",
+    "まわします"
+   ],
+   "gap": 1,
+   "choices": [
+    "を",
+    "が",
+    "に"
+   ],
+   "picture": "koma.webp",
+   "en": "(I) spin a top.",
+   "review": true
+  },
+  {
+   "id": "s4-01",
+   "stage": "4",
+   "cards": [
+    "いぬ",
+    "が",
+    "すき",
+    "です"
+   ],
+   "gap": 1,
+   "choices": [
+    "が",
+    "に",
+    "で"
+   ],
+   "picture": "inu.webp",
+   "en": "(I) like dogs.",
+   "review": true
+  },
+  {
+   "id": "s4-02",
+   "stage": "4",
+   "cards": [
+    "ねこ",
+    "が",
+    "すき",
+    "です"
+   ],
+   "gap": 1,
+   "choices": [
+    "が",
+    "に",
+    "で"
+   ],
+   "picture": "neko.webp",
+   "en": "(I) like cats.",
+   "review": true
+  },
+  {
+   "id": "s4-03",
+   "stage": "4",
+   "cards": [
+    "いちご",
+    "が",
+    "すき",
+    "です"
+   ],
+   "gap": 1,
+   "choices": [
+    "が",
+    "に",
+    "で"
+   ],
+   "picture": "ichigo.webp",
+   "en": "(I) like strawberries.",
+   "review": true
+  },
+  {
+   "id": "s4-04",
+   "stage": "4",
+   "cards": [
+    "もも",
+    "が",
+    "すき",
+    "です"
+   ],
+   "gap": 1,
+   "choices": [
+    "が",
+    "に",
+    "で"
+   ],
+   "picture": "momo.webp",
+   "en": "(I) like peaches.",
+   "review": true
+  },
+  {
+   "id": "s4-05",
+   "stage": "4",
+   "cards": [
+    "だんご",
+    "が",
+    "すき",
+    "です"
+   ],
+   "gap": 1,
+   "choices": [
+    "が",
+    "に",
+    "で"
+   ],
+   "picture": "dango.webp",
+   "en": "(I) like dumplings.",
+   "review": true
+  },
+  {
+   "id": "s4-06",
+   "stage": "4",
+   "cards": [
+    "さる",
+    "が",
+    "すき",
+    "です"
+   ],
+   "gap": 1,
+   "choices": [
+    "が",
+    "に",
+    "で"
+   ],
+   "picture": "saru.webp",
+   "en": "(I) like monkeys.",
+   "review": true
+  },
+  {
+   "id": "s4-07",
+   "stage": "4",
+   "cards": [
+    "にんじん",
+    "が",
+    "きらい",
+    "です"
+   ],
+   "gap": 1,
+   "choices": [
+    "が",
+    "に",
+    "で"
+   ],
+   "picture": "ninjin.webp",
+   "en": "(I) don't like carrots.",
+   "review": true
+  },
+  {
+   "id": "s4-08",
+   "stage": "4",
+   "cards": [
+    "たまねぎ",
+    "が",
+    "きらい",
+    "です"
+   ],
+   "gap": 1,
+   "choices": [
+    "が",
+    "に",
+    "で"
+   ],
+   "picture": "tamanegi.webp",
+   "en": "(I) don't like onions.",
+   "review": true
+  },
+  {
+   "id": "s5-01",
+   "stage": "5",
+   "cards": [
+    "うみ",
+    "に",
+    "さかな",
+    "が",
+    "います"
+   ],
+   "gap": 1,
+   "choices": [
+    "に",
+    "を",
+    "で"
+   ],
+   "picture": "umi.webp",
+   "en": "There are fish in the sea.",
+   "review": true
+  },
+  {
+   "id": "s5-02",
+   "stage": "5",
+   "cards": [
+    "き",
+    "に",
+    "とり",
+    "が",
+    "います"
+   ],
+   "gap": 1,
+   "choices": [
+    "に",
+    "を",
+    "で"
+   ],
+   "picture": "ki.webp",
+   "en": "There is a bird in the tree.",
+   "review": true
+  },
+  {
+   "id": "s5-03",
+   "stage": "5",
+   "cards": [
+    "はこ",
+    "に",
+    "たま",
+    "が",
+    "あります"
+   ],
+   "gap": 1,
+   "choices": [
+    "に",
+    "を",
+    "で"
+   ],
+   "picture": "hako.webp",
+   "en": "There is a ball in the box.",
+   "review": true
+  },
+  {
+   "id": "s5-04",
+   "stage": "5",
+   "cards": [
+    "うみ",
+    "に",
+    "たこ",
+    "が",
+    "います"
+   ],
+   "gap": 1,
+   "choices": [
+    "に",
+    "を",
+    "で"
+   ],
+   "picture": "tako-octopus.webp",
+   "en": "There is an octopus in the sea.",
+   "review": true
+  },
+  {
+   "id": "s5-05",
+   "stage": "5",
+   "cards": [
+    "き",
+    "に",
+    "さる",
+    "が",
+    "います"
+   ],
+   "gap": 1,
+   "choices": [
+    "に",
+    "を",
+    "で"
+   ],
+   "picture": "saru.webp",
+   "en": "There is a monkey in the tree.",
+   "review": true
+  },
+  {
+   "id": "s5-06",
+   "stage": "5",
+   "cards": [
+    "えだ",
+    "に",
+    "はっぱ",
+    "が",
+    "あります"
+   ],
+   "gap": 1,
+   "choices": [
+    "に",
+    "を",
+    "で"
+   ],
+   "picture": "eda.webp",
+   "en": "There are leaves on the branch.",
+   "review": true
+  },
+  {
+   "id": "s5-07",
+   "stage": "5",
+   "cards": [
+    "そら",
+    "に",
+    "ほし",
+    "が",
+    "あります"
+   ],
+   "gap": 1,
+   "choices": [
+    "に",
+    "を",
+    "で"
+   ],
+   "picture": "hoshi.webp",
+   "en": "There are stars in the sky.",
+   "review": true
+  },
+  {
+   "id": "s5-08",
+   "stage": "5",
+   "cards": [
+    "つき",
+    "に",
+    "うさぎ",
+    "が",
+    "います"
+   ],
+   "gap": 1,
+   "choices": [
+    "に",
+    "を",
+    "で"
+   ],
+   "picture": "tsuki.webp",
+   "en": "There is a rabbit on the moon (a Japanese folk tale).",
+   "review": true
+  },
+  {
+   "id": "s6-01",
+   "stage": "6",
+   "cards": [
+    "これ",
+    "は",
+    "なん",
+    "です",
+    "か"
+   ],
+   "gap": 1,
+   "choices": [
+    "は",
+    "を",
+    "に"
+   ],
+   "picture": "ringo.webp",
+   "en": "What is this?",
+   "review": true
+  },
+  {
+   "id": "s6-02",
+   "stage": "6",
+   "cards": [
+    "ねこ",
+    "は",
+    "どこ",
+    "です",
+    "か"
+   ],
+   "gap": 1,
+   "choices": [
+    "は",
+    "を",
+    "に"
+   ],
+   "picture": "neko.webp",
+   "en": "Where is the cat?",
+   "review": true
+  },
+  {
+   "id": "s6-03",
+   "stage": "6",
+   "cards": [
+    "これ",
+    "は",
+    "だれ",
+    "です",
+    "か"
+   ],
+   "gap": 1,
+   "choices": [
+    "は",
+    "を",
+    "に"
+   ],
+   "picture": "akachan.webp",
+   "en": "Who is this?",
+   "review": true
+  },
+  {
+   "id": "s6-04",
+   "stage": "6",
+   "cards": [
+    "いぬ",
+    "は",
+    "どこ",
+    "です",
+    "か"
+   ],
+   "gap": 1,
+   "choices": [
+    "は",
+    "を",
+    "に"
+   ],
+   "picture": "inu.webp",
+   "en": "Where is the dog?",
+   "review": true
+  },
+  {
+   "id": "s6-05",
+   "stage": "6",
+   "cards": [
+    "これ",
+    "は",
+    "なん",
+    "です",
+    "か"
+   ],
+   "gap": 1,
+   "choices": [
+    "は",
+    "を",
+    "に"
+   ],
+   "picture": "hasami.webp",
+   "en": "What is this?",
+   "review": true
+  },
+  {
+   "id": "s6-06",
+   "stage": "6",
+   "cards": [
+    "これ",
+    "は",
+    "だれ",
+    "です",
+    "か"
+   ],
+   "gap": 1,
+   "choices": [
+    "は",
+    "を",
+    "に"
+   ],
+   "picture": "okaasan.webp",
+   "en": "Who is this?",
+   "review": true
+  },
+  {
+   "id": "s6-07",
+   "stage": "6",
+   "cards": [
+    "とり",
+    "は",
+    "どこ",
+    "です",
+    "か"
+   ],
+   "gap": 1,
+   "choices": [
+    "は",
+    "を",
+    "に"
+   ],
+   "picture": "tori.webp",
+   "en": "Where is the bird?",
+   "review": true
+  },
+  {
+   "id": "s6-08",
+   "stage": "6",
+   "cards": [
+    "これ",
+    "は",
+    "なん",
+    "です",
+    "か"
+   ],
+   "gap": 1,
+   "choices": [
+    "は",
+    "を",
+    "に"
+   ],
+   "picture": "donguri.webp",
+   "en": "What is this?",
+   "review": true
+  }
+ ]
+}

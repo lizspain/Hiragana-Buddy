@@ -147,3 +147,44 @@ Proposed route (not yet decided):
   The list is its own chunk (94 KB, cached for offline); first load 57.4 KB.
   Note: an English key can shadow romaji typed for a different word
   (same → おなじ, not さめ), as dictionary words already did.
+- 5 (Dec 5): katakana Listen & Match. With the Katakana setting on, seven
+  katakana stones follow the six hiragana ones on the path (`KATAKANA_SETS`,
+  `pathSets()` in `match/sets.ts`): kata-1…6 are the hiragana stones' kana
+  in katakana (same sounds, so the same sound rules), kata-7 is look-alikes
+  シツソンワウメヌ. kata-1 opens when the last hiragana stone has 3 stars,
+  or with "Unlock whole path". Same game, stars and clips (katakana play
+  the hiragana clips). The sound rules compare sounds across scripts: a
+  set never holds け and ケ, and a My word set of a katakana word (ネコ) is
+  padded with katakana. Tests: `match/progress.test.ts`,
+  `e2e/match-katakana.spec.ts` (play カ… to 3 stars).
+- Sentence games: design in `docs/SENTENCE-GAMES.md`. Liz's decisions
+  (Dec 5): short playful names (working: Find & Fill, Line Up); their own
+  grown-ups' setting, separate from Katakana; kana on cards is fine; spaces
+  between words; Claude drafts sentences for a teacher's check, class
+  sentences join later; particles always their own card; VOICEVOX now,
+  recording later.
+- Look & Write harder stages: waiting on a word list and pictures.
+- 6 (Dec 5): the sentence games, Find & Fill and Line Up, behind their own
+  grown-ups' switch "Sentence games" (off by default) with its own "Unlock
+  whole path". Each game has its own stone path of six stages.
+  - Sentences: `data/sentences.json`, 48 (6 stages × 8), drafted by Claude
+    from words Look & Write has pictures for, rebuilt by
+    `node scripts/sentences-src.mjs`. All carry `review: true`; the teacher's
+    sheet is `reference/sentences-review.csv`. Stage 1 gaps the picture word,
+    2 the describing word, 3–6 a particle (を, が, に, は).
+  - Find & Fill (`sentence/fill.ts`, `screens/fill.ts`): 8 sentences; the
+    sentence is read card by card with a chime at the gap; stars from first
+    taps on Listen & Match's scale.
+  - Line Up (`sentence/lineup.ts`, `screens/lineup.ts`): 5 of the stage's
+    sentences; tap or drag cards into slots (Look & Write's rules); stars:
+    5 clean → 3, 3+ → 2. On a phone a long sentence wraps to two rows.
+  - Cards are drawn from the stroke data (`wordSvg`); a one-kana card plays
+    its kana clip, particle は and へ as わ and え.
+  - Audio: `node scripts/gen-kana-audio.ts --sentences` → 48 sentence clips
+    and 67 card clips in `public/audio/sentences/` (VOICEVOX 四国めたん,
+    about 1 MB, cached for offline). The engine read every particle right.
+    For Liz's ear: あります, なげます and かるい were split by the engine
+    and merged into one phrase; listen for odd pitch.
+  - Results in `sentenceResults` (backup version 4), games left part way
+    kept like the others.
+  - Tests: `sentence/sentence.test.ts`, `e2e/sentences.spec.ts`.

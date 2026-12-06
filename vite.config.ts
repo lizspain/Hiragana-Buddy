@@ -41,7 +41,7 @@ export default defineConfig({
         // The 71 kana clips (≈300 KB) and Make a Word's 33 word clips (≈130 KB) are precached so Listen & Match works
         // offline from the first visit; they install after the page loads, so
         // they don't count against the first-load budget.
-        globPatterns: ["**/*.{js,css,html,svg,png,webp,woff2,json,webmanifest}", "audio/kana/*.mp3", "audio/words/*.mp3"],
+        globPatterns: ["**/*.{js,css,html,svg,png,webp,woff2,json,webmanifest}", "audio/kana/*.mp3", "audio/words/*.mp3", "audio/sentences/*.mp3"],
         navigateFallback: "index.html",
         runtimeCaching: [
           {

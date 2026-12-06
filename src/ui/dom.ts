@@ -62,6 +62,29 @@ export function kanaSvg(k: string, cls = "kana"): SVGSVGElement {
   return svg;
 }
 
+/**
+ * A word drawn from the stroke data, one full cell per kana side by side (the
+ * sentence games' cards). Small kana are already drawn small and low.
+ */
+export function wordSvg(word: string, cls = "word"): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  const parts = [...word];
+  const STEP = 96; // cells overlap a little: KanjiVG glyphs leave a margin
+  svg.setAttribute("viewBox", `4 0 ${109 + STEP * (parts.length - 1) - 8} 109`);
+  svg.setAttribute("class", cls);
+  svg.setAttribute("aria-hidden", "true");
+  svg.style.setProperty("--len", String(parts.length));
+  parts.forEach((part, i) => {
+    for (const s of glyph(part)?.strokes ?? []) {
+      const p = document.createElementNS(SVG_NS, "path");
+      p.setAttribute("d", s.d);
+      if (i) p.setAttribute("transform", `translate(${STEP * i} 0)`);
+      svg.appendChild(p);
+    }
+  });
+  return svg;
+}
+
 /** Big round icon button with an accessible (spoken by screen readers) label. */
 export function iconButton(icon: string, label: string, onClick: (e: MouseEvent) => void, cls = ""): HTMLButtonElement {
   return h("button", { class: `icon-btn ${cls}`, "aria-label": label, title: label, onclick: onClick, html: icon });
@@ -159,6 +182,14 @@ export const ICON = {
   gear: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="m20 5-1.2 5.3-4.2 1.8-4.6-2.9-4.8 4.8 2.9 4.6L6.3 23 1 24l1 6 5.4.9 1.8 4.3-2.9 4.6 4.8 4.8 4.6-2.9 4.3 1.8 1 5.3h6l1-5.3 4.3-1.8 4.6 2.9 4.8-4.8-2.9-4.6 1.8-4.3L47 30l1-6-5.3-1-1.8-4.3 2.9-4.6L39 9.3l-4.6 2.9-4.3-1.8L29 5Z" fill="currentColor" stroke="#1c1917" stroke-width="1.5" stroke-linejoin="round"/><circle cx="24" cy="27" r="7" fill="#dfbe91" stroke="#1c1917" stroke-width="3"/></svg>`,
   /** A pointing hand (Look & Write's practice word shows tap and drag with it). */
   hand: `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 27V8.5a3.5 3.5 0 0 1 7 0V22l1.6-.8a3.4 3.4 0 0 1 4.4 1.3l.4.7 1.3-.5a3.4 3.4 0 0 1 4.3 1.7l.3.6 1.1-.3a3.4 3.4 0 0 1 4.1 3.2V33c0 7.2-5.3 12.5-12.5 12.5h-2.6c-4 0-7.2-1.9-9.4-5.2l-6.2-9.2a3.3 3.3 0 0 1 5.2-4.1Z" fill="#fffaf0" stroke="#3b2f1e" stroke-width="2.6" stroke-linejoin="round"/></svg>`,
+  /** Find & Fill: a sentence of cards with a dashed gap, and the card that goes in it. */
+  fillCards: svg(
+    `<rect x="3" y="8" width="12" height="13" rx="3" fill="#fffaf0"/><rect x="18" y="8" width="12" height="13" rx="3" stroke-dasharray="3 3.4"/><rect x="33" y="8" width="12" height="13" rx="3" fill="#fffaf0"/><rect x="18" y="30" width="12" height="13" rx="3" fill="#fde68a"/><path d="M24 27v-3" stroke-width="3"/>`,
+  ),
+  /** Line Up: three cards in a row, landing in order. */
+  lineCards: svg(
+    `<rect x="3" y="20" width="12" height="13" rx="3" fill="#fde68a"/><rect x="18" y="20" width="12" height="13" rx="3" fill="#fffaf0"/><rect x="33" y="20" width="12" height="13" rx="3" fill="#fffaf0"/><path d="M6 40h36M37 36l5 4-5 4" stroke-width="3"/><path d="M9 14l15-6 15 6" stroke-width="3" stroke-dasharray="2 4"/>`,
+  ),
   ear: svg(`<path d="M14 20a11 11 0 1 1 22 0c0 7-7 8-8 14-.6 4-4 7-8 6"/><path d="M21 21a4 4 0 1 1 8 0c0 3-4 4-4 7"/>`),
   mic: svg(`<rect x="17" y="5" width="14" height="24" rx="7" fill="currentColor"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7M17 43h14"/>`),
   play: svg(`<path d="M16 10v28l22-14z" fill="currentColor"/>`),

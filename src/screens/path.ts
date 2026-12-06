@@ -4,7 +4,7 @@
 // row of My word stones (the 3 most recently practised words), always open.
 
 import type { Nav, Screen } from "../app";
-import { PATH_SETS, pathSetById, wordSetId } from "../match/sets";
+import { pathSetById, pathSets, wordSetId } from "../match/sets";
 import { unlockAudio } from "../ui/audio";
 import { h, kanaSvg } from "../ui/dom";
 import { getItems, getSettings, matchBestStars } from "../store";
@@ -18,7 +18,8 @@ const WORD_STONES = 3;
 export function pathScreen(nav: Nav, arrival?: PathArrival): Screen {
   return stonePath(
     {
-      ids: PATH_SETS.map((s) => s.id),
+      // With the Katakana setting, the katakana stones follow the hiragana ones.
+      ids: pathSets(getSettings().katakana).map((s) => s.id),
       face: (id) => kanaSvg(pathSetById(id)!.kana[0]),
       best: matchBestStars,
       unlockAll: getSettings().unlockPath,

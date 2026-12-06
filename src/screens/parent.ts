@@ -46,6 +46,7 @@ export function parentScreen(nav: Nav): Screen {
       ),
       matchCard(),
       vocabCard(),
+      sentenceCard(),
       h("section", { class: "card" }, h("h3", null, "Practice history"), items.length ? historyList(items) : h("p", null, "Nothing practised yet.")),
       ...weakest(items),
       h(
@@ -83,6 +84,18 @@ export function parentScreen(nav: Nav): Screen {
       { class: "card", "data-testid": "vocab-card" },
       h("h3", null, VOCAB_NAME.en),
       toggle("vocabUnlockPath", "Unlock whole path", "Open every stage now, for a child who is stuck or already knows these words. Turning it off closes stages not yet earned; stars are kept."),
+    );
+  }
+
+  /** The sentence games (grades 2–3): on the home screen only when turned on. */
+  function sentenceCard() {
+    return h(
+      "section",
+      { class: "card", "data-testid": "sentence-card" },
+      h("h3", null, "Sentence games"),
+      toggle("sentenceGames", "Find & Fill and Line Up", "Two sentence games for grades 2–3 on the home screen. Cards show kana; every card is said when tapped."),
+      toggle("sentenceUnlockPath", "Unlock whole path", "Open every stage of both games now. Turning it off closes stages not yet earned; stars are kept."),
+      h("p", null, "The sentences are a first draft, waiting for a teacher's check."),
     );
   }
 

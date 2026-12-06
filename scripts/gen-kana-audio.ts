@@ -21,6 +21,12 @@
 //     (--only hashi,ame). Default speed for words is 0.85. One-kana words get
 //     no clip: they play their kana's clip.
 //
+//   node scripts/gen-kana-audio.ts --sentences # the sentence games' clips (data/sentences.json)
+//     → public/audio/sentences/: one per sentence (s1-01.mp3), the engine's own
+//     phrasing and pitch, and one per card word of two or more kana
+//     (card-imasu.mp3). Particles は, へ, を are checked to come out as wa, e, o.
+//     One-kana cards get no clip: they play their kana's clip.
+//
 // Never downloads audio: every clip is synthesized locally or recorded by us.
 
 import { spawn, spawnSync } from "node:child_process";
@@ -29,6 +35,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { clipStats, SPEC } from "../src/dev/clip-stats.ts";
 import { LINES } from "../src/audio-lines.ts";
+import { toRomaji } from "wanakana";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const RAW_DIR = join(ROOT, "audio-src", "kana");
@@ -71,7 +78,8 @@ if (SOURCE !== "voicevox" && SOURCE !== "recorded") throw new Error(`--source mu
 const VOICE = opt("voice", "");
 const ALLOW_MISSING = process.argv.includes("--allow-missing");
 const WORDS = process.argv.includes("--words");
-const OUT_DIR = resolve(ROOT, opt("out", join("public", "audio", WORDS ? "words" : "kana")));
+const SENTENCES = process.argv.includes("--sentences");
+const OUT_DIR = resolve(ROOT, opt("out", join("public", "audio", WORDS ? "words" : SENTENCES ? "sentences" : "kana")));
 
 // ---------- the kana list, from the app's own table ----------
 
@@ -458,6 +466,105 @@ async function wordsMain() {
   console.log(`\n${rows.length} clips in ${OUT_DIR} (* = pitch set by hand), kana median loudness ${kanaMed.toFixed(1)} dBFS.`);
 }
 
+// ---------- the sentence games: sentence and card clips ----------
+
+interface SentenceRow {
+  id: string;
+  cards: string[];
+  choices: string[];
+}
+
+/** How a particle card is read inside a sentence. */
+const PARTICLE_MORA: Record<string, { text: string; consonant: string | null; vowel: string }> = {
+  は: { text: "ワ", consonant: "w", vowel: "a" },
+  へ: { text: "エ", consonant: null, vowel: "e" },
+  を: { text: "オ", consonant: null, vowel: "o" },
+};
+
+/** A card's file name from its kana (います → card-imasu.mp3), unique across the list. */
+const cardFile = (word: string): string => `card-${toRomaji(word).replace(/[^a-z-]/g, "")}.mp3`;
+
+/** A whole sentence: the engine's own phrasing; particle は/へ/を forced to wa/e/o. */
+async function synthesizeSentence(s: SentenceRow, speaker: number, warn: (m: string) => void): Promise<Buffer> {
+  const q = (await (await fetch(`${ENGINE}/audio_query?text=${encodeURIComponent(s.cards.join("") + "。")}&speaker=${speaker}`, { method: "POST" })).json()) as Query;
+  const moras = q.accent_phrases.flatMap((p) => p.moras);
+  // Walk the cards against the engine's morae, kana by kana (small kana join the one before).
+  let i = 0;
+  let fixed = false;
+  for (const card of s.cards) {
+    const morae = [...card].filter((k, j, a) => !("ゃゅょぁぃぅぇぉ".includes(k) && j > 0) || !a[j - 1]).length;
+    if (card.length === 1 && PARTICLE_MORA[card]) {
+      const m = moras[i];
+      const want = PARTICLE_MORA[card];
+      if (m && m.text !== want.text) {
+        warn(`particle ${card} read as ${m.text}; set to ${want.text}`);
+        Object.assign(m, want);
+        fixed = true;
+      }
+    }
+    i += morae;
+  }
+  if (i !== moras.length) warn(`engine has ${moras.length} morae (${q.kana}), the cards ${i}`);
+  if (fixed) {
+    const m = await fetch(`${ENGINE}/mora_data?speaker=${speaker}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(q.accent_phrases) });
+    if (!m.ok) throw new Error(`mora_data ${s.id}: ${m.status} ${await m.text()}`);
+    q.accent_phrases = (await m.json()) as Query["accent_phrases"];
+  }
+  for (const p of q.accent_phrases) holdLongVowels(p.moras);
+  Object.assign(q, { speedScale: SPEED, prePhonemeLength: PRE, postPhonemeLength: POST, outputSamplingRate: RATE, outputStereo: false });
+  const r = await fetch(`${ENGINE}/synthesis?speaker=${speaker}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(q) });
+  if (!r.ok) throw new Error(`synthesis ${s.id}: ${r.status} ${await r.text()}`);
+  return Buffer.from(await r.arrayBuffer());
+}
+
+async function sentencesMain() {
+  const list = (JSON.parse(readFileSync(join(ROOT, "data", "sentences.json"), "utf8")) as { sentences: SentenceRow[] }).sentences;
+  const cards = [...new Set(list.flatMap((s) => [...s.cards, ...s.choices]).filter((c) => c.length > 1))];
+  const names = cards.map(cardFile);
+  const dup = names.filter((n, i) => names.indexOf(n) !== i);
+  if (dup.length) throw new Error(`Card file names clash: ${dup.join(" ")}`);
+  const rawDir = join(ROOT, "audio-src", "sentences");
+  mkdirSync(rawDir, { recursive: true });
+  mkdirSync(OUT_DIR, { recursive: true });
+  const warnings = new Map<string, string[]>();
+  let speaker = -1;
+  const engine = async () => {
+    if (speaker >= 0) return speaker;
+    console.log(`VOICEVOX engine ${await ensureEngine()}`);
+    speaker = await styleId();
+    console.log(`${VOICE_NAME} ${STYLE_NAME}: style ${speaker}. speed ${SPEED}, pre ${PRE}s, post ${POST}s`);
+    return speaker;
+  };
+  const jobs: { key: string; file: string; first: string; make: (warn: (m: string) => void) => Promise<Buffer> }[] = [
+    ...list.map((s) => ({ key: s.id, file: `${s.id}.mp3`, first: s.cards[0][0], make: async (warn: (m: string) => void) => synthesizeSentence(s, await engine(), warn) })),
+    ...cards.map((c, i) => ({
+      key: `card:${c}`,
+      file: names[i],
+      first: c[0],
+      make: async (warn: (m: string) => void) => (await synthesizeWord({ id: c, kana: [...c], meaning: c, senses: [] }, { clip: names[i] }, await engine(), warn)).wav,
+    })),
+  ];
+  const manifest: Record<string, string | boolean> = {};
+  for (const j of jobs) {
+    if (ONLY.size && !ONLY.has(j.key)) continue;
+    const warn = (m: string) => warnings.set(j.file, [...(warnings.get(j.file) ?? []), m]);
+    const raw = join(rawDir, j.file.replace(".mp3", ".wav"));
+    if (FRESH || ONLY.size || !existsSync(raw)) {
+      writeFileSync(raw, await j.make(warn));
+      process.stdout.write(j.key + " ");
+    }
+    const { pcm } = processClip(decode(raw), warn, HISS_START.has(j.first));
+    encodeMp3(pcm, join(OUT_DIR, j.file));
+  }
+  process.stdout.write("\n");
+  for (const j of jobs) if (existsSync(join(OUT_DIR, j.file))) manifest[j.key] = j.file;
+  manifest.voice = CREDIT;
+  manifest.interim = true;
+  writeFileSync(join(OUT_DIR, "manifest.json"), JSON.stringify(manifest, null, 1) + "\n");
+  for (const [f, ws] of warnings) console.log(`${f}: ${ws.join("; ")}`);
+  console.log(`${Object.keys(manifest).length - 2} clips in ${OUT_DIR}.`);
+}
+
 // ---------- main ----------
 
 interface Row {
@@ -594,7 +701,7 @@ async function main() {
   console.log(`\n${rows.length} clips in ${OUT_DIR}, median loudness ${med.toFixed(1)} dBFS, ${rows.filter((r) => r.warnings.length).length} with warnings.`);
 }
 
-(WORDS ? wordsMain() : main()).catch((e) => {
+(WORDS ? wordsMain() : SENTENCES ? sentencesMain() : main()).catch((e) => {
   console.error(e);
   process.exit(1);
 });

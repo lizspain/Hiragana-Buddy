@@ -1,0 +1,197 @@
+import { existsSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { HIDDEN_KANA } from "../engine/kana";
+import { FillGame } from "./fill";
+import { dealCards, LineUpGame, lineUpStars } from "./lineup";
+import { SENTENCE_GAMES, SENTENCE_STAGES, SENTENCES, stoneId } from "./sentences";
+
+function seeded(seed: number) {
+  return () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+const strokes = JSON.parse(readFileSync(new URL("../../data/kana-strokes.json", import.meta.url), "utf8")).kana as Record<string, unknown>;
+const pub = (p: string) => new URL(`../../public/${p}`, import.meta.url);
+
+/**
+ * Choices that would also make a right sentence, kept by hand (docs/SENTENCE-GAMES.md
+ * "Game 1"): ねこ が / ねこ も both work, so も is never offered where が is the answer.
+ */
+const ALSO_RIGHT: Record<string, string[]> = { が: ["も", "は"], を: ["も"], に: ["にも", "と"], は: ["も"] };
+
+describe("the sentence list", () => {
+  it("has six stages of eight sentences", () => {
+    expect(SENTENCE_STAGES.map((s) => s.id)).toEqual(["1", "2", "3", "4", "5", "6"]);
+    for (const s of SENTENCE_STAGES) expect(s.sentences, s.id).toHaveLength(8);
+  });
+
+  it("draws every card with kana the app has, 3 to 5 cards a sentence", () => {
+    for (const s of SENTENCES) {
+      for (const k of [...s.cards.join(""), ...s.choices.join("")]) expect(k in strokes && !HIDDEN_KANA.has(k), `${s.id} ${k}`).toBe(true);
+      expect(s.cards.length, s.id).toBeGreaterThanOrEqual(3);
+      expect(s.cards.length, s.id).toBeLessThanOrEqual(5);
+    }
+  });
+
+  it("offers three different choices, the answer first, none also right", () => {
+    for (const s of SENTENCES) {
+      expect(s.choices[0], s.id).toBe(s.cards[s.gap]);
+      expect(new Set(s.choices).size, s.id).toBe(3);
+      for (const c of s.choices.slice(1)) expect(ALSO_RIGHT[s.choices[0]] ?? [], `${s.id}: ${c}`).not.toContain(c);
+    }
+  });
+
+  it("shows a picture the app ships, and has a clip for every sentence and longer card", () => {
+    const manifest = JSON.parse(readFileSync(pub("audio/sentences/manifest.json"), "utf8")) as Record<string, string>;
+    for (const s of SENTENCES) {
+      expect(existsSync(pub(`vocab/${s.picture}`)), s.picture).toBe(true);
+      expect(manifest[s.id], s.id).toBeTruthy();
+      for (const c of [...s.cards, ...s.choices]) if (c.length > 1) expect(manifest[`card:${c}`], c).toBeTruthy();
+    }
+    for (const f of Object.values(manifest)) if (typeof f === "string" && f.endsWith(".mp3")) expect(existsSync(pub(`audio/sentences/${f}`)), f).toBe(true);
+  });
+
+  it("is still a draft: every sentence waits for a teacher's check", () => {
+    expect(SENTENCES.every((s) => s.review)).toBe(true);
+  });
+
+  it("names each game's stones apart", () => {
+    expect(stoneId("fill", "1")).toBe("fill-1");
+    expect(stoneId("lineup", "6")).toBe("lineup-6");
+  });
+});
+
+describe("Find & Fill", () => {
+  const stage = SENTENCE_STAGES[0];
+
+  function play(g: FillGame, wrongFirst = 0) {
+    g.unlock();
+    const wrong = g.choices.filter((c) => c !== g.answer);
+    for (let i = 0; i < wrongFirst; i++) {
+      expect(g.tap(wrong[i % wrong.length]).kind).toBe("wrong");
+      g.unlock();
+    }
+    const r = g.tap(g.answer!);
+    expect(r.kind).toBe("found");
+    g.next();
+  }
+
+  it("plays 8 sentences; all first tap → 3 stars", () => {
+    const g = new FillGame(stage, seeded(1));
+    expect(g.sentences).toHaveLength(8);
+    for (let i = 0; i < 8; i++) play(g);
+    expect(g.done).toBe(true);
+    expect(g.hits).toBe(8);
+    expect(g.stars).toBe(3);
+  });
+
+  it("ignores taps while locked; a wrong tap counts against the sentence only", () => {
+    const g = new FillGame(stage, seeded(2));
+    expect(g.tap(g.answer!).kind).toBe("ignored");
+    play(g, 1);
+    expect(g.wrongTaps[0]).toBe(1);
+    for (let i = 1; i < 8; i++) play(g);
+    expect(g.hits).toBe(7);
+    expect(g.stars).toBe(3);
+  });
+
+  it("glows the answer after the third wrong tap; every game earns at least a star", () => {
+    const g = new FillGame(stage, seeded(3));
+    g.unlock();
+    const wrong = g.choices.filter((c) => c !== g.answer);
+    g.tap(wrong[0]);
+    g.tap(wrong[1]);
+    const r = g.tap(wrong[0]);
+    expect(r).toEqual({ kind: "wrong", wrongs: 3, hint: true });
+    expect(g.hinting).toBe(true);
+    g.tap(g.answer!);
+    g.next();
+    for (let i = 1; i < 8; i++) play(g, 1);
+    expect(g.stars).toBe(1);
+  });
+
+  it("carries on a saved game where it stopped", () => {
+    const g = new FillGame(stage, seeded(4));
+    play(g, 2);
+    play(g);
+    const s = g.save()!;
+    expect(s.index).toBe(2);
+    const back = new FillGame(stage, seeded(9), s);
+    expect(back.index).toBe(2);
+    expect(back.sentences.map((x) => x.id)).toEqual(g.sentences.map((x) => x.id));
+    expect(back.wrongTaps.slice(0, 2)).toEqual([2, 0]);
+    expect(FillGame.fits({ order: ["x"], index: 0, wrongTaps: [0] }, stage)).toBe(false);
+  });
+});
+
+describe("Line Up", () => {
+  const stage = SENTENCE_STAGES[4]; // 5 cards a sentence
+
+  function build(g: LineUpGame, wrongFirst = 0) {
+    g.unlock();
+    for (let i = 0; i < wrongFirst; i++) {
+      const slot = g.leftmostEmpty;
+      const bad = g.cards.find((c) => c.slot === null && c.word !== g.sentence!.cards[slot])!;
+      expect(g.tap(bad.id).kind).toBe("wrong");
+    }
+    while (!g.sentenceDone) {
+      const slot = g.leftmostEmpty;
+      const c = g.cards.find((x) => x.slot === null && x.word === g.sentence!.cards[slot])!;
+      expect(g.tap(c.id).kind).toBe("placed");
+    }
+    g.next();
+  }
+
+  it("plays 5 of the stage's sentences; all clean → 3 stars", () => {
+    const g = new LineUpGame(stage, seeded(1));
+    expect(g.sentences).toHaveLength(SENTENCE_GAMES.lineup.perGame);
+    expect(new Set(g.sentences.map((s) => s.id)).size).toBe(5);
+    for (let i = 0; i < 5; i++) build(g);
+    expect(g.done).toBe(true);
+    expect(g.stars).toBe(3);
+  });
+
+  it("stars: 5 clean → 3, 3 or 4 → 2, else 1", () => {
+    expect([0, 1, 2, 3, 4, 5].map(lineUpStars)).toEqual([1, 1, 1, 2, 2, 3]);
+    const g = new LineUpGame(stage, seeded(2));
+    build(g, 1);
+    build(g, 1);
+    for (let i = 2; i < 5; i++) build(g);
+    expect(g.cleanSentences).toBe(3);
+    expect(g.stars).toBe(2);
+  });
+
+  it("deals the cards out of order", () => {
+    for (let seed = 1; seed < 100; seed++)
+      for (const s of SENTENCES) expect(dealCards(s, seeded(seed)).map((c) => c.word).join(" "), s.id).not.toBe(s.cards.join(" "));
+  });
+
+  it("a drop on a slot needing another word is wrong; on a filled slot it's nothing; the hint glows after three", () => {
+    const g = new LineUpGame(stage, seeded(5));
+    g.unlock();
+    const s = g.sentence!;
+    const last = s.cards.length - 1;
+    const first = g.cards.find((c) => c.word === s.cards[0])!;
+    expect(g.drop(first.id, last).kind).toBe("wrong");
+    const lastCard = g.cards.find((c) => c.word === s.cards[last])!;
+    expect(g.drop(lastCard.id, last)).toEqual({ kind: "placed", slot: last, done: false });
+    expect(g.drop(first.id, last).kind).toBe("ignored");
+    g.drop(first.id, 1);
+    expect(g.tap(first.id).kind).toBe("placed"); // the leftmost empty slot is 0
+    const bad = g.cards.find((c) => c.slot === null && c.word !== s.cards[1])!;
+    expect(g.tap(bad.id)).toEqual({ kind: "wrong", wrongs: 3, hint: true });
+    expect(g.cards.find((c) => c.id === g.hintCard)!.word).toBe(s.cards[1]);
+  });
+
+  it("carries on a saved game", () => {
+    const g = new LineUpGame(stage, seeded(6));
+    build(g, 2);
+    const save = g.save()!;
+    const back = new LineUpGame(stage, seeded(7), save);
+    expect(back.index).toBe(1);
+    expect(back.sentences.map((s) => s.id)).toEqual(g.sentences.map((s) => s.id));
+    expect(back.wrongCards[0]).toBe(2);
+  });
+});
