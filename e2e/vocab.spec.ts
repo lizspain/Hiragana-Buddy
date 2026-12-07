@@ -343,7 +343,7 @@ test("the path: 1A open from the start, each stone shows its first picture, the 
   await expect(stone(page, "1A")).toHaveAttribute("data-open", "true");
   for (const id of ["1B", "2A", "2B"]) {
     await expect(stone(page, id)).toHaveAttribute("data-open", "false");
-    await expect(stone(page, id)).toBeHidden(); // not on the path until the stage before has 3 stars
+    await expect(stone(page, id)).toBeHidden(); // not on the path until the stage before has 2 stars
   }
   await expect(stone(page, "1A").locator("img.stone-picture")).toHaveAttribute("src", "vocab/te.webp");
   await expect(stone(page, "2A").locator("img.stone-picture")).toHaveAttribute("src", "vocab/ha.webp"); // there, though hidden
@@ -364,17 +364,28 @@ test("a game of 8 clean words opens 1B: Go on, its stars fly onto 1A, 1B flips o
   await expect(stone(page, "1B")).toBeVisible(); // appeared on the path
   await expect(stone(page, "1B")).toHaveClass(/current/);
   await expect(stone(page, "2A")).toBeHidden();
+  // 3 stars: 1A's golden stone comes out beside it.
+  await expect(page.locator('[data-testid=gold-stone][data-set="gold:1A"]')).toBeVisible();
+  await expect(page.locator('[data-testid=gold-stone][data-set="gold:1B"]')).toBeHidden();
 });
 
-test("a best below 3 stars keeps the next stage closed, and shows only the stars earned", async ({ page }) => {
-  await home(page, { vocabPracticeDone: true }, [result("1A", 2)]);
+test("a best below 2 stars keeps the next stage closed, and shows only the stars earned", async ({ page }) => {
+  await home(page, { vocabPracticeDone: true }, [result("1A", 1)]);
   await page.getByTestId("go-vocab").click();
-  await expect(stone(page, "1A").locator(".stone-stars .star")).toHaveCount(2);
+  await expect(stone(page, "1A").locator(".stone-stars .star")).toHaveCount(1);
   await expect(stone(page, "1B")).toBeHidden();
 });
 
+test("2 stars are enough to open the next stage (Liz, Dec 6)", async ({ page }) => {
+  await home(page, { vocabPracticeDone: true }, [result("1A", 2)]);
+  await page.getByTestId("go-vocab").click();
+  await expect(stone(page, "1B")).toHaveAttribute("data-open", "true");
+  await expect(stone(page, "1B")).toHaveClass(/current/);
+  await expect(stone(page, "2A")).toBeHidden();
+});
+
 test("grown-ups: Unlock whole path opens every stage; off again closes the unearned ones and keeps stars", async ({ page }) => {
-  await home(page, { vocabPracticeDone: true }, [result("1A", 3), result("2A", 2)]);
+  await home(page, { vocabPracticeDone: true }, [result("1A", 3), result("2A", 1)]);
   await page.getByRole("button", { name: /Settings/ }).focus();
   for (let i = 0; i < 3; i++) await page.keyboard.press("Enter"); // the hold gate's keyboard route
   const card = page.getByTestId("vocab-card");
@@ -392,7 +403,7 @@ test("grown-ups: Unlock whole path opens every stage; off again closes the unear
   await expect(stone(page, "1B")).toHaveAttribute("data-open", "true"); // earned: 1A has 3 stars
   await expect(stone(page, "2A")).toBeHidden();
   await expect(stone(page, "2B")).toBeHidden();
-  await expect(stone(page, "2A")).toHaveAttribute("data-best", "2"); // stars kept
+  await expect(stone(page, "2A")).toHaveAttribute("data-best", "1"); // stars kept
 });
 
 test("first visit: the practice word つき, with a hand showing tap then drag; unscored; then the game", async ({ page }) => {
@@ -459,12 +470,12 @@ test("every word has its picture: all 112 files load at 512 px", async ({ page }
 
 const CLASS_DONE = ["1A", "1B", "2A"].map((id) => result(id, 3));
 
-test("theme stages are hidden until 2B has 3 stars, then follow it as four stones along the path", async ({ page }) => {
-  await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 2)]);
+test("theme stages are hidden until 2B has 2 stars, then follow it as four stones along the path", async ({ page }) => {
+  await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 1)]);
   await page.getByTestId("go-vocab").click();
   for (const id of ["colours", "shapes", "animals", "numbers"]) await expect(stone(page, id)).toBeHidden();
 
-  await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 3)]);
+  await home(page, { vocabPracticeDone: true }, [...CLASS_DONE, result("2B", 2)]);
   await page.getByTestId("go-vocab").click();
   const boxes = [];
   for (const id of ["colours", "shapes", "animals", "numbers"]) {
@@ -613,4 +624,111 @@ test("Android-sized fingertips tap tiles, and a thumb resting on a tile doesn't 
   await expect(slot(page, 1)).toHaveClass(/filled/);
   await page.waitForTimeout(300);
   await expect(rest).not.toHaveClass(/wiggle/); // the thumb's lift counts for nothing
+});
+
+// ---------- golden stones (Liz, Dec 6 2026) ----------
+
+const goldStone = (page: Page, id: string) => page.locator(`[data-testid=gold-stone][data-set="gold:${id}"]`);
+
+test("golden stones: hidden until their stage has 3 stars, then at its right", async ({ page }) => {
+  await home(page, { vocabPracticeDone: true }, [result("1A", 2)]);
+  await page.getByTestId("go-vocab").click();
+  await expect(stone(page, "1B")).toBeVisible();
+  await expect(goldStone(page, "1A")).toBeHidden();
+
+  await home(page, { vocabPracticeDone: true }, [result("1A", 3)]);
+  await page.getByTestId("go-vocab").click();
+  await expect(goldStone(page, "1A")).toBeVisible();
+  await expect(goldStone(page, "1A")).toHaveAttribute("data-open", "true");
+  await expect(goldStone(page, "1B")).toBeHidden();
+  const a = (await stone(page, "1A").boundingBox())!;
+  const g = (await goldStone(page, "1A").boundingBox())!;
+  expect(g.x).toBeGreaterThan(a.x + a.width - 2); // at its right
+  expect(Math.abs(g.y + g.height / 2 - (a.y + a.height / 2))).toBeLessThan(a.height); // beside it
+  // Whole on screen, even on a phone.
+  expect(g.x + g.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await expect(goldStone(page, "1A")).not.toHaveClass(/wreathed/);
+  await expect(stone(page, "1B")).toHaveClass(/current/); // the mascot stays on the main path
+});
+
+test("a golden game says no word until it's spelled: no play button, silent after a wrong tile, then letters and word", async ({ page }) => {
+  await home(page, { vocabPracticeDone: true }, [result("1A", 3)]);
+  await page.getByTestId("go-vocab").click();
+  await goldStone(page, "1A").click();
+  await expect(game(page)).toHaveAttribute("data-gold", "true");
+  await expect(game(page)).toHaveAttribute("data-practice", "false");
+  const word = await ready(page, 0);
+  await expect(page.getByTestId("speaker")).toHaveCount(0);
+  await page.getByTestId("picture").click(); // the picture says nothing either
+  await page.waitForTimeout(400);
+  expect(await said(page)).toEqual([]);
+  // A wrong tile slides back and the word is still not said.
+  const extra = (await tiles(page).locator(".match-tile").evaluateAll((els, w) => els.map((e) => (e as HTMLElement).dataset.kana!).find((k) => !w.includes(k)), word))!;
+  await tile(page, extra).click();
+  await expect(game(page)).toHaveAttribute("data-state", "await", { timeout: 10_000 });
+  expect(await said(page)).toEqual([]);
+  // Spelled: each letter, then the word, as its confirmation.
+  const kana = await wordTiles(page);
+  for (const k of kana) await tile(page, k).click();
+  await expect.poll(() => said(page), { timeout: 10_000 }).toEqual(expect.arrayContaining([...kana]));
+  await expect.poll(async () => (await said(page)).length, { timeout: 10_000 }).toBe(kana.length + 1);
+  // Kept under the golden stone's own id, not the stage's.
+  await expect.poll(async () => Object.keys(((await readStore(page, "inProgress")) ?? {}) as object)).toContain("p1:vocab:gold:1A");
+});
+
+test("3 stars on a golden stone: its stars fly in and a wreath of leaves grows round it", async ({ page }) => {
+  test.setTimeout(150_000);
+  await home(page, { vocabPracticeDone: true }, [result("1A", 3)]);
+  await page.getByTestId("go-vocab").click();
+  await goldStone(page, "1A").click();
+  for (let i = 0; i < 8; i++) await spellByTap(page, i);
+  await expect(game(page)).toHaveAttribute("data-stars", "3", { timeout: 20_000 });
+  await expect.poll(() => readStore(page, "vocabResults")).toEqual(expect.arrayContaining([expect.objectContaining({ stageId: "gold:1A", stars: 3 })]));
+  await page.getByRole("button", { name: "Go on" }).click({ timeout: 10_000 });
+  await expect(page.getByTestId("vocab-path")).toHaveAttribute("data-ready", "true", { timeout: 20_000 });
+  await expect(goldStone(page, "1A")).toHaveAttribute("data-best", "3");
+  await expect(goldStone(page, "1A")).toHaveClass(/wreathed/);
+  await expect(goldStone(page, "1A").locator(".wreath")).toBeVisible();
+  await expect(stone(page, "1A")).toHaveAttribute("data-best", "3"); // the stage's own stars untouched
+  await expect(stone(page, "1A")).not.toHaveClass(/wreathed/);
+});
+
+test("2 stars on a golden stone: no wreath yet; the Unlock whole path switch brings every golden stone out", async ({ page }) => {
+  await home(page, { vocabPracticeDone: true }, [result("1A", 3), result("gold:1A", 2)]);
+  await page.getByTestId("go-vocab").click();
+  await expect(goldStone(page, "1A")).toHaveAttribute("data-best", "2");
+  await expect(goldStone(page, "1A").locator(".stone-stars .star")).toHaveCount(2);
+  await expect(goldStone(page, "1A")).not.toHaveClass(/wreathed/);
+
+  await home(page, { vocabPracticeDone: true, vocabUnlockPath: true }, []);
+  await page.getByTestId("go-vocab").click();
+  for (const id of ["1A", "2B", "colours", "friends"]) await expect(goldStone(page, id)).toHaveAttribute("data-open", "true");
+});
+
+test("wreathed golden stones overlap nothing and stay on screen, the mascot included", async ({ page }) => {
+  const ids = ["1A", "1B", "2A", "2B", "colours", "shapes", "animals", "numbers", "body", "food", "sizes", "fall", "friends"];
+  // Every golden stone wreathed; 2B unplayed so the mascot stands beside a golden stone (whole path unlocked).
+  await home(page, { vocabPracticeDone: true, vocabUnlockPath: true }, ids.flatMap((id) => (id === "2B" ? [result(`gold:${id}`, 3)] : [result(id, 3), result(`gold:${id}`, 3)])));
+  await page.getByTestId("go-vocab").click();
+  await expect(page.locator(".stone.gold.wreathed")).toHaveCount(ids.length);
+  await expect(stone(page, "2B")).toHaveClass(/current/);
+  const report = await page.evaluate(() => {
+    const els: { name: string; r: DOMRect; own: Element }[] = [];
+    document.querySelectorAll(".trail .stone").forEach((b) => els.push({ name: (b as HTMLElement).dataset.set!, r: b.getBoundingClientRect(), own: b }));
+    document.querySelectorAll(".trail .stone.wreathed .wreath").forEach((w) => els.push({ name: `wreath ${(w.parentElement as HTMLElement).dataset.set}`, r: w.getBoundingClientRect(), own: w.parentElement! }));
+    const m = document.querySelector(".path-mascot")!;
+    els.push({ name: "mascot", r: m.getBoundingClientRect(), own: m });
+    const hit = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    const overlaps: string[] = [];
+    for (let i = 0; i < els.length; i++)
+      for (let j = i + 1; j < els.length; j++) {
+        const [a, b] = [els[i], els[j]];
+        if (a.own === b.own) continue;
+        if ([a.name, b.name].includes("mascot") && [a.name, b.name].includes("2B")) continue; // it stands on its stone
+        if (hit(a.r, b.r)) overlaps.push(`${a.name} x ${b.name}`);
+      }
+    const offscreen = els.filter((e) => e.r.left < 0 || e.r.right > innerWidth).map((e) => e.name);
+    return { overlaps, offscreen };
+  });
+  expect(report).toEqual({ overlaps: [], offscreen: [] });
 });

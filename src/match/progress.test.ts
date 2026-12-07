@@ -184,21 +184,22 @@ describe("the set path", () => {
     expect(currentStone(s)).toBe(0);
   });
 
-  it("opens the next stone only at 3 stars", () => {
-    expect(pathState(ids, bests({ "class-1": 2 })).map((x) => x.open)).toEqual([true, false, false, false]);
-    const s = pathState(ids, bests({ "class-1": 3, "class-2": 1 }));
+  it("opens the next stone at 2 stars", () => {
+    expect(pathState(ids, bests({ "class-1": 1 })).map((x) => x.open)).toEqual([true, false, false, false]);
+    expect(pathState(ids, bests({ "class-1": 3 })).map((x) => x.open)).toEqual([true, true, false, false]);
+    const s = pathState(ids, bests({ "class-1": 2, "class-2": 1 }));
     expect(s.map((x) => x.open)).toEqual([true, true, false, false]);
     expect(currentStone(s)).toBe(1);
   });
 
   it("the grown-ups switch opens every stone; the mascot still waits at the first unfinished one", () => {
-    const s = pathState(ids, bests({ "class-1": 3 }), true);
+    const s = pathState(ids, bests({ "class-1": 2 }), true);
     expect(s.every((x) => x.open)).toBe(true);
     expect(currentStone(s)).toBe(1);
   });
 
-  it("with every stone at 3 stars the mascot rests on the last", () => {
-    const s = pathState(ids, () => 3);
+  it("with every stone at 2 stars or more the mascot rests on the last", () => {
+    const s = pathState(ids, () => 2);
     expect(currentStone(s)).toBe(3);
   });
 });

@@ -151,7 +151,7 @@ Proposed route (not yet decided):
   katakana stones follow the six hiragana ones on the path (`KATAKANA_SETS`,
   `pathSets()` in `match/sets.ts`): kata-1…6 are the hiragana stones' kana
   in katakana (same sounds, so the same sound rules), kata-7 is look-alikes
-  シツソンワウメヌ. kata-1 opens when the last hiragana stone has 3 stars,
+  シツソンワウメヌ. kata-1 opens when the last hiragana stone has 2 stars,
   or with "Unlock whole path". Same game, stars and clips (katakana play
   the hiragana clips). The sound rules compare sounds across scripts: a
   set never holds け and ケ, and a My word set of a katakana word (ネコ) is
@@ -195,3 +195,11 @@ Proposed route (not yet decided):
   missing words: 16 verbs, 8 adjectives, 8 adverbs, 24 particles. Each
   sentence carries `gapKind`, and a unit test keeps nouns out. The review
   sheet has a "kind" column. 7 new card clips; unused ones removed.
+- Katakana opens itself (Dec 6, Liz): once every basic hiragana あ to ん
+  (46, the chart's first page) has 2 stars or more as a single letter in
+  the writing game, the Katakana setting turns on, once
+  (`katakana-unlock.ts`, `unlockKatakana()` in store.ts, run after every
+  writing session and on load). `katakanaEarned` keeps it from happening
+  twice, so a grown-up who turns it off keeps it off. The chart's カタカナ
+  chip glows, with a burst of stars, until it's first tapped
+  (`katakanaNew`). Every stone path now opens the next stone at 2 stars.

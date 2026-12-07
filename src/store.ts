@@ -19,6 +19,7 @@ import { addVocabResult, bestVocabStars, mergeVocabResults, type VocabResult } f
 import { addGameResult, bestGameStars, mergeGameResults } from "./match/progress";
 import type { FillSave } from "./sentence/fill";
 import type { LineUpSave } from "./sentence/lineup";
+import { hiraganaGoalMet } from "./katakana-unlock";
 
 export interface Settings {
   expandLongVowel: boolean;
@@ -36,6 +37,10 @@ export interface Settings {
   vocabPracticeDone: boolean;
   /** Grown-ups switch: offer katakana beside hiragana in the chart and the word screen (grades 2–3). */
   katakana: boolean;
+  /** Every basic hiragana reached 2 stars, so katakana turned itself on (once: a grown-up may turn it off again). */
+  katakanaEarned: boolean;
+  /** Katakana just turned itself on: the chart's カタカナ chip glows until it's tapped. */
+  katakanaNew: boolean;
   /** Grown-ups switch: the sentence games, Find & Fill and Line Up, on the home screen (grades 2–3). */
   sentenceGames: boolean;
   /** Grown-ups switch: every sentence-game stone open (turning it off closes unearned stones; stars are kept). */
@@ -94,6 +99,8 @@ const DEFAULT_PROFILE = "p1";
 export const DEFAULT_SETTINGS: Settings = {
   expandLongVowel: false,
   katakana: false,
+  katakanaEarned: false,
+  katakanaNew: false,
   sentenceGames: false,
   sentenceUnlockPath: false,
   skipPhase1WhenMastered: true,
@@ -137,6 +144,7 @@ export async function loadStore(): Promise<void> {
     kanaProgress = kp ?? [];
     vocabResults = vr ?? [];
     sentenceResults = sr ?? [];
+    await unlockKatakana(); // letters written before this rule came in count too
   } catch {
     // Private mode or storage blocked: run with defaults, in memory only.
   }
@@ -178,6 +186,7 @@ export async function recordSession(
   item.sessions.push(session);
   if (item.sessions.length > MAX_SESSIONS) item.sessions.splice(0, item.sessions.length - MAX_SESSIONS);
   await persistItems();
+  await unlockKatakana();
   if (!persistAsked) {
     persistAsked = true;
     void navigator.storage?.persist?.().catch(() => false);
@@ -195,6 +204,22 @@ async function persistItems() {
 }
 
 export const bestStars = (item: Item): number => Math.max(0, ...item.sessions.map((s) => s.stars));
+
+/** A single letter's best stars in the writing game (0 if never written alone). */
+const letterStars = (kana: string): number => {
+  const item = findItem("kana", [kana]);
+  return item ? bestStars(item) : 0;
+};
+
+/**
+ * Turn katakana on, once, when every basic hiragana has 2 stars (Liz, Dec 6
+ * 2026; katakana-unlock.ts). Returns whether it just happened.
+ */
+export async function unlockKatakana(): Promise<boolean> {
+  if (settings.katakanaEarned || !hiraganaGoalMet(letterStars)) return false;
+  await saveSettings({ katakanaEarned: true, katakanaNew: !settings.katakana, katakana: true });
+  return true;
+}
 
 /** A kana counts as mastered after a 3-star phase-3 result in any session. */
 export function isMastered(kana: string): boolean {

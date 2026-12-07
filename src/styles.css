@@ -1127,6 +1127,29 @@ input:focus-visible {
   background: var(--peach);
 }
 
+/* カタカナ just opened itself: a warm golden glow until it's tapped. */
+.chip.new {
+  animation: chip-new 1.4s ease-in-out infinite;
+}
+
+@keyframes chip-new {
+  50% {
+    box-shadow:
+      0 var(--lift) 0 var(--edge),
+      0 0 0 6px rgb(243 167 19 / 45%),
+      0 0 18px 6px rgb(243 167 19 / 40%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip.new {
+    animation: none;
+    box-shadow:
+      0 var(--lift) 0 var(--edge),
+      0 0 0 5px rgb(243 167 19 / 55%);
+  }
+}
+
 .tile-row {
   display: flex;
   flex-wrap: wrap;

@@ -3,22 +3,27 @@
 // "Getting in".
 //
 // One stone per set or stage, with the mascot standing on the current one (the
-// first open stone without 3 stars), centred and bobbing: one tap on it starts
+// first open stone short of 2 stars), centred and bobbing: one tap on it starts
 // a game, so a child never chooses from a grid. Each stone shows its face (a
 // kana, or a picture) and the best stars earned on it (never empty outlines).
-// A stone opens when the one before reaches 3 stars, or when a grown-up has
+// A stone opens when the one before reaches 2 stars (UNLOCK_STARS), or when a grown-up has
 // unlocked the whole path. A stone that isn't open isn't shown at all: the
 // path ends at the last open stone (Liz, Nov 2026), so there is never a row of
 // closed stones to feel behind on.
 //
 // Arriving from a game, its new best stars fly onto its stone; if that stone
-// just reached 3 stars, the next one appears on the path and the mascot hops
+// just reached 2 stars, the next one appears on the path and the mascot hops
 // onto it.
+//
+// A path can give each stone a golden stone at its right (Look & Write, Liz,
+// Dec 6 2026). It appears when its stone reaches `gold.opensAt` stars (or the
+// whole path is unlocked), plays apart from the main path (the mascot never
+// stands on it), and at `gold.wreathAt` stars wears a wreath of leaves.
 
 import "../match/path.css";
 import type { Screen } from "../app";
 import { currentStone, pathState, type StoneState } from "../match/progress";
-import { stepChime, unlockAudio } from "../ui/audio";
+import { stepChime, twinkle, unlockAudio } from "../ui/audio";
 import { pebbleSpots } from "./path-dots";
 import { h, ICON, iconButton, mascot } from "../ui/dom";
 
@@ -44,11 +49,24 @@ export interface PathSpec {
   name: (id: string, i: number) => string;
   /** The screen's testid ("path", "vocab-path"). */
   testId: string;
-  /** The stone that must reach 3 stars before this one opens (default: the one before; null: always open). */
+  /** The stone that must reach 2 stars before this one opens (default: the one before; null: always open). */
   opensAfter?: (id: string, i: number) => string | null;
+  /** A golden stone beside each stone (Look & Write). */
+  gold?: GoldSpec;
   /** Anything above the path (Listen & Match's My word row). Stones it makes get `stone(...)`. */
   top?: (tools: PathTools) => HTMLElement | null;
   home: () => void;
+}
+
+export interface GoldSpec {
+  /** The golden stone's id for a stone. */
+  id: (id: string) => string;
+  /** Best stars its stone needs before it appears. */
+  opensAt: number;
+  /** Best stars on it that earn the wreath. */
+  wreathAt: number;
+  /** Its name for screen readers. */
+  name: (id: string, i: number) => string;
 }
 
 export interface PathTools {
@@ -71,6 +89,10 @@ export function stonePath(spec: PathSpec, arrival?: PathArrival): Screen {
   const shown: Best = (id) => (arrival && id === arrival.setId ? (Math.min(arrival.before, real(id)) as 0 | 1 | 2 | 3) : real(id));
   const before = pathState(ids, shown, unlockAll, spec.opensAfter);
   const after = pathState(ids, real, unlockAll, spec.opensAfter);
+  const gold = spec.gold;
+  /** Whether stone i's golden stone is out, given best stars and where its stone stands. */
+  const goldOpen = (states: readonly StoneState[], best: Best, i: number) =>
+    !!gold && states[i].open && (unlockAll || best(ids[i]) >= gold.opensAt);
   let alive = true;
 
   const stoneEls = new Map<string, HTMLButtonElement>();
@@ -108,8 +130,34 @@ export function stonePath(spec: PathSpec, arrival?: PathArrival): Screen {
       starSlots(s.best, real(s.id)),
     );
     stoneEls.set(s.id, b);
-    // Not open yet: not shown (it appears when the stone before reaches 3 stars).
-    return h("li", { class: s.open ? "stone-spot" : "stone-spot unseen", style: `--i:${i}` }, b);
+    // Not open yet: not shown (it appears when the stone before reaches 2 stars).
+    return h("li", { class: s.open ? "stone-spot" : "stone-spot unseen", style: `--i:${i}` }, b, gold ? goldStone(s, i) : null);
+  }
+
+  /** Stone i's golden stone, at its right: hidden until it's out. */
+  function goldStone(s: StoneState, i: number): HTMLElement {
+    const g = gold!;
+    const id = g.id(s.id);
+    const open = goldOpen(before, shown, i);
+    const name = g.name(s.id, i);
+    const b = h(
+      "button",
+      {
+        class: `stone gold${open ? "" : " locked unseen"}${shown(id) >= g.wreathAt ? " wreathed" : ""}`,
+        "data-testid": "gold-stone",
+        "data-set": id,
+        "data-open": String(open),
+        "data-best": String(shown(id)),
+        "aria-label": open ? `Play ${name}` : `${name}, not open yet`,
+        disabled: !open,
+        onclick: go(id),
+      },
+      h("span", { class: "wreath", "aria-hidden": "true", html: WREATH }),
+      h("span", { class: "stone-face" }, spec.face(s.id, i)),
+      starSlots(shown(id), real(id)),
+    );
+    stoneEls.set(id, b);
+    return b;
   }
 
 
@@ -117,7 +165,7 @@ export function stonePath(spec: PathSpec, arrival?: PathArrival): Screen {
 
   // ---------- the path ----------
 
-  const trail = h("ol", { class: "trail" }, before.map(pathStone));
+  const trail = h("ol", { class: gold ? "trail with-gold" : "trail" }, before.map(pathStone));
   const dots = h("div", { class: "trail-dots", "aria-hidden": "true" });
   const trailBox = h("div", { class: "trail-box" }, dots, trail);
   const layDots = () => dots.replaceChildren(...pathDots([...trail.querySelectorAll<HTMLElement>(".stone-spot:not(.unseen)")]));
@@ -216,6 +264,33 @@ export function stonePath(spec: PathSpec, arrival?: PathArrival): Screen {
       await wait(reducedMotion() ? 320 : 620);
       b.classList.remove("appearing");
     }
+    // Golden stones that just came out appear beside their stones.
+    for (let i = 0; i < ids.length && alive; i++) {
+      if (!gold || goldOpen(before, shown, i) || !goldOpen(after, real, i)) continue;
+      await wait(300);
+      const id = gold.id(ids[i]);
+      const b = stoneEls.get(id)!;
+      b.classList.remove("locked", "unseen");
+      b.disabled = false;
+      b.dataset.open = "true";
+      b.setAttribute("aria-label", `Play ${gold.name(ids[i], i)}`);
+      b.classList.add("appearing");
+      b.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" });
+      twinkle();
+      await wait(reducedMotion() ? 320 : 620);
+      b.classList.remove("appearing");
+    }
+    // A golden stone that just earned its wreath: the leaves grow round it.
+    if (gold && alive && arrival && real(arrival.setId) >= gold.wreathAt && arrival.before < gold.wreathAt) {
+      const b = stone && stone.classList.contains("gold") ? stone : null;
+      if (b) {
+        await wait(250);
+        b.classList.add("wreathed", "wreath-new");
+        twinkle();
+        await wait(reducedMotion() ? 300 : 900);
+        b.classList.remove("wreath-new");
+      }
+    }
     const target = currentStone(after);
     if (alive && target !== startAt) {
       await wait(200);
@@ -237,6 +312,34 @@ export function stonePath(spec: PathSpec, arrival?: PathArrival): Screen {
     },
   };
 }
+
+/** A wreath of leaves round a mastered golden stone: two branches meeting at the bottom, open at the top. */
+const WREATH = (() => {
+  const cx = 100, cy = 88, rx = 94, ry = 80;
+  const at = (deg: number) => [cx + rx * Math.cos((deg * Math.PI) / 180), cy + ry * Math.sin((deg * Math.PI) / 180)];
+  let leaves = "";
+  let stems = "";
+  for (const side of [1, -1]) {
+    // Bottom (90°) round to near the top: the right branch goes 90 → -55, the left 90 → 235.
+    const from = 98, to = 235;
+    const deg = (t: number) => (side === -1 ? from + (to - from) * t : 180 - (from + (to - from) * t));
+    const pts: string[] = [];
+    for (let k = 0; k <= 24; k++) pts.push(at(deg(k / 24)).map((v) => v.toFixed(1)).join(","));
+    stems += `<polyline points="${pts.join(" ")}" />`;
+    const n = 9;
+    for (let k = 0; k < n; k++) {
+      const t = (k + 0.6) / (n + 0.2);
+      const [x, y] = at(deg(t));
+      const [x2, y2] = at(deg(t + 0.01));
+      const along = (Math.atan2(y2 - y, x2 - x) * 180) / Math.PI; // the way the branch grows
+      const size = 1 - t * 0.35;
+      for (const tilt of [-38, 38]) {
+        leaves += `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(along + tilt).toFixed(1)}) scale(${size.toFixed(2)})" d="M0 0C5-7 15-7 21 0C15 7 5 7 0 0Z" />`;
+      }
+    }
+  }
+  return `<svg viewBox="0 0 200 176" preserveAspectRatio="none"><g class="wreath-stem">${stems}</g><g class="wreath-leaves">${leaves}</g></svg>`;
+})();
 
 /** Where a stone sits in the trail box, from layout (a bobbing or appearing stone's animation doesn't move it). */
 function stoneBox(spot: HTMLElement) {

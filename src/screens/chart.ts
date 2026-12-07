@@ -3,7 +3,8 @@ import { charts, katakanaCharts } from "../data";
 import type { Script } from "../engine/kana";
 import { sayKana, unlockAudio } from "../ui/audio";
 import { h, ICON, iconButton, kanaSvg, stars } from "../ui/dom";
-import { bestStars, findItem, getSettings } from "../store";
+import { bestStars, findItem, getSettings, saveSettings } from "../store";
+import { pageBurst } from "../ui/burst";
 
 type Page = "basic" | "voiced" | "small";
 const PAGE_ICON: Record<Script, Record<Page, string>> = {
@@ -41,6 +42,19 @@ export function scriptSwitch(current: Script, onPick: (s: Script) => void): HTML
   const set = (s: Script) => markScript(el, s);
   el.append(...chips);
   set(current);
+  // Katakana has just opened itself: its chip glows, with a burst of stars, until it's tapped.
+  if (getSettings().katakanaNew) {
+    const kata = chips[1];
+    kata.classList.add("new");
+    kata.dataset.testid = "katakana-new";
+    requestAnimationFrame(() => {
+      if (kata.isConnected && !matchMedia("(prefers-reduced-motion: reduce)").matches) pageBurst(kata, 1100);
+    });
+    kata.addEventListener("click", () => {
+      kata.classList.remove("new");
+      void saveSettings({ katakanaNew: false });
+    }, { once: true });
+  }
   return el;
 }
 

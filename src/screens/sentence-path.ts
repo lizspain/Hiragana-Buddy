@@ -1,6 +1,6 @@
 // The sentence games' stone paths (docs/SENTENCE-GAMES.md): one per game, a
 // stone per stage, each showing a picture of its own (STONE_PICTURES) and the best
-// stars earned. Stage 1 is open from the start; the next opens at 3 stars, or
+// stars earned. Stage 1 is open from the start; the next opens at 2 stars, or
 // when a grown-up unlocks the whole path. The shared stone path draws it.
 
 import "../vocab/vocab.css";

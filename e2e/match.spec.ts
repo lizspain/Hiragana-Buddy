@@ -237,7 +237,7 @@ test("the path starts with only the first stone open, the mascot on it", async (
   await expect(stone(page, "class-1").locator("xpath=..").locator(".path-mascot")).toHaveCount(1);
   for (const id of ["class-2", "auto-3", "auto-4", "auto-5", "auto-6"]) {
     await expect(stone(page, id)).toHaveAttribute("data-open", "false");
-    await expect(stone(page, id)).toBeHidden(); // not on the path until the stone before has 3 stars
+    await expect(stone(page, id)).toBeHidden(); // not on the path until the stone before has 2 stars
   }
   await expect(page.getByTestId("word-stone")).toHaveCount(0); // no saved words yet
 });

@@ -124,3 +124,90 @@ test("with the setting off, loanwords stay hiragana", async ({ page }) => {
   await expect(tiles.first()).toHaveAttribute("data-kana", "け");
   await expect(page.getByTestId("script-switch")).toHaveCount(0);
 });
+
+// ---------- katakana opens itself (Liz, Dec 6 2026) ----------
+
+const BASIC = [..."あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"];
+
+/** One-letter practice items, each with one session of the given stars. */
+async function seedLetters(page: Page, stars: Record<string, number>) {
+  const at = "2026-12-01T10:00:00.000Z";
+  const items = Object.entries(stars).map(([k, s]) => ({
+    id: `kana:${k}`, profileId: "p1", kind: "kana", input: k, mode: "chart", kana: [k], createdAt: at, lastPracticedAt: at,
+    sessions: [{ at, score: s === 3 ? 90 : s === 2 ? 70 : 50, stars: s, perKana: [{ kana: k, score: 70, retries: 0 }], drawing: [] }],
+  }));
+  await page.evaluate(async (items) => {
+    const db = await new Promise<IDBDatabase>((res, rej) => {
+      const r = indexedDB.open("hiragana-buddy");
+      r.onupgradeneeded = () => r.result.createObjectStore("data");
+      r.onsuccess = () => res(r.result);
+      r.onerror = rej;
+    });
+    const tx = db.transaction("data", "readwrite");
+    tx.objectStore("data").put(items, "items");
+    await new Promise((r) => (tx.oncomplete = r));
+    db.close();
+  }, items);
+}
+
+const allBut = (k: string, s = 2) => Object.fromEntries(BASIC.filter((x) => x !== k).map((x) => [x, s]));
+
+test("katakana stays closed while any letter あ to ん is short of 2 stars", async ({ page }) => {
+  await page.goto("/");
+  await seedLetters(page, { ...allBut("ぬ", 3), ぬ: 1 });
+  await page.reload();
+  await page.getByTestId("go-letter").click();
+  await expect(page.locator('.chart-cell[data-kana="あ"]')).toBeVisible();
+  await expect(page.getByTestId("script-switch")).toHaveCount(0);
+});
+
+test("writing the last letter to 2 stars turns katakana on: the カタカナ chip glows until it's tapped", async ({ page }) => {
+  await page.goto("/");
+  await seedLetters(page, allBut("あ"));
+  await page.reload();
+  await page.getByTestId("go-letter").click();
+  await expect(page.getByTestId("script-switch")).toHaveCount(0);
+  await page.locator('.chart-cell[data-kana="あ"]').click();
+  const strokes = data["あ"].strokes;
+  for (const phase of [1, 2, 3]) {
+    for (let k = 0; k < strokes.length; k++) {
+      await expect(stage(page)).toHaveAttribute("data-phase", String(phase));
+      await expect(stage(page)).toHaveAttribute("data-stroke", String(k));
+      await expect(stage(page)).toHaveAttribute("data-busy", "false");
+      await drawMouse(page, strokes[k].points);
+      await expect(stage(page)).toHaveAttribute("data-outcome", "accept");
+    }
+  }
+  await expect(page.getByTestId("my-word")).toBeVisible({ timeout: 10_000 });
+  await page.getByTestId("done-home").click();
+  await page.getByTestId("go-letter").click();
+  const chip = page.getByTestId("katakana-new");
+  await expect(chip).toBeVisible();
+  await expect(chip).toHaveClass(/new/);
+  await chip.click();
+  await expect(page.locator('.chart-cell[data-kana="ア"]')).toBeVisible();
+  await expect(chip).not.toHaveClass(/new/);
+  // Settled: no glow next time, and katakana stays on.
+  await page.reload();
+  await page.getByTestId("go-letter").click();
+  await expect(page.getByTestId("script-switch")).toBeVisible();
+  await expect(page.getByTestId("katakana-new")).toHaveCount(0);
+});
+
+test("once earned, a grown-up can turn katakana off and it stays off", async ({ page }) => {
+  await page.goto("/");
+  await seedLetters(page, allBut("", 2));
+  await setSettings(page, { katakana: false, katakanaEarned: true, katakanaNew: false });
+  await page.reload();
+  await page.getByTestId("go-letter").click();
+  await expect(page.locator('.chart-cell[data-kana="あ"]')).toBeVisible();
+  await expect(page.getByTestId("script-switch")).toHaveCount(0);
+});
+
+test("letters written before the rule came in count: katakana opens on the next visit", async ({ page }) => {
+  await page.goto("/");
+  await seedLetters(page, allBut("", 3));
+  await page.reload();
+  await page.getByTestId("go-letter").click();
+  await expect(page.getByTestId("katakana-new")).toBeVisible();
+});

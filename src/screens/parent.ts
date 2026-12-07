@@ -41,7 +41,7 @@ export function parentScreen(nav: Nav): Screen {
         toggle("sound", "Sound and voice", "Chimes and spoken prompts. Turn off for classrooms."),
         toggle("skipPhase1WhenMastered", "Skip “watch” for known letters", "After a 3-star letter, start it at the tracing step."),
         toggle("expandLongVowel", "Spell ー as a vowel", "じぇーむず becomes じぇえむず for new words."),
-        toggle("katakana", "Katakana", "Adds a ひらがな / カタカナ switch to the letter chart and the word screen."),
+        toggle("katakana", "Katakana", "Adds a ひらがな / カタカナ switch to the letter chart and the word screen. Turns on by itself, once, when every letter あ to ん has 2 stars."),
         voiceStatus(),
       ),
       matchCard(),

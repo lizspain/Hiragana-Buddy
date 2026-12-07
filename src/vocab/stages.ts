@@ -2,10 +2,10 @@
 // "Words and stages", "Expansion stages"). Each class set's 16 words become
 // two stages of 8, in worksheet order. Theme stages (Colours, Shapes, Animals:
 // 8 words; Numbers: 10) follow a class stage on the path: they open together
-// when that stage reaches 3 stars. Newsletter stages (Body and family, Food,
+// when that stage reaches 2 stars. Newsletter stages (Body and family, Food,
 // Sizes and places, Fall and the moon, Friends, things and feelings: 8 to 10
 // words of up to 5 kana) carry the main path on after the class stages, each
-// opening when the one before reaches 3 stars. The list is checked when the module loads in
+// opening when the one before reaches 2 stars. The list is checked when the module loads in
 // development and by the unit tests.
 
 import raw from "../../data/vocab-words.json";
@@ -142,7 +142,7 @@ export function buildStages(words: readonly VocabWord[]): VocabStage[] {
   return [...classes.flatMap((c) => [c, ...themes.filter((t) => t.branch === c.id)]), ...news];
 }
 
-/** The stage that must reach 3 stars before this one opens: a theme stage's branch, else the main-path stage (class or newsletter) before. */
+/** The stage that must reach 2 stars before this one opens: a theme stage's branch, else the main-path stage (class or newsletter) before. */
 export function opensAfter(stages: readonly VocabStage[], id: string): string | null {
   const s = stages.find((x) => x.id === id);
   if (!s) return null;
@@ -165,3 +165,17 @@ export const VOCAB_STAGES: readonly VocabStage[] = buildStages(VOCAB_WORDS);
 export const stageFace = (s: VocabStage): VocabSense => (s.words.find((w) => w.face) ?? s.words[0]).senses[0];
 
 export const stageById = (id: string): VocabStage | undefined => VOCAB_STAGES.find((s) => s.id === id);
+
+// ---------- golden stones ----------
+//
+// Beside each stage's stone sits its golden stone (Liz, Dec 6 2026): the same
+// words with no spoken prompt, so the child spells from memory; the word is
+// said only once it's spelled, as the confirmation. It has its own stars,
+// saved under its own id, and appears once its stage has GOLD_OPENS_AT stars.
+
+const GOLD_PREFIX = "gold:";
+/** The golden stone's id for a stage ("1A" → "gold:1A"): its results and saved game use it. */
+export const goldId = (stageId: string): string => GOLD_PREFIX + stageId;
+export const isGoldId = (id: string): boolean => id.startsWith(GOLD_PREFIX);
+/** The stage a stone plays: a golden stone's stage, or the id itself. */
+export const baseStageId = (id: string): string => (isGoldId(id) ? id.slice(GOLD_PREFIX.length) : id);

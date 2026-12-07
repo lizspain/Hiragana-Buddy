@@ -141,8 +141,11 @@ export function mergeProgress(mine: KanaProgress[], incoming: unknown): KanaProg
 
 // ---------- the set path ----------
 
-/** Best stars a set needs before the next stone opens (decided 2026-11-25). */
-export const UNLOCK_STARS = 3;
+/**
+ * Best stars a stone needs before the next one opens, in every game with a
+ * stone path (3 from 2026-11-25; 2 from Liz, Dec 6 2026).
+ */
+export const UNLOCK_STARS = 2;
 
 export interface StoneState {
   id: string;
@@ -170,7 +173,7 @@ export function pathState(
   });
 }
 
-/** The stone the mascot stands on: the first open one without full stars (else the last open one). */
+/** The stone the mascot stands on: the first open one short of UNLOCK_STARS (else the last open one). */
 export function currentStone(stones: readonly StoneState[]): number {
   const i = stones.findIndex((s) => s.open && s.best < UNLOCK_STARS);
   if (i >= 0) return i;
