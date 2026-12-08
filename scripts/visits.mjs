@@ -47,7 +47,7 @@ try {
 // Hash address → branch, from the deployment list.
 const branchOf = new Map();
 try {
-  const deps = JSON.parse(cf(`pages deployments list ${PROJECT}`));
+  const deps = JSON.parse(cf(`pages deployments list --project-name ${PROJECT}`));
   for (const d of Array.isArray(deps) ? deps : (deps.result ?? [])) {
     const host = d.url && new URL(d.url).hostname;
     const branch = d.deployment_trigger?.metadata?.branch;
