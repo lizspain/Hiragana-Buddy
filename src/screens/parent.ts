@@ -65,7 +65,7 @@ export function parentScreen(nav: Nav): Screen {
         "section",
         { class: "card about" },
         h("h3", null, "About"),
-        h("p", null, "Hiragana Buddy. Free, no ads, no accounts. Nothing is sent anywhere."),
+        h("p", null, "Hiragana Buddy. Free, no ads, no accounts. The app sends nothing anywhere; the website only counts how many times it is opened each day, with nothing about who."),
         h("p", null, "Stroke order data: KanjiVG, © Ulrich Apel, CC BY-SA 3.0."),
         letterSoundsCredit(),
         h("p", null, "Romaji conversion: WanaKana (MIT)."),

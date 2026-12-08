@@ -27,8 +27,13 @@ decisions in `plans/vocab-spelling.md`. Same non-negotiables.
 - Ink appears under the finger on the next frame, in every phase.
 - 40 fps minimum, 60 target, on a mid-tier phone and a base iPad.
 - Touch first, mouse must work too. Palms and resting hands must do nothing.
-- Nothing leaves the device: no analytics, no network calls except loading
-  the app's own static files. No accounts.
+- Nothing leaves the device: no analytics in the app, no network calls
+  except loading the app's own static files. No accounts. One agreed
+  exception, on the server side only (Dec 2026): a Pages Function
+  (`functions/_middleware.ts`) tallies app opens and page loads per address
+  per day in Workers Analytics Engine, so Liz can see who opens previews.
+  It stores only the address and the kind of hit (no IP, user agent, path
+  or country), and the app sends nothing extra. Read with `npm run visits`.
 - Static site only (GitHub Pages / Cloudflare Pages).
 
 ## Stack

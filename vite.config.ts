@@ -42,6 +42,7 @@ export default defineConfig({
         // offline from the first visit; they install after the page loads, so
         // they don't count against the first-load budget.
         globPatterns: ["**/*.{js,css,html,svg,png,webp,woff2,json,webmanifest}", "audio/kana/*.mp3", "audio/words/*.mp3", "audio/sentences/*.mp3"],
+        globIgnores: ["_routes.json"], // Cloudflare's routing file for the visit counter, not part of the app
         navigateFallback: "index.html",
         runtimeCaching: [
           {
@@ -53,5 +54,5 @@ export default defineConfig({
       },
     }),
   ],
-  test: { include: ["src/**/*.test.ts"] },
+  test: { include: ["src/**/*.test.ts", "tests/**/*.test.ts"] },
 });

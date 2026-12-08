@@ -249,7 +249,7 @@ The app is a static site, so hosting is free: build with Vite and publish to Git
 - **Cloudflare Pages** — free plan allows [500 builds a month and up to 20,000 files of 25 MiB each](https://developers.cloudflare.com/pages/platform/limits), far beyond this app's needs, with a global CDN.
 - **Custom domain** — optional, roughly the cost of a yearly domain registration; makes the flyer link shorter.
 
-**Sharing with other families.** A one-page flyer with a QR code to the URL and a picture of "Add to Home Screen". Because nothing is collected or sent, there is no sign-up, no consent form and no privacy policy beyond a one-line "Everything stays on this device" note in the parent menu. Avoid adding analytics or crash reporting; that is what would bring in children's-privacy obligations.
+**Sharing with other families.** A one-page flyer with a QR code to the URL and a picture of "Add to Home Screen". Because nothing is collected or sent, there is no sign-up, no consent form and no privacy policy beyond a one-line "Everything stays on this device" note in the parent menu. Avoid adding analytics or crash reporting; that is what would bring in children's-privacy obligations. The one exception (Dec 2026) is a server-side tally on Cloudflare of how often each address (production and each preview) is opened per day, with no IP address, device details or anything about the child; the app itself sends nothing extra.
 
 ## Resource pack, milestones and acceptance
 
