@@ -457,8 +457,8 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
     const from = pictureEls[0]?.getBoundingClientRect();
     if (reducedMotion() || !from?.width) return put();
     const to = slot.getBoundingClientRect();
-    const fly = h("span", { class: clean ? "pebble gold" : "pebble", "aria-hidden": "true" }, h("img", { src: pictureUrl(word.senses[0]), alt: "" }));
-    Object.assign(fly.style, { position: "fixed", zIndex: "40", left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` });
+    const fly = h("span", { class: clean ? "pebble gold flying" : "pebble flying", "aria-hidden": "true" }, h("img", { src: pictureUrl(word.senses[0]), alt: "" }));
+    Object.assign(fly.style, { position: "fixed", zIndex: "40", left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, padding: `${to.width * 0.14}px` });
     document.body.appendChild(fly);
     cleanups.push(() => fly.remove());
     const dx = from.left + from.width / 2 - (to.left + to.width / 2);
