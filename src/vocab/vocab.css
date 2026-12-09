@@ -84,12 +84,23 @@
   -webkit-touch-callout: none;
 }
 
-/* Pebbles here: gold for a word spelled with no wrong tile, plain otherwise. */
+/* Pebbles here: gold for a word spelled with no wrong tile, plain otherwise.
+   A pebble flying into the tray sits on <body>, outside the screen (whose
+   entrance animation would shift a fixed child), so it carries `.flying` and
+   its padding in pixels: 14% there would be 14% of the window, not the slot. */
 .screen.vocab .pebble {
   padding: 14%;
 }
 
-.screen.vocab .pebble img {
+/* Hidden, and without the landing bounce, until its flight starts (an
+   animation takes hold a frame after it's made): it never flashes in the slot. */
+.pebble.flying {
+  animation: none;
+  opacity: 0;
+}
+
+.screen.vocab .pebble img,
+.pebble.flying img {
   width: 100%;
   height: 100%;
   border-radius: 30%;
