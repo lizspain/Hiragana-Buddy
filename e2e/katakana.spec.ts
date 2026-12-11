@@ -150,6 +150,24 @@ async function seedLetters(page: Page, stars: Record<string, number>) {
   }, items);
 }
 
+/** One setting as stored in IndexedDB (not the app's copy in memory). */
+function storedSetting(page: Page, key: string) {
+  return page.evaluate(async (key) => {
+    const db = await new Promise<IDBDatabase>((res, rej) => {
+      const r = indexedDB.open("hiragana-buddy");
+      r.onsuccess = () => res(r.result);
+      r.onerror = rej;
+    });
+    const value = await new Promise<Record<string, unknown> | undefined>((res, rej) => {
+      const r = db.transaction("data").objectStore("data").get("settings");
+      r.onsuccess = () => res(r.result);
+      r.onerror = rej;
+    });
+    db.close();
+    return value?.[key];
+  }, key);
+}
+
 const allBut = (k: string, s = 2) => Object.fromEntries(BASIC.filter((x) => x !== k).map((x) => [x, s]));
 
 test("katakana stays closed while any letter あ to ん is short of 2 stars", async ({ page }) => {
@@ -187,6 +205,8 @@ test("writing the last letter to 2 stars turns katakana on: the カタカナ chi
   await chip.click();
   await expect(page.locator('.chart-cell[data-kana="ア"]')).toBeVisible();
   await expect(chip).not.toHaveClass(/new/);
+  // The tap saves in the background: wait until it's stored, or the reload can beat it (CI flake, Dec 2026).
+  await expect.poll(() => storedSetting(page, "katakanaNew")).toBe(false);
   // Settled: no glow next time, and katakana stays on.
   await page.reload();
   await page.getByTestId("go-letter").click();
