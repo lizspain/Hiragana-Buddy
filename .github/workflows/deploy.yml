@@ -11,9 +11,12 @@ permissions:
   pages: write
   id-token: write
 
+# One queue per pull request, and one for main: a pull request's run never
+# cancels main's. A newer push to a pull request replaces its older run; runs
+# on main finish, so a deploy isn't cut off half way.
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
