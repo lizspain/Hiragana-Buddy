@@ -136,6 +136,8 @@ Rules for every set:
 - Steady beat: about 2 s from a correct tap to the next sound.
 - Can't be played silent: if mute is on, the button shows a crossed-out speaker and tapping it
   turns sound on before the path opens.
+- While mute is on, the home screen also shows a "Sound is off. Tap to turn it on" pill under
+  the title, so a muted app can't be mistaken for a broken one (Dec 2026).
 - The home button in the top corner goes straight home, no question asked. The game in progress
   is kept (after every tap, so closing the app keeps it too), and the same stone picks up where
   it stopped: same board, same pebbles, same scores so far. It is scored once finished. Changed
@@ -193,7 +195,10 @@ stays on the device and is never sent anywhere.
 ## Risks
 
 - **iOS audio:** silent until first tap; mute switch / Low Power Mode. Unlock on the home
-  screen's first tap; show a visual "sound on?" hint if playback fails.
+  screen's first tap; show a visual "sound on?" hint if playback fails. Silent Mode mutes a
+  page's sounds without any error (the hint can't show), so the app asks iOS for "playback"
+  audio, which Silent Mode leaves alone, and hands it back while the app's own sound is off
+  (`claimPlayback` in `src/ui/audio.ts`, Dec 2026).
 - **Guessing:** wrong taps only wiggle and replay, and thresholds sit above the random average.
 - **Audio slips:** final recordings must pass review before release.
 - **Stalling on a stone:** 3 stars needs 7/8. The tile preview, the glow hint, the mixed-up list

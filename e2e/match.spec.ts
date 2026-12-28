@@ -144,6 +144,44 @@ test("with sound off, the button shows it and turns sound back on", async ({ pag
   await expect(page.getByTestId("go-listen").getByLabel("Sound is off")).toHaveCount(0);
 });
 
+test("with sound off, a note under the title says so and turns sound back on", async ({ page }) => {
+  await home(page, { sound: false });
+  const speaker = page.getByTestId("sound-on");
+  await expect(speaker).toBeVisible();
+  await speaker.click();
+  // Both signs of "sound is off" go at once, and the choice is saved.
+  await expect(speaker).toHaveCount(0);
+  await expect(page.getByTestId("go-listen").getByLabel("Sound is off")).toHaveCount(0);
+  await expect.poll(async () => ((await readStore(page, "settings")) as { sound?: boolean } | undefined)?.sound).toBe(true);
+  await page.goto("/");
+  await expect(page.getByTestId("go-word")).toBeVisible();
+  await expect(page.getByTestId("sound-on")).toHaveCount(0);
+});
+
+test("with sound on, there is no sound-off note", async ({ page }) => {
+  await home(page);
+  await expect(page.getByTestId("go-word")).toBeVisible();
+  await expect(page.getByTestId("sound-on")).toHaveCount(0);
+});
+
+// Safari only: Silent Mode mutes a page's "ambient" audio, which is every
+// clip and chime here. Chromium has no navigator.audioSession, so a stand-in
+// records what the app asks for.
+test("on an iPad the app asks for playback audio, and hands it back while sound is off", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "audioSession", { value: { type: "auto" }, configurable: true });
+  });
+  const sessionType = () => page.evaluate(() => (navigator as unknown as { audioSession: { type: string } }).audioSession.type);
+  await home(page);
+  await expect(page.getByTestId("go-word")).toBeVisible();
+  expect(await sessionType()).toBe("playback");
+  await home(page, { sound: false });
+  await expect(page.getByTestId("sound-on")).toBeVisible();
+  expect(await sessionType()).toBe("auto");
+  await page.getByTestId("sound-on").click();
+  expect(await sessionType()).toBe("playback");
+});
+
 const readStore = (page: Page, key: string) =>
   page.evaluate(
     (k) =>
