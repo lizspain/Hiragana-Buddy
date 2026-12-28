@@ -1,6 +1,6 @@
 import type { Nav, Screen } from "../app";
-import { setSoundEnabled, unlockAudio } from "../ui/audio";
-import { h, holdButton, html, ICON, kanaSvg, mascot, modal } from "../ui/dom";
+import { setSoundEnabled, thunk, unlockAudio } from "../ui/audio";
+import { h, holdButton, html, ICON, kanaSvg, mascot, modal, quiet } from "../ui/dom";
 import { getSettings, saveSettings } from "../store";
 import { VOCAB_ICON, VOCAB_NAME } from "../vocab/config";
 import { SENTENCE_GAMES, type SentenceGameKind } from "../sentence/sentences";
@@ -25,6 +25,7 @@ export function homeScreen(nav: Nav): Screen {
       ),
       holdButton(ICON.gear, "Settings", 1500, () => nav.parent()),
     ),
+    getSettings().sound ? null : soundOnButton(),
     h(
       "nav",
       { class: "big-choices" },
@@ -67,6 +68,35 @@ export function homeScreen(nav: Nav): Screen {
       maybeShowInstallTip();
     },
   };
+}
+
+/**
+ * Sound off is saved on the device, and the switch for it sits on the writing
+ * screen where a stray tap reaches it, so a muted app looked the same as a
+ * broken one from here. While sound is off, a crossed-out speaker pill sits
+ * under the title (the header has no room for a second round button on a
+ * phone); one tap turns sound back on, with the "tok" that says so, and the
+ * pill goes away along with the badge on Listen & Match.
+ */
+function soundOnButton(): HTMLButtonElement {
+  const btn = h(
+    "button",
+    {
+      class: "pill-btn soft sound-off-pill",
+      "data-testid": "sound-on",
+      onclick: () => {
+        setSoundEnabled(true);
+        void saveSettings({ sound: true });
+        unlockAudio();
+        thunk();
+        btn.closest(".home")?.querySelector(".muted-badge")?.remove();
+        btn.remove();
+      },
+    },
+    h("span", { html: ICON.soundOff }),
+    "Sound is off. Tap to turn it on",
+  );
+  return quiet(btn);
 }
 
 /**
