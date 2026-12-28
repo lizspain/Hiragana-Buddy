@@ -571,6 +571,25 @@ test("tapping a tile in the tile editor plays that kana's VOICEVOX clip", async 
   await expect.poll(() => played).toContain("ko.mp3");
 });
 
+test("a small kana says its full-size sound, not its name: ゃ says や", async ({ page }) => {
+  const played: string[] = [];
+  page.on("request", (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.includes("/audio/") && path.endsWith(".mp3")) played.push(path.split("/audio/")[1]);
+  });
+  await page.goto("/");
+  await page.getByTestId("go-word").click();
+  await page.getByTestId("word-input").fill("kya");
+  await expect(page.getByTestId("tiles").locator(".tile:not(.add)")).toHaveCount(2); // き and ゃ
+  await page.getByTestId("tiles").locator(".tile").nth(1).click(); // ゃ
+  await expect.poll(() => played).toContain("kana/ya.mp3");
+  await page.waitForTimeout(600);
+  // The old clip that says the name, "ちいさい や", is never fetched.
+  const old = await page.evaluate(async () => ((await (await fetch("audio/manifest.json")).json()) as { ja: Record<string, string> }).ja["ちいさい や"]);
+  expect(old).toBeTruthy();
+  expect(played).not.toContain(old);
+});
+
 test("the About screen credits the kana voice, as its terms require", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /Settings/ }).focus();

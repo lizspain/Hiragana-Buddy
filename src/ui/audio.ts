@@ -8,7 +8,7 @@
 //
 // Sounds: tiny synthesised chimes (Web Audio), no files.
 
-import { allOrderLines, LINES, orderLine, PRAISE, soundOf, VOWEL_OF, type Line, type LineId } from "../audio-lines";
+import { allOrderLines, LINES, orderLine, PRAISE, SMALL_SAYS, soundOf, VOWEL_OF, type Line, type LineId } from "../audio-lines";
 import { groupMorae, kataToHira } from "../engine/kana";
 import { romajiOf, speakText } from "../data";
 
@@ -489,16 +489,26 @@ export function sayLine(line: Line, interrupt = true): Promise<void> {
 export const line = (id: LineId, interrupt = true) => sayLine(LINES[id], interrupt);
 export const sayOrderSlip = (drawn: number, expected: number) => sayLine(orderLine(drawn, expected));
 
-/** What is said for one kana: its tile name ("ちいさい や" for ゃ), homophones as their twin (を → お). */
-// Katakana sound the same as hiragana, so they play the hiragana clips (ア → あ).
-const kanaText = (k: string) => speakText(soundOf(kataToHira(k)));
+/**
+ * The kana whose sound is heard for one kana on its own. Katakana sound the
+ * same as hiragana, so they play the hiragana clips (ア → あ); a small kana
+ * says its full-size sound, not its name (ゃ → や, see SMALL_SAYS);
+ * homophones play their twin (を → お).
+ */
+const heardAs = (k: string): string => {
+  const hira = kataToHira(k);
+  return soundOf(SMALL_SAYS[hira] ?? hira);
+};
+
+/** What the speech engine says for one kana when it has no clip. */
+const kanaText = (k: string) => speakText(heardAs(k));
 
 /** The clip file that plays for one kana, if there is one. */
-export const kanaClipFile = (k: string): string | undefined => kanaVoice.files[soundOf(kataToHira(k))] ?? manifest.ja[kanaText(k)];
+export const kanaClipFile = (k: string): string | undefined => kanaVoice.files[heardAs(k)] ?? manifest.ja[kanaText(k)];
 
 /** One kana's sound: the kana voice's clip, else an older clip, else speech. Resolves when it has finished (or was dropped). */
 export function sayKana(k: string, interrupt = true): Promise<void> {
-  const f = kanaVoice.files[soundOf(kataToHira(k))];
+  const f = kanaVoice.files[heardAs(k)];
   if (!f) return sayLine({ text: kanaText(k), lang: "ja" }, interrupt);
   return enqueue(clipJob([f], speechJob(kanaText(k), "ja")), interrupt);
 }
