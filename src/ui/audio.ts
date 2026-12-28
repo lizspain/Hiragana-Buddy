@@ -15,9 +15,37 @@ import { romajiOf, speakText } from "../data";
 let enabled = true;
 export const setSoundEnabled = (on: boolean) => {
   enabled = on;
+  claimPlayback(on);
   if (!on) stopVoice();
 };
 export const soundEnabled = () => enabled;
+
+// ---------- iOS audio session ----------
+//
+// An iPhone or iPad plays a web page's sounds as "ambient" audio unless the
+// page says otherwise, and Silent Mode mutes ambient audio. Everything this
+// file plays through Web Audio (kana and word clips, chimes, the sand, the
+// button "tok") then goes quiet, while the English prompts carry on: they use
+// the system voice, which Silent Mode leaves alone. The audio context still
+// reports "running", so no "sound on?" hint shows either. A game about
+// hearing kana can't be played like that, and the device gives no sign why,
+// so the app asks for "playback", the kind videos use, which Silent Mode does
+// not mute. Only Safari has navigator.audioSession; other browsers need nothing.
+//
+// "playback" pauses music from other apps, so it is handed back ("auto")
+// whenever the app's own sound is switched off. Booting calls
+// setSoundEnabled() before anything plays, which sets it for the visit.
+
+function claimPlayback(on: boolean): void {
+  if (typeof navigator === "undefined") return;
+  const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+  if (!session) return;
+  try {
+    session.type = on ? "playback" : "auto";
+  } catch {
+    /* a Safari that doesn't know the type: leave it as it was */
+  }
+}
 
 // ---------- audio context ----------
 
