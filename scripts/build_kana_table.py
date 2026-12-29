@@ -49,7 +49,10 @@ for ch in kana:
     # Spoken name of the character for speech synthesis (ja-JP).
     # A small kana says its full-size sound, not its name ("や", not
     # "ちいさい や"): see SMALL_SAYS in src/audio-lines.ts (Liz, Dec 2026).
-    if kana[ch]["small"]:
+    # っ is a held beat with no sound of its own: it says nothing (SILENT_KANA).
+    if ch == "っ":
+        kana[ch]["speak"] = ""
+    elif kana[ch]["small"]:
         kana[ch]["speak"] = chr(ord(ch) + 1)
     elif ch == "ー":
         kana[ch]["speak"] = "のばす ぼう"

@@ -8,7 +8,7 @@
 //
 // Sounds: tiny synthesised chimes (Web Audio), no files.
 
-import { allOrderLines, LINES, orderLine, PRAISE, SMALL_SAYS, soundOf, VOWEL_OF, type Line, type LineId } from "../audio-lines";
+import { allOrderLines, LINES, orderLine, PRAISE, SILENT_KANA, SMALL_SAYS, soundOf, VOWEL_OF, type Line, type LineId } from "../audio-lines";
 import { groupMorae, kataToHira } from "../engine/kana";
 import { romajiOf, speakText } from "../data";
 
@@ -492,7 +492,8 @@ export const sayOrderSlip = (drawn: number, expected: number) => sayLine(orderLi
 /**
  * The kana whose sound is heard for one kana on its own. Katakana sound the
  * same as hiragana, so they play the hiragana clips (ア → あ); a small kana
- * says its full-size sound, not its name (ゃ → や, see SMALL_SAYS);
+ * says its full-size sound, not its name (ゃ → や, see SMALL_SAYS; っ says
+ * nothing, see isSilent);
  * homophones play their twin (を → お).
  */
 const heardAs = (k: string): string => {
@@ -500,14 +501,35 @@ const heardAs = (k: string): string => {
   return soundOf(SMALL_SAYS[hira] ?? hira);
 };
 
+/** っ (and ッ) alone: nothing is said, only a short rest where the sound would be. */
+const isSilent = (k: string) => SILENT_KANA.has(kataToHira(k));
+const REST_MS = 300;
+
+function restJob(ms: number): Job {
+  let timer = 0;
+  let done: () => void = () => {};
+  return {
+    run: () =>
+      new Promise<void>((resolve) => {
+        done = resolve;
+        timer = window.setTimeout(resolve, ms);
+      }),
+    cancel() {
+      window.clearTimeout(timer);
+      done();
+    },
+  };
+}
+
 /** What the speech engine says for one kana when it has no clip. */
 const kanaText = (k: string) => speakText(heardAs(k));
 
 /** The clip file that plays for one kana, if there is one. */
-export const kanaClipFile = (k: string): string | undefined => kanaVoice.files[heardAs(k)] ?? manifest.ja[kanaText(k)];
+export const kanaClipFile = (k: string): string | undefined => (isSilent(k) ? undefined : (kanaVoice.files[heardAs(k)] ?? manifest.ja[kanaText(k)]));
 
 /** One kana's sound: the kana voice's clip, else an older clip, else speech. Resolves when it has finished (or was dropped). */
 export function sayKana(k: string, interrupt = true): Promise<void> {
+  if (isSilent(k)) return enqueue(restJob(REST_MS), interrupt);
   const f = kanaVoice.files[heardAs(k)];
   if (!f) return sayLine({ text: kanaText(k), lang: "ja" }, interrupt);
   return enqueue(clipJob([f], speechJob(kanaText(k), "ja")), interrupt);

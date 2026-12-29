@@ -875,7 +875,7 @@
    "row": 0,
    "col": 3,
    "small": true,
-   "speak": "つ"
+   "speak": ""
   },
   "ぁ": {
    "romaji": "a",
@@ -1597,7 +1597,7 @@
    "row": 0,
    "col": 3,
    "small": true,
-   "speak": "つ",
+   "speak": "",
    "hiragana": "っ"
   },
   "ァ": {

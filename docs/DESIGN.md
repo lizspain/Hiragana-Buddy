@@ -74,7 +74,7 @@ In a spot test on 48 common names and words, e2k's character model mis-spelled r
 
 - v-sounds use the b-row (Ava → えいば), never ゔ, which kindergartens do not teach early.
 - The long-vowel mark ー is kept, as Japanese picture books and teachers do for names and loanwords, and is practised as a one-stroke glyph. A parent setting expands it to a vowel kana instead (じぇえむず).
-- Small kana (ゃ ゅ ょ っ) are practised as their own glyphs, drawn small in the lower-left quarter of the cell. Heard on its own, a small kana says its full-size sound (ゃ says "や"), not its name ("ちいさい や"), which confused learners (Dec 2026).
+- Small kana (ゃ ゅ ょ っ) are practised as their own glyphs, drawn small in the lower-left quarter of the cell. Heard on its own, a small kana says its full-size sound (ゃ says "や"), not its name ("ちいさい や"), which confused learners; っ, a held beat with no sound of its own, stays silent (Dec 2026).
 
 **The 14-sound limit** counts morae: each kana is one, except that a small ゃ/ゅ/ょ/vowel joins the kana before it, and っ and ー each count as one beat. Christopher (くりすとふぁー) is 6 morae and 7 glyphs. Input over 14 morae shows a friendly "That's a long one! Let's pick part of it" with the first 14 selected.
 

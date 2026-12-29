@@ -590,6 +590,34 @@ test("a small kana says its full-size sound, not its name: ゃ says や", async 
   expect(played).not.toContain(old);
 });
 
+test("っ on its own stays silent: it is a held beat, not a sound", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { voices: number };
+    w.voices = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args: number[]) {
+      if ((this.buffer?.duration ?? 0) > 0.1) w.voices++; // voice clips, not the button "tok"
+      return start.apply(this, args as [number?, number?, number?]);
+    };
+    const speak = speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak = (u: SpeechSynthesisUtterance) => {
+      if (u.text.trim()) w.voices++;
+      speak(u);
+    };
+  });
+  const voices = () => page.evaluate(() => (window as unknown as { voices: number }).voices);
+  await page.goto("/");
+  await page.getByTestId("go-word").click();
+  await page.getByTestId("word-input").fill("kitte");
+  const tiles = page.getByTestId("tiles").locator(".tile:not(.add)");
+  await expect(tiles).toHaveCount(3); // き っ て
+  await tiles.nth(1).click();
+  await page.waitForTimeout(700);
+  expect(await voices()).toBe(0);
+  await tiles.nth(2).click(); // て still speaks
+  await expect.poll(voices).toBe(1);
+});
+
 test("the About screen credits the kana voice, as its terms require", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /Settings/ }).focus();

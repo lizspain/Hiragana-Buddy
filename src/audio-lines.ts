@@ -60,9 +60,13 @@ export const soundOf = (k: string): string => SOUNDS_LIKE[k] ?? k;
  * "ちいさい や", which threw children and grown-ups who are learning the
  * sounds: a word like ちゃいろ was read out "ち, ちいさい や, い, ろ"
  * (Liz, Dec 2026). The size is something to see, and the tile shows it.
- * っ has no sound of its own (it is a pause), so it says "つ" the same way.
+ * っ is not here: it has no sound of its own (it is a pause), so on its own
+ * it stays silent (SILENT_KANA).
  */
-export const SMALL_SAYS: Readonly<Record<string, string>> = { ゃ: "や", ゅ: "ゆ", ょ: "よ", っ: "つ", ぁ: "あ", ぃ: "い", ぅ: "う", ぇ: "え", ぉ: "お", ゎ: "わ" };
+export const SMALL_SAYS: Readonly<Record<string, string>> = { ゃ: "や", ゅ: "ゆ", ょ: "よ", ぁ: "あ", ぃ: "い", ぅ: "う", ぇ: "え", ぉ: "お", ゎ: "わ" };
+
+/** Kana that say nothing when heard alone: っ is a held beat, not a sound (Liz, Dec 2026). */
+export const SILENT_KANA: ReadonlySet<string> = new Set(["っ"]);
 
 /** Japanese vowel kana for ー, by the vowel of the mora before it. */
 export const VOWEL_OF: Record<string, string> = { a: "あ", i: "い", u: "う", e: "え", o: "お" };
