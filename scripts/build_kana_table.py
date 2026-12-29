@@ -47,10 +47,13 @@ kana.update(cells(SMALL, "small"))
 kana["ー"] = {"romaji": "(long vowel)", "group": "mark", "row": 0, "col": 0, "small": False}
 for ch in kana:
     # Spoken name of the character for speech synthesis (ja-JP).
+    # A small kana says its full-size sound, not its name ("や", not
+    # "ちいさい や"): see SMALL_SAYS in src/audio-lines.ts (Liz, Dec 2026).
+    # っ is a held beat with no sound of its own: it says nothing (SILENT_KANA).
     if ch == "っ":
-        kana[ch]["speak"] = "ちいさい つ"
+        kana[ch]["speak"] = ""
     elif kana[ch]["small"]:
-        kana[ch]["speak"] = "ちいさい " + chr(ord(ch) + 1)
+        kana[ch]["speak"] = chr(ord(ch) + 1)
     elif ch == "ー":
         kana[ch]["speak"] = "のばす ぼう"
     elif ch == "を":

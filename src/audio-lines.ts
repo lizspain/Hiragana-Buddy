@@ -53,5 +53,20 @@ export const SOUNDS_LIKE: Readonly<Record<string, string>> = { を: "お", ぢ: 
 /** The kana whose clip plays for `k`. */
 export const soundOf = (k: string): string => SOUNDS_LIKE[k] ?? k;
 
+/**
+ * What a small kana says when it is heard alone (a tile tapped, a letter
+ * about to be written, Look & Write sounding a word out tile by tile): the
+ * sound of its full-size kana, so ゃ says "や". It used to say its name,
+ * "ちいさい や", which threw children and grown-ups who are learning the
+ * sounds: a word like ちゃいろ was read out "ち, ちいさい や, い, ろ"
+ * (Liz, Dec 2026). The size is something to see, and the tile shows it.
+ * っ is not here: it has no sound of its own (it is a pause), so on its own
+ * it stays silent (SILENT_KANA).
+ */
+export const SMALL_SAYS: Readonly<Record<string, string>> = { ゃ: "や", ゅ: "ゆ", ょ: "よ", ぁ: "あ", ぃ: "い", ぅ: "う", ぇ: "え", ぉ: "お", ゎ: "わ" };
+
+/** Kana that say nothing when heard alone: っ is a held beat, not a sound (Liz, Dec 2026). */
+export const SILENT_KANA: ReadonlySet<string> = new Set(["っ"]);
+
 /** Japanese vowel kana for ー, by the vowel of the mora before it. */
 export const VOWEL_OF: Record<string, string> = { a: "あ", i: "い", u: "う", e: "え", o: "お" };

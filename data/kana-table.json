@@ -851,7 +851,7 @@
    "row": 0,
    "col": 0,
    "small": true,
-   "speak": "ちいさい や"
+   "speak": "や"
   },
   "ゅ": {
    "romaji": "yu",
@@ -859,7 +859,7 @@
    "row": 0,
    "col": 1,
    "small": true,
-   "speak": "ちいさい ゆ"
+   "speak": "ゆ"
   },
   "ょ": {
    "romaji": "yo",
@@ -867,7 +867,7 @@
    "row": 0,
    "col": 2,
    "small": true,
-   "speak": "ちいさい よ"
+   "speak": "よ"
   },
   "っ": {
    "romaji": "(pause)",
@@ -875,7 +875,7 @@
    "row": 0,
    "col": 3,
    "small": true,
-   "speak": "ちいさい つ"
+   "speak": ""
   },
   "ぁ": {
    "romaji": "a",
@@ -883,7 +883,7 @@
    "row": 1,
    "col": 0,
    "small": true,
-   "speak": "ちいさい あ"
+   "speak": "あ"
   },
   "ぃ": {
    "romaji": "i",
@@ -891,7 +891,7 @@
    "row": 1,
    "col": 1,
    "small": true,
-   "speak": "ちいさい い"
+   "speak": "い"
   },
   "ぅ": {
    "romaji": "u",
@@ -899,7 +899,7 @@
    "row": 1,
    "col": 2,
    "small": true,
-   "speak": "ちいさい う"
+   "speak": "う"
   },
   "ぇ": {
    "romaji": "e",
@@ -907,7 +907,7 @@
    "row": 1,
    "col": 3,
    "small": true,
-   "speak": "ちいさい え"
+   "speak": "え"
   },
   "ぉ": {
    "romaji": "o",
@@ -915,7 +915,7 @@
    "row": 1,
    "col": 4,
    "small": true,
-   "speak": "ちいさい お"
+   "speak": "お"
   },
   "ー": {
    "romaji": "(long vowel)",
@@ -1570,7 +1570,7 @@
    "row": 0,
    "col": 0,
    "small": true,
-   "speak": "ちいさい や",
+   "speak": "や",
    "hiragana": "ゃ"
   },
   "ュ": {
@@ -1579,7 +1579,7 @@
    "row": 0,
    "col": 1,
    "small": true,
-   "speak": "ちいさい ゆ",
+   "speak": "ゆ",
    "hiragana": "ゅ"
   },
   "ョ": {
@@ -1588,7 +1588,7 @@
    "row": 0,
    "col": 2,
    "small": true,
-   "speak": "ちいさい よ",
+   "speak": "よ",
    "hiragana": "ょ"
   },
   "ッ": {
@@ -1597,7 +1597,7 @@
    "row": 0,
    "col": 3,
    "small": true,
-   "speak": "ちいさい つ",
+   "speak": "",
    "hiragana": "っ"
   },
   "ァ": {
@@ -1606,7 +1606,7 @@
    "row": 1,
    "col": 0,
    "small": true,
-   "speak": "ちいさい あ",
+   "speak": "あ",
    "hiragana": "ぁ"
   },
   "ィ": {
@@ -1615,7 +1615,7 @@
    "row": 1,
    "col": 1,
    "small": true,
-   "speak": "ちいさい い",
+   "speak": "い",
    "hiragana": "ぃ"
   },
   "ゥ": {
@@ -1624,7 +1624,7 @@
    "row": 1,
    "col": 2,
    "small": true,
-   "speak": "ちいさい う",
+   "speak": "う",
    "hiragana": "ぅ"
   },
   "ェ": {
@@ -1633,7 +1633,7 @@
    "row": 1,
    "col": 3,
    "small": true,
-   "speak": "ちいさい え",
+   "speak": "え",
    "hiragana": "ぇ"
   },
   "ォ": {
@@ -1642,7 +1642,7 @@
    "row": 1,
    "col": 4,
    "small": true,
-   "speak": "ちいさい お",
+   "speak": "お",
    "hiragana": "ぉ"
   }
  }

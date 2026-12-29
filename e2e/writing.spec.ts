@@ -571,6 +571,53 @@ test("tapping a tile in the tile editor plays that kana's VOICEVOX clip", async 
   await expect.poll(() => played).toContain("ko.mp3");
 });
 
+test("a small kana says its full-size sound, not its name: ゃ says や", async ({ page }) => {
+  const played: string[] = [];
+  page.on("request", (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.includes("/audio/") && path.endsWith(".mp3")) played.push(path.split("/audio/")[1]);
+  });
+  await page.goto("/");
+  await page.getByTestId("go-word").click();
+  await page.getByTestId("word-input").fill("kya");
+  await expect(page.getByTestId("tiles").locator(".tile:not(.add)")).toHaveCount(2); // き and ゃ
+  await page.getByTestId("tiles").locator(".tile").nth(1).click(); // ゃ
+  await expect.poll(() => played).toContain("kana/ya.mp3");
+  await page.waitForTimeout(600);
+  // The old clip that says the name, "ちいさい や", is never fetched.
+  const old = await page.evaluate(async () => ((await (await fetch("audio/manifest.json")).json()) as { ja: Record<string, string> }).ja["ちいさい や"]);
+  expect(old).toBeTruthy();
+  expect(played).not.toContain(old);
+});
+
+test("っ on its own stays silent: it is a held beat, not a sound", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { voices: number };
+    w.voices = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args: number[]) {
+      if ((this.buffer?.duration ?? 0) > 0.1) w.voices++; // voice clips, not the button "tok"
+      return start.apply(this, args as [number?, number?, number?]);
+    };
+    const speak = speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak = (u: SpeechSynthesisUtterance) => {
+      if (u.text.trim()) w.voices++;
+      speak(u);
+    };
+  });
+  const voices = () => page.evaluate(() => (window as unknown as { voices: number }).voices);
+  await page.goto("/");
+  await page.getByTestId("go-word").click();
+  await page.getByTestId("word-input").fill("kitte");
+  const tiles = page.getByTestId("tiles").locator(".tile:not(.add)");
+  await expect(tiles).toHaveCount(3); // き っ て
+  await tiles.nth(1).click();
+  await page.waitForTimeout(700);
+  expect(await voices()).toBe(0);
+  await tiles.nth(2).click(); // て still speaks
+  await expect.poll(voices).toBe(1);
+});
+
 test("the About screen credits the kana voice, as its terms require", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /Settings/ }).focus();
