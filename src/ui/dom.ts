@@ -1,6 +1,7 @@
 // Tiny DOM helpers: no framework, five screens.
 
 import { glyph } from "../data";
+import { isSokuonTile } from "../engine/kana";
 import { starPathData } from "./star";
 
 type Child = Node | string | null | undefined | false;
@@ -38,12 +39,44 @@ export function html(markup: string): Element {
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
+/** Width over height of the box a kana and its small っ are drawn in. Look & Write's wide tile is sized to it (vocab/config.ts WIDE_TILE). */
+export const SOKUON_ASPECT = 1.625;
+/** Clear space between the kana and its っ, in the stroke data's 109-unit cell, measured between the letters' outlines' centre lines. */
+const SOKUON_GAP = 20;
+
+/** A glyph's left and right edge in its 109-unit cell. */
+function extentX(k: string): [number, number] {
+  const xs = (glyph(k)?.strokes ?? []).flatMap((s) => s.points.map((p) => p[0] * 109));
+  return xs.length ? [Math.min(...xs), Math.max(...xs)] : [0, 109];
+}
+
 /**
  * A kana drawn from the KanjiVG stroke data, so every device shows the
  * textbook letter shape rather than whatever its font does.
  */
 export function kanaSvg(k: string, cls = "kana"): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, "svg");
+  if (isSokuonTile(k)) {
+    // A kana with its small っ (ろっ): both letters at full size, side by side in a
+    // wide box (Liz, Dec 31 2026). The っ sits SOKUON_GAP past the kana's own right
+    // edge, whatever the kana's width, and the pair is centred.
+    const [a0, a1] = extentX(k[0]);
+    const [b0, b1] = extentX(k[1]);
+    const step = a1 - b0 + SOKUON_GAP;
+    const shift = (109 * SOKUON_ASPECT - (step + b1 - a0)) / 2 - a0;
+    svg.setAttribute("viewBox", `0 0 ${109 * SOKUON_ASPECT} 109`);
+    svg.setAttribute("class", cls);
+    svg.setAttribute("aria-hidden", "true");
+    [...k].forEach((part, i) => {
+      for (const s of glyph(part)?.strokes ?? []) {
+        const p = document.createElementNS(SVG_NS, "path");
+        p.setAttribute("d", s.d);
+        p.setAttribute("transform", `translate(${(shift + (i ? step : 0)).toFixed(1)} 0)`);
+        svg.appendChild(p);
+      }
+    });
+    return svg;
+  }
   // A joined tile (きゅ) draws both glyphs, the small one tucked in close
   // after the first: its cell starts JOIN_STEP units on, not a whole cell.
   const parts = [...k];

@@ -48,6 +48,9 @@ export function normaliseEnglish(s: string): string {
   return s.toLowerCase().trim().replace(/\s+/g, " ");
 }
 
+/** A tile of a kana with the small っ after it (ろっ in ろっかっけい): Look & Write shows it as one wide tile. */
+export const isSokuonTile = (k: string): boolean => k.length === 2 && k[1] === "っ";
+
 export function moraCount(kana: string[]): number {
   let n = 0;
   kana.forEach((k, i) => {

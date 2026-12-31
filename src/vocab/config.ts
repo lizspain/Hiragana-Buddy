@@ -14,3 +14,11 @@ export const GOLD_OPENS_AT = 3;
 
 /** Stars on a golden stone that win it a wreath of leaves: those words are mastered. */
 export const WREATH_STARS = 3;
+
+/**
+ * A kana with its small っ (ろっ) sits on a wide tile, so both letters are the
+ * size of any other tile's (Liz, Dec 31 2026): its width in tile widths. The
+ * tile's 14% padding each side plus the letters' box (ui/dom.ts SOKUON_ASPECT):
+ * 0.28 + 0.72 × 1.625.
+ */
+export const WIDE_TILE = 1.45;

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "source": "Class vocabulary lists, sets 1 and 2, in worksheet order, then the Colours, Shapes, Animals and Numbers theme stages, then the five newsletter stages (set 0, kind newsletter, on the main path after the class stages) (set 0, kind theme, on a branch off 2B) (docs/VOCAB-SPELLING-DESIGN.md).",
+    "source": "Class vocabulary lists, sets 1 and 2, in worksheet order, then the Colours, Shapes, Animals and Numbers theme stages, then the five autumn newsletter stages and the winter one (set 0, kind newsletter, on the main path after the class stages) (set 0, kind theme, on a branch off 2B) (docs/VOCAB-SPELLING-DESIGN.md).",
     "accent": "VOICEVOX accent position (1 to the number of kana) for a hand-set pitch: 1 = high then low; equal to the number of kana = low then high. Set where the pitch decides the meaning, or where the engine gets a word wrong.",
     "files": "picture (WebP, cut from art-source/vocab/ by scripts/cut-vocab-art.py) in public/vocab/, clip in public/audio/words/, both named by word id (hashi has one per sense)."
   },
@@ -113,10 +113,10 @@
     { "id": "ushiro", "kana": ["う", "し", "ろ"], "meaning": "back", "set": 0, "stage": "sizes", "kind": "newsletter", "order": 7, "senses": [{ "picture": "ushiro.webp", "clip": "ushiro.mp3", "accent": 3, "pitch": "low-high-high (the engine said low-high-low)" }] },
     { "id": "ue", "kana": ["う", "え"], "meaning": "up, on top", "set": 0, "stage": "sizes", "kind": "newsletter", "order": 8, "senses": [{ "picture": "ue.webp", "clip": "ue.mp3" }] },
     { "id": "aki", "kana": ["あ", "き"], "meaning": "fall", "set": 0, "stage": "fall", "kind": "newsletter", "order": 1, "senses": [{ "picture": "aki.webp", "clip": "aki.mp3", "accent": 1, "pitch": "high-low (the engine said low-high)" }] },
-    { "id": "happa", "kana": ["は", "っ", "ぱ"], "meaning": "leaf", "set": 0, "stage": "fall", "kind": "newsletter", "order": 2, "senses": [{ "picture": "happa.webp", "clip": "happa.mp3" }] },
+    { "id": "happa", "kana": ["はっ", "ぱ"], "meaning": "leaf", "set": 0, "stage": "fall", "kind": "newsletter", "order": 2, "senses": [{ "picture": "happa.webp", "clip": "happa.mp3" }] },
     { "id": "eda", "kana": ["え", "だ"], "meaning": "branch", "set": 0, "stage": "fall", "kind": "newsletter", "order": 3, "senses": [{ "picture": "eda.webp", "clip": "eda.mp3" }] },
     { "id": "miki", "kana": ["み", "き"], "meaning": "trunk", "set": 0, "stage": "fall", "kind": "newsletter", "order": 4, "senses": [{ "picture": "miki.webp", "clip": "miki.mp3" }] },
-    { "id": "nekko", "kana": ["ね", "っ", "こ"], "meaning": "root", "set": 0, "stage": "fall", "kind": "newsletter", "order": 5, "senses": [{ "picture": "nekko.webp", "clip": "nekko.mp3", "accent": 3, "pitch": "low-high-high (the engine said high-low-low)" }] },
+    { "id": "nekko", "kana": ["ねっ", "こ"], "meaning": "root", "set": 0, "stage": "fall", "kind": "newsletter", "order": 5, "senses": [{ "picture": "nekko.webp", "clip": "nekko.mp3", "accent": 3, "pitch": "low-high-high (the engine said high-low-low)" }] },
     { "id": "donguri", "kana": ["ど", "ん", "ぐ", "り"], "meaning": "acorn", "set": 0, "stage": "fall", "kind": "newsletter", "order": 6, "senses": [{ "picture": "donguri.webp", "clip": "donguri.mp3" }] },
     { "id": "dango", "kana": ["だ", "ん", "ご"], "meaning": "dumplings", "set": 0, "stage": "fall", "kind": "newsletter", "order": 7, "senses": [{ "picture": "dango.webp", "clip": "dango.mp3" }] },
     { "id": "mizu", "kana": ["み", "ず"], "meaning": "water", "set": 0, "stage": "fall", "kind": "newsletter", "order": 8, "senses": [{ "picture": "mizu.webp", "clip": "mizu.mp3", "accent": 2, "pitch": "low-high (the engine said high-low)" }] },
@@ -128,6 +128,15 @@
     { "id": "nori", "kana": ["の", "り"], "meaning": "glue", "set": 0, "stage": "friends", "kind": "newsletter", "order": 6, "senses": [{ "picture": "nori.webp", "clip": "nori.mp3" }] },
     { "id": "suki", "kana": ["す", "き"], "meaning": "like", "set": 0, "stage": "friends", "kind": "newsletter", "order": 7, "senses": [{ "picture": "suki.webp", "clip": "suki.mp3" }] },
     { "id": "kirai", "kana": ["き", "ら", "い"], "meaning": "dislike", "set": 0, "stage": "friends", "kind": "newsletter", "order": 8, "senses": [{ "picture": "kirai.webp", "clip": "kirai.mp3" }] },
-    { "id": "itai", "kana": ["い", "た", "い"], "meaning": "ouch, it hurts", "set": 0, "stage": "friends", "kind": "newsletter", "order": 9, "senses": [{ "picture": "itai.webp", "clip": "itai.mp3" }] }
+    { "id": "itai", "kana": ["い", "た", "い"], "meaning": "ouch, it hurts", "set": 0, "stage": "friends", "kind": "newsletter", "order": 9, "senses": [{ "picture": "itai.webp", "clip": "itai.mp3" }] },
+    { "id": "e", "kana": ["え"], "meaning": "picture, drawing", "set": 0, "stage": "winter", "kind": "newsletter", "order": 1, "senses": [{ "picture": "e.webp", "clip": "e.mp3" }] },
+    { "id": "yuki", "kana": ["ゆ", "き"], "meaning": "snow", "set": 0, "stage": "winter", "kind": "newsletter", "order": 2, "senses": [{ "picture": "yuki.webp", "clip": "yuki.mp3", "accent": 2, "pitch": "low-high (snow; the engine said high-low)" }] },
+    { "id": "hare", "kana": ["は", "れ"], "meaning": "sunny", "set": 0, "stage": "winter", "kind": "newsletter", "order": 3, "senses": [{ "picture": "hare.webp", "clip": "hare.mp3" }] },
+    { "id": "kaze", "kana": ["か", "ぜ"], "meaning": "wind", "set": 0, "stage": "winter", "kind": "newsletter", "order": 4, "senses": [{ "picture": "kaze.webp", "clip": "kaze.mp3" }] },
+    { "id": "rakuda", "kana": ["ら", "く", "だ"], "meaning": "camel", "set": 0, "stage": "winter", "kind": "newsletter", "order": 5, "senses": [{ "picture": "rakuda.webp", "clip": "rakuda.mp3" }] },
+    { "id": "gakkou", "kana": ["がっ", "こ", "う"], "meaning": "school", "set": 0, "stage": "winter", "kind": "newsletter", "order": 6, "senses": [{ "picture": "gakkou.webp", "clip": "gakkou.mp3" }] },
+    { "id": "hishigata", "kana": ["ひ", "し", "が", "た"], "meaning": "rhombus", "set": 0, "stage": "winter", "kind": "newsletter", "order": 7, "senses": [{ "picture": "hishigata.webp", "clip": "hishigata.mp3", "accent": 4, "pitch": "low-high-high-high (the engine said low-high-low-low)" }] },
+    { "id": "daikei", "kana": ["だ", "い", "け", "い"], "meaning": "trapezoid", "set": 0, "stage": "winter", "kind": "newsletter", "order": 8, "senses": [{ "picture": "daikei.webp", "clip": "daikei.mp3" }] },
+    { "id": "rokkakkei", "kana": ["ろっ", "かっ", "け", "い"], "meaning": "hexagon", "set": 0, "stage": "winter", "kind": "newsletter", "order": 9, "senses": [{ "picture": "rokkakkei.webp", "clip": "rokkakkei.mp3", "accent": 3, "pitch": "low-high-high-low-low-low, counted in sounds: accent 3 is か (the engine said low-high-low-low-low-low)" }] }
   ]
 }

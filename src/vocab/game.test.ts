@@ -155,6 +155,36 @@ describe("a game", () => {
     expect(g.tap(a)).toEqual({ kind: "placed", slot: 1, wordDone: true });
   });
 
+  it("ろっかっけい: 4 slots and 5 tiles, each small っ on its kana's tile; its stage plays 9 words to 3 stars", () => {
+    const W = stageById("winter")!;
+    const g = new VocabGame(W, seeded(13));
+    while (g.word!.id !== "rokkakkei") spell(g);
+    g.unlock();
+    expect(g.word!.kana).toEqual(["ろっ", "かっ", "け", "い"]);
+    expect(g.tiles).toHaveLength(5);
+    for (let i = 0; i < 3; i++) g.tap(fits(g, i));
+    expect(g.tap(fits(g, 3))).toEqual({ kind: "placed", slot: 3, wordDone: true });
+    g.next();
+    while (!g.done) spell(g);
+    expect(g.words).toHaveLength(9);
+    expect(g.stars).toBe(3);
+  });
+
+  it("the extra tile is never a wide tile (a kana with its small っ), nor the kana a wide tile in the word starts with", () => {
+    for (const id of ["winter", "fall"]) {
+      const S = stageById(id)!;
+      for (const w of S.words)
+        for (let s = 1; s <= 40; s++) {
+          const x = extraKana(w.kana, S.setKana, seeded(s));
+          expect(x).toHaveLength(1);
+          expect(w.kana.map((t) => t[0])).not.toContain(x);
+        }
+    }
+    const W = stageById("winter")!;
+    expect(W.setKana).toEqual(expect.arrayContaining(["か", "かっ", "が", "がっ", "ろっ"]));
+    expect(stageById("fall")!.setKana).toEqual(expect.arrayContaining(["はっ", "ねっ"]));
+  });
+
   it("three wrong tiles, then the tile for the leftmost empty slot glows", () => {
     const g = new VocabGame(S1A, seeded(11));
     while (g.word!.kana.length < 2) spell(g);
@@ -220,18 +250,20 @@ describe("the stage path", () => {
 
   it("opens Colours, Shapes, Animals and Numbers together when 2B reaches 2 stars, whatever 1A–2A have", () => {
     const ids = VOCAB_STAGES.map((s) => s.id);
-    expect(ids).toEqual(["1A", "1B", "2A", "2B", "colours", "shapes", "animals", "numbers", "body", "food", "sizes", "fall", "friends"]);
+    expect(ids).toEqual(["1A", "1B", "2A", "2B", "colours", "shapes", "animals", "numbers", "body", "food", "sizes", "fall", "friends", "winter"]);
     const after = (id: string) => opensAfter(VOCAB_STAGES, id);
     const open = (b: Record<string, 0 | 1 | 2 | 3>, all = false) => pathState(ids, (id) => b[id] ?? 0, all, after).map((s) => s.open);
     const T = true, F = false;
-    expect(open({ "1A": 3, "1B": 3, "2A": 3 })).toEqual([T, T, T, T, F, F, F, F, F, F, F, F, F]);
-    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 1 })).toEqual([T, T, T, T, F, F, F, F, F, F, F, F, F]);
+    expect(open({ "1A": 3, "1B": 3, "2A": 3 })).toEqual([T, T, T, T, F, F, F, F, F, F, F, F, F, F]);
+    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 1 })).toEqual([T, T, T, T, F, F, F, F, F, F, F, F, F, F]);
     // 2B's 2 stars open the theme stones and the first newsletter stone together.
-    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 2 })).toEqual([T, T, T, T, T, T, T, T, T, F, F, F, F]);
+    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 2 })).toEqual([T, T, T, T, T, T, T, T, T, F, F, F, F, F]);
     // A theme stage doesn't open the next one: they wait on 2B only.
-    expect(open({ colours: 3 })).toEqual([T, F, F, F, F, F, F, F, F, F, F, F, F]);
+    expect(open({ colours: 3 })).toEqual([T, F, F, F, F, F, F, F, F, F, F, F, F, F]);
     // Newsletter stages open one by one.
-    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 3, body: 3, food: 1 })).toEqual([T, T, T, T, T, T, T, T, T, T, F, F, F]);
+    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 3, body: 3, food: 1 })).toEqual([T, T, T, T, T, T, T, T, T, T, F, F, F, F]);
+    // Winter, the last stone, waits on Friends.
+    expect(open({ "1A": 3, "1B": 3, "2A": 3, "2B": 3, body: 3, food: 3, sizes: 3, fall: 3, friends: 2 })).toEqual([T, T, T, T, T, T, T, T, T, T, T, T, T, T]);
     expect(open({}, true).every(Boolean)).toBe(true);
     // The mascot goes to the first theme stage without 3 stars.
     expect(currentStone(pathState(ids, (id) => (({ "1A": 3, "1B": 3, "2A": 3, "2B": 3, colours: 3 }) as Record<string, 3>)[id] ?? 0, false, after))).toBe(5);

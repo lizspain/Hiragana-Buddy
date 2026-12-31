@@ -537,6 +537,62 @@ Five more stages come from the class's weekly "What are we learning" newsletters
 
 - **Counts:** 44 pictures (43 words, plus a second picture for たこ) and 44 word clips with VOICEVOX:四国めたん. The pictures come as five Gemini sprite sheets, one per stage.
 
+## Winter newsletter stage
+
+*(Dec 31 2026.)* One more stage comes from the class's "What are we learning" newsletter of winter 2026. It holds 9 new words. The newsletter also lists に (two) and あめ (rain), which are already in the game, and なな (seven), which is not: the Numbers stage spells seven as しち. なな is left out: a second spelling for seven would be confusing *(Liz, Dec 31 2026)*.
+
+### Where it sits
+
+- Stage 6 (`winter`) continues the main path after newsletter stage 5, Friends. It opens when Friends reaches 2 stars, and the parent switch Unlock whole path opens it too.
+
+- It has a golden stone like every stage, out at 3 stars.
+
+- The 9 words make one stone, not two. Split in two, each stone would hold 4 or 5 words, where a single miss loses the third star and the extra tile has few kana to draw from.
+
+### Stage 6: Weather, shapes and school (9)
+
+| Word | Meaning | Kana |
+|------|---------|------|
+| え | picture, drawing | 1 |
+| ゆき | snow | 2 |
+| はれ | sunny | 2 |
+| かぜ | wind | 2 |
+| らくだ | camel | 3 |
+| がっこう | school | 4 |
+| ひしがた | rhombus | 4 |
+| だいけい | trapezoid | 4 |
+| ろっかっけい | hexagon | 6 |
+
+### Rules for this stage
+
+- **Small っ:** a small っ rides on the tile of the kana before it *(Liz, Dec 31 2026)*. ろっかっけい is four tiles (ろっ, かっ, け, い) and がっこう is three (がっ, こ, う). はっぱ and ねっこ in stage 4 follow: はっ ぱ and ねっ こ.
+
+- **Wide tiles:** a kana with its っ is a wide tile, 1.45 tile widths. Both letters are the size of every other tile's, with a clear gap between them. The tile says the kana cut short.
+
+- **Slots:** every empty slot is square, so a slot's shape never shows which tile goes where *(Liz, Dec 31 2026)*. A slot turns wide when its wide tile lands, as a blank takes its card's size in the sentence games.
+
+- **Tile size:** a wide tile counts as 1.45 tiles when the stage's tiles are sized. ろっかっけい takes the room of about 6 plain tiles, so this stage's tiles are about 47 px on a 360 px phone, the size of the Body stage's. Stage 4 keeps its size.
+
+- **Extra tile:** never a wide tile, and never the kana a wide tile in the word starts with, so か is not offered beside かっ.
+
+- **Extra tile and stars:** the same as the autumn newsletter stages. With 9 words, three stars need 8–9 clean words and two stars need 6–7.
+
+### Pictures and audio
+
+- **だいけい** is a trapezoid. The newsletter prints "Rhombus" beside both ひしがた and だいけい, so the picture follows the Japanese word.
+
+- **Weather words** match the rain cloud in stage 2A. ゆき is a cloud with falling snowflakes over a mound of snow, はれ is a sun alone, and かぜ is wind lines blowing leaves past a bending tree.
+
+- **え** shows a child's crayon drawing with crayons beside it, so it does not look like the かみ (paper) picture in set 1.
+
+- **Shapes** are plain flat shapes with no faces, like ながしかく, each in a different colour. ひしがた is taller than wide, so it does not look like a tilted square.
+
+- **Pictures:** 9, cut from one 3 × 3 Gemini sheet (`art-source/vocab/vocab-winter-sheet.jpg`). The cutting script keeps the snow mound white and clears the gap between the camel's hind legs.
+
+- **Tile sounds:** five new kana clips for the wide tiles, がっ, ろっ, かっ, はっ and ねっ, in the same voice.
+
+- **Clips:** 8 with VOICEVOX:四国めたん (え plays its kana's clip). Three have a hand-set pitch: ゆき low-high (the engine said high-low), ひしがた flat after the first kana, and ろっかっけい falling after か. A native speaker should check all 8.
+
 ## Open questions and risks
 
 **Open questions**

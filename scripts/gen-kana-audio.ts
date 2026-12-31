@@ -90,8 +90,12 @@ const table = JSON.parse(readFileSync(join(ROOT, "data", "kana-table.json"), "ut
 /** Romaji the table shares with another kana: file names must be unique. */
 const FILE_NAME: Record<string, string> = { ぢ: "di", づ: "du", を: "wo" };
 const BASE_KANA = [...table.charts.basic.flat(), ...table.charts.voiced.flat()].filter((k): k is string => !!k);
-/** Joined tiles Look & Write uses (きゅ in きゅう): one sound each, so one clip each. */
-const JOINED_FILE: Record<string, string> = { きゅ: "kyu", じゅ: "ju" };
+/**
+ * Joined tiles Look & Write uses (きゅ in きゅう): one sound each, so one clip each.
+ * A kana with its small っ (ろっ in ろっかっけい) is the kana cut short; its file is
+ * the kana's romaji plus xtsu, the keyboard spelling of a lone っ.
+ */
+const JOINED_FILE: Record<string, string> = { きゅ: "kyu", じゅ: "ju", がっ: "gaxtsu", ろっ: "roxtsu", かっ: "kaxtsu", はっ: "haxtsu", ねっ: "nextsu" };
 {
   const vocab = JSON.parse(readFileSync(join(ROOT, "data", "vocab-words.json"), "utf8")) as { words: { kana: string[] }[] };
   const missing = [...new Set(vocab.words.flatMap((w) => w.kana).filter((k) => k.length > 1 && !JOINED_FILE[k]))];
@@ -206,6 +210,9 @@ async function synthesize(k: string, speaker: number, warn: (w: string) => void,
   const said = moras.map((m) => [m.consonant, m.vowel].filter(Boolean).join(" ")).join(" | ");
   if (sentence) {
     /* a whole line: no single-mora checks */
+  } else if (k.length === 2 && k[1] === "っ") {
+    // A kana with its small っ: the kana, then the stop.
+    if (moras.length !== 2 || moras[0].text !== toKata(k[0]) || moras[1].text !== "ッ") warn(`engine read it as ${said} (kana ${q.kana}), expected ${toKata(k)}`);
   } else if (moras.length !== 1) warn(`engine read it as ${moras.length} morae: ${said} (kana ${q.kana})`);
   else if (EXPECT[k] && said !== EXPECT[k]) warn(`engine says "${said}", expected "${EXPECT[k]}"`);
   else if (!EXPECT[k] && moras[0].text !== toKata(k)) warn(`engine mora ${moras[0].text} (${said}) for ${k}`);

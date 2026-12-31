@@ -410,5 +410,37 @@
  "itai.mp3": {
   "pitch": "LHL",
   "handSet": false
+ },
+ "yuki.mp3": {
+  "pitch": "LH",
+  "handSet": true
+ },
+ "hare.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "kaze.mp3": {
+  "pitch": "LH",
+  "handSet": false
+ },
+ "rakuda.mp3": {
+  "pitch": "LHH",
+  "handSet": false
+ },
+ "gakkou.mp3": {
+  "pitch": "LHHH",
+  "handSet": false
+ },
+ "hishigata.mp3": {
+  "pitch": "LHHH",
+  "handSet": true
+ },
+ "daikei.mp3": {
+  "pitch": "LHHH",
+  "handSet": false
+ },
+ "rokkakkei.mp3": {
+  "pitch": "LHHLLL",
+  "handSet": true
  }
 }

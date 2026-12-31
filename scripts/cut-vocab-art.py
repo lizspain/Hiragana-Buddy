@@ -2,8 +2,9 @@
 
     .voicegen/venv/Scripts/python.exe scripts/cut-vocab-art.py [stage ...]
 
-Reads the stage sheets in SHEETS (4 x 2 grids, or COLS columns, in worksheet
-order, white background; a word with two pictures, たこ, takes two cells) and vocab-hashi.jpg (the chopsticks), and writes
+Reads the stage sheets in SHEETS (4 x 2 grids, or COLS columns and ROWS rows,
+in worksheet order, white background; a word with two pictures, たこ, takes two
+cells) and vocab-hashi.jpg (the chopsticks), and writes
 public/vocab/<picture>.webp for every picture in data/vocab-words.json:
 the white around each drawing made transparent, trimmed, centred on a square
 and scaled to SIZE. White inside a drawing (an eye's shine, the dango) stays
@@ -41,30 +42,49 @@ SHEETS = {
     "sizes": "vocab-sizes-sheet.jpg",
     "fall": "vocab-fall-sheet.jpg",
     "friends": "vocab-friends-sheet.jpg",
+    # Winter newsletter stage (Dec 31 2026): 9 pictures, 3 x 3.
+    "winter": "vocab-winter-sheet.jpg",
 }
 # Sheets that aren't 4 across (two rows each).
-COLS = {"food": 5, "friends": 5}
+COLS = {"food": 5, "friends": 5, "winter": 3}
+# Sheets that aren't two rows.
+ROWS = {"winter": 3}
 # Sheets whose drawings cross their cells' edges (the elephant's trunk, the
 # monkey's tail): cut with a margin and keep only each cell's own drawing.
 # The class sheets are cut as they always were.
 PAD = {"shapes": 0.12, "animals": 0.12, "friends": 0.12}
+# Pictures whose enclosed white needs its own rule, by file stem: the least
+# area (of the cell) a white hole must have to go, or None to keep every
+# hole white. The snow's mound is white snow, not a gap; the gap between the
+# camel's hind legs is smaller than HOLE_AREA.
+HOLES = {"yuki": None, "rakuda": 0.0004}
+# Gaps in an outline to close before the background is cut away, by file stem:
+# lines from (x, y) to (x, y) in fractions of the cell. The snow mound's
+# outline stops behind a snowflake; closed, the mound stays white.
+SEAL = {"yuki": [((0.318, 0.757), (0.441, 0.737))]}
 
 
-def transparent_background(img: Image.Image) -> Image.Image:
+def transparent_background(img: Image.Image, hole_area: float | None = HOLE_AREA, seal=()) -> Image.Image:
     rgb = np.asarray(img.convert("RGB")).astype(np.int16)
     h, w, _ = rgb.shape
     lo = rgb.min(axis=2)
     spread = rgb.max(axis=2) - lo
     bg = (lo >= BG_MIN) & (spread <= 18)
+    if seal:
+        wall = Image.new("L", (w, h), 0)
+        for (x0, y0), (x1, y1) in seal:
+            ImageDraw.Draw(wall).line((x0 * w, y0 * h, x1 * w, y1 * h), fill=255, width=3)
+        bg &= np.asarray(wall) == 0
 
     # Background connected to the edges: flood-fill a padded mask from a corner.
-    mask = Image.fromarray(np.pad(bg, 1, constant_values=True).astype(np.uint8) * 255, "L")
+    # .copy(): an image made from an array can be read-only, and floodfill then fills nothing (Pillow 13).
+    mask = Image.fromarray(np.pad(bg, 1, constant_values=True).astype(np.uint8) * 255, "L").copy()
     ImageDraw.floodfill(mask, (0, 0), 128)
     outside = (np.asarray(mask)[1:-1, 1:-1] == 128)
 
     # Big, pure-white holes enclosed by outlines.
     holes = bg & ~outside & (lo >= HOLE_MIN)
-    if holes.any():
+    if hole_area is not None and holes.any():
         # Seeds only where a hole is solidly white (JPEG specks and thin gaps drop out),
         # then each seed's whole region is filled on the full mask.
         hm = Image.fromarray(holes.astype(np.uint8) * 255, "L")
@@ -74,7 +94,7 @@ def transparent_background(img: Image.Image) -> Image.Image:
             y, x = np.unravel_index(np.argmax(cores), cores.shape)
             ImageDraw.floodfill(work, (int(x), int(y)), 77)
             region = np.asarray(work) == 77
-            if region.sum() >= HOLE_AREA * h * w:
+            if region.sum() >= hole_area * h * w:
                 outside |= region
             work.paste(0, mask=Image.fromarray(region.astype(np.uint8) * 255, "L"))
             cores &= ~region
@@ -95,7 +115,7 @@ def keep_drawing(img: Image.Image) -> Image.Image:
     rgba = np.asarray(img).copy()
     solid = rgba[:, :, 3] > 24
     h, w = solid.shape
-    work = Image.fromarray(solid.astype(np.uint8) * 255, "L")
+    work = Image.fromarray(solid.astype(np.uint8) * 255, "L").copy()
     parts = []
     left = solid.copy()
     while left.any():
@@ -127,12 +147,12 @@ def square(img: Image.Image) -> Image.Image:
     return canvas.resize((SIZE, SIZE), Image.LANCZOS)
 
 
-def cells(sheet: Image.Image, pad: float = 0, cols: int = 4):
+def cells(sheet: Image.Image, pad: float = 0, cols: int = 4, rows: int = 2):
     """The cells, row by row, each widened by `pad` of a cell on every side (clamped to the sheet)."""
     w, h = sheet.size
-    cw, ch = w // cols, h // 2
+    cw, ch = w // cols, h // rows
     px, py = int(cw * pad), int(ch * pad)
-    for row in range(2):
+    for row in range(rows):
         for col in range(cols):
             yield sheet.crop((max(0, col * cw - px), max(0, row * ch - py), min(w, (col + 1) * cw + px), min(h, (row + 1) * ch + py)))
 
@@ -149,9 +169,9 @@ def main():
         sheet = Image.open(SRC / file)
         # One cell per picture; はし's chopsticks have their own file, not a cell.
         pictures = [s["picture"] for w in ws for s in w["senses"] if s["picture"] != "hashi-chopsticks.webp"]
-        for picture, cell in zip(pictures, cells(sheet, PAD.get(stage, 0), COLS.get(stage, 4))):
+        for picture, cell in zip(pictures, cells(sheet, PAD.get(stage, 0), COLS.get(stage, 4), ROWS.get(stage, 2))):
             name = Path(picture).stem
-            cut = transparent_background(cell)
+            cut = transparent_background(cell, HOLES.get(name, HOLE_AREA), SEAL.get(name, ()))
             if stage in PAD:
                 cut = keep_drawing(cut)
             square(cut).save(OUT / f"{name}.webp", quality=82, method=6)

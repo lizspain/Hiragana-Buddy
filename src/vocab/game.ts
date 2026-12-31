@@ -11,6 +11,7 @@
 // tiles. Input is locked while the word is said or the finish plays; a touch
 // then is ignored and not counted.
 
+import { isSokuonTile } from "../engine/kana";
 import { HINT_AFTER_WRONG, STAR_THRESHOLDS } from "../match/config";
 import { shuffle } from "../match/game";
 import { WORDS_PER_STAGE, type VocabStage, type VocabWord } from "./stages";
@@ -40,9 +41,14 @@ export type PlaceResult =
   | { kind: "wrong"; wrongs: number; hint: boolean }
   | { kind: "placed"; slot: number; wordDone: boolean };
 
-/** The extra tile for a word: from the stage's set kana, never one in the word. */
+/**
+ * The extra tile for a word: from the stage's set kana, never one in the word.
+ * It is never a wide tile (a kana with its small っ), so a row has at most the
+ * word's own wide tiles, and never a kana that a wide tile in the word starts
+ * with: か is not offered beside かっ (Dec 31 2026).
+ */
 export function extraKana(word: readonly string[], setKana: readonly string[], rand: () => number = Math.random): string {
-  const pool = setKana.filter((k) => !word.includes(k));
+  const pool = setKana.filter((k) => !isSokuonTile(k) && !word.some((t) => t[0] === k[0]));
   if (!pool.length) throw new Error(`No extra tile for ${word.join("")}: every set kana is in the word`);
   return pool[Math.floor(rand() * pool.length)];
 }

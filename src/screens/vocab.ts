@@ -26,6 +26,8 @@ import { preloadDance } from "../ui/dance";
 import { h, ICON, iconButton, kanaSvg } from "../ui/dom";
 import { isHandContact, isRestingTouch, isTapDistance } from "../ui/pen";
 import { getInProgress, getSettings, recordVocab, saveInProgress, saveSettings, vocabBestStars } from "../store";
+import { isSokuonTile } from "../engine/kana";
+import { WIDE_TILE } from "../vocab/config";
 import { VocabGame, type PlaceResult } from "../vocab/game";
 import { baseStageId, goldId, isGoldId, setKana, stageById, VOCAB_STAGES, VOCAB_WORDS, type VocabSense, type VocabStage, type VocabWord } from "../vocab/stages";
 
@@ -47,6 +49,9 @@ export const pictureUrl = (s: VocabSense) => `vocab/${s.picture}`;
  * tile comes from class set 1 like any 1A word.
  */
 const PRACTICE: VocabStage = { id: "practice", set: 1, kind: "class", words: VOCAB_WORDS.filter((w) => w.id === "tsuki"), setKana: setKana(1) };
+
+/** A tile's class, and its slot's once it has landed: a kana with its small っ is wide, so its letters are the size of the others' (Liz, Dec 31 2026). */
+const tileClass = (base: string, k: string) => (isSokuonTile(k) ? `${base} wide` : base);
 
 /** Tests read what was said, in order, from here; a child never sees it. */
 function logSaid(what: string) {
@@ -120,7 +125,8 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
       "data-index": "0",
       "data-practice": String(practicing),
       // Tiles are sized for the stage's longest word, so 5 tiles (むらさき + the extra) fit a phone.
-      style: `--n:${Math.max(4, ...stage.words.map((w) => w.kana.length + 1))}`,
+      // A kana with its small っ is a wide tile and counts as WIDE_TILE tiles; the extra is never one.
+      style: `--n:${Math.max(4, ...stage.words.map((w) => w.kana.reduce((n, k) => n + (isSokuonTile(k) ? WIDE_TILE : 1), 0) + 1))};--wide:${WIDE_TILE}`,
     },
     // The top bar holds only navigation; the game's own tray sits under it (Liz, Nov 2026).
     h("header", { class: "topbar" }, iconButton(ICON.home, "Home", () => nav.home(), "home")),
@@ -153,12 +159,13 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
       h("span", { class: "vocab-picture arrive", "data-sense": s.meaning ?? word.meaning }, h("img", { src: pictureUrl(s), alt: "", draggable: "false" })),
     );
     pictures.replaceChildren(...pictureEls);
+    // Empty slots are all square: a slot's shape must not show which tile goes there (Liz, Dec 31 2026).
     slotEls = word.kana.map((k, i) => h("span", { class: "vocab-slot", "data-slot": String(i), ...(UNDER_TEST ? { "data-kana": k } : {}) }));
     slotRow.replaceChildren(...slotEls);
     tileEls = new Map();
     tileRow.replaceChildren(
       ...game.tiles.map((t) => {
-        const b = h("button", { class: "match-tile", "data-tile": String(t.id), "data-kana": t.kana, "data-quiet": "", "aria-label": "Tile" }, kanaSvg(t.kana));
+        const b = h("button", { class: tileClass("match-tile", t.kana), "data-tile": String(t.id), "data-kana": t.kana, "data-quiet": "", "aria-label": "Tile" }, kanaSvg(t.kana));
         tileEls.set(t.id, b);
         return b;
       }),
@@ -364,9 +371,11 @@ export function vocabScreen(nav: Nav, stageId = VOCAB_STAGES[0].id): Screen {
     tile.classList.remove("glow", "wiggle", "dragging");
     tile.classList.add("gone");
     tile.style.transform = "";
-    const landed = h("span", { class: "match-tile", "data-kana": k }, kanaSvg(k));
+    const landed = h("span", { class: tileClass("match-tile", k), "data-kana": k }, kanaSvg(k));
     slotEl.replaceChildren(landed);
+    // The slot takes its tile's shape only now, as a blank does in the sentence games.
     slotEl.classList.add("filled");
+    slotEl.classList.toggle("wide", isSokuonTile(k));
     // Keep the glow on whichever tile still fits the leftmost empty slot.
     const glow = game.hintTile;
     for (const [id, t] of tileEls) t.classList.toggle("glow", id === glow);

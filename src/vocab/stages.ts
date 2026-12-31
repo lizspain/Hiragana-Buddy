@@ -3,9 +3,10 @@
 // two stages of 8, in worksheet order. Theme stages (Colours, Shapes, Animals:
 // 8 words; Numbers: 10) follow a class stage on the path: they open together
 // when that stage reaches 2 stars. Newsletter stages (Body and family, Food,
-// Sizes and places, Fall and the moon, Friends, things and feelings: 8 to 10
-// words of up to 5 kana) carry the main path on after the class stages, each
-// opening when the one before reaches 2 stars. The list is checked when the module loads in
+// Sizes and places, Fall and the moon, Friends, things and feelings, then the
+// winter one, Weather, shapes and school: 8 to 10 words of up to 5 tiles) carry
+// the main path on after the class stages, each opening when the one before
+// reaches 2 stars. The list is checked when the module loads in
 // development and by the unit tests.
 
 import raw from "../../data/vocab-words.json";
@@ -57,17 +58,25 @@ export interface VocabStage {
 export const WORDS_PER_STAGE = 8;
 /** A theme or newsletter stage may have more (Numbers counts 1 to 10). */
 export const MAX_THEME_STAGE_WORDS = 10;
-/** おかあさん, じゃがいも and the like (newsletter stages). */
+/** おかあさん, じゃがいも and the like (newsletter stages). Counted in tiles: ろっかっけい is 4 (ろっ かっ け い). */
 export const MAX_NEWSLETTER_WORD_KANA = 5;
 export const MAX_WORD_KANA = 3;
 /** ちゃいろ, むらさき and さんかく are too basic to leave out. */
 export const MAX_THEME_WORD_KANA = 4;
 
 const JOINING_SMALL = "ゃゅょ";
+/** The small っ: it has no sound of its own, so it can ride on the tile of the kana before it. */
+const SOKUON = "っ";
 const ONE_KANA = /^[ぁ-ゖ]$/;
-/** One tile: a kana, or in a theme word a kana joined with its small ゃゅょ (きゅ in きゅう: Liz, Dec 2026). */
-export const isTile = (k: string, theme: boolean): boolean =>
-  ONE_KANA.test(k) || (theme && k.length === 2 && ONE_KANA.test(k[0]) && !JOINING_SMALL.includes(k[0]) && JOINING_SMALL.includes(k[1]));
+/**
+ * One tile: a kana; or in a theme word a kana joined with its small ゃゅょ (きゅ in きゅう: Liz, Dec 2026);
+ * or in a newsletter word a kana joined with the small っ after it (ろっ and かっ in ろっかっけい: Liz, Dec 31 2026).
+ */
+export const isTile = (k: string, kind?: "theme" | "newsletter"): boolean => {
+  if (ONE_KANA.test(k)) return true;
+  const joins = kind === "theme" ? JOINING_SMALL : kind === "newsletter" ? SOKUON : "";
+  return k.length === 2 && ONE_KANA.test(k[0]) && !(JOINING_SMALL + SOKUON).includes(k[0]) && joins.includes(k[1]);
+};
 
 /** Class set n's kana (1-based), from the same cards Listen & Match uses. */
 export const setKana = (n: number): string[] => [...(CLASS_SETS[n - 1]?.kana ?? [])];
@@ -88,14 +97,16 @@ export function validateWords(words: readonly VocabWord[]): string[] {
     // Sets 1..n: a set 2 word may use set 1 kana, never later ones. Theme words may use any kana.
     const allowed = new Set(Array.from({ length: w.set }, (_, i) => setKana(i + 1)).flat());
     for (const k of w.kana) {
-      if (!isTile(k, theme)) out.push(`${w.id}: tile "${k}" is not one kana`);
+      if (!isTile(k, w.kind)) out.push(`${w.id}: tile "${k}" is not one kana`);
       else if (!theme && !news && !allowed.has(k)) out.push(`${w.id}: ${k} is not in class sets 1 to ${w.set}`);
     }
     if (!w.senses.length) out.push(`${w.id}: no picture`);
     if (w.senses.length > 1 && w.senses.some((s) => !s.meaning)) out.push(`${w.id}: each of its pictures needs a meaning`);
     for (const s of w.senses) {
-      if (s.accent !== undefined && !(Number.isInteger(s.accent) && s.accent >= 1 && s.accent <= w.kana.length))
-        out.push(`${w.id}: accent ${s.accent} is outside 1 to ${w.kana.length}`);
+      // The accent counts sounds, not tiles: ねっ is one tile and two sounds; きゅ one of each.
+      const sounds = [...w.kana.join("")].filter((c) => !JOINING_SMALL.includes(c)).length;
+      if (s.accent !== undefined && !(Number.isInteger(s.accent) && s.accent >= 1 && s.accent <= sounds))
+        out.push(`${w.id}: accent ${s.accent} is outside 1 to ${sounds}`);
       for (const f of [s.picture, s.clip]) {
         if (files.has(f)) out.push(`${w.id}: file ${f} used twice`);
         files.add(f);

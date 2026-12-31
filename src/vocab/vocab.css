@@ -5,7 +5,8 @@
 
 .screen.vocab {
   /* --n: the most tiles a word in this stage shows (its kana + the extra): 4 in
-     the class stages, 5 where a theme stage has a 4-kana word (set by screens/vocab.ts). */
+     the class stages, 5 where a theme stage has a 4-kana word (set by screens/vocab.ts).
+     A wide tile counts as --wide tiles, so --n can be a fraction. */
   --gap: clamp(10px, min(1cm, (100vw - 32px - var(--n, 4) * 2cm) / (var(--n, 4) - 1)), 1cm);
   --tile: clamp(
     min(64px, (100vw - 32px - (var(--n, 4) - 1) * var(--gap)) / var(--n, 4)),
@@ -213,6 +214,15 @@
     border-color 160ms ease,
     background-color 160ms ease,
     transform 200ms var(--ease-bounce);
+}
+
+/* A kana with its small っ (ろっ): a wide tile, so both letters are the size of every
+   other tile's (Liz, Dec 31 2026). --wide is set by screens/vocab.ts. Empty slots are
+   all square, so their shape never shows which tile goes where; a slot turns wide when
+   its wide tile lands, as a blank does in the sentence games. */
+.screen.vocab .match-tile.wide,
+.vocab-slot.wide {
+  width: calc(var(--tile) * var(--wide, 1.45));
 }
 
 /* A drag hovering over a slot. */

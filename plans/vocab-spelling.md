@@ -154,3 +154,38 @@ the engine got backwards for standard Tokyo pitch: かみ (it said "god"), み�
   rows are further apart on this path, the trail wanders less to the left,
   and a mascot on a stone with a golden stone stands at its left. An e2e test
   checks nothing overlaps and everything stays on screen, phone and tablet.
+- Winter newsletter stage (Dec 31, spec "Winter newsletter stage"): stage id
+  `winter`, a sixth newsletter stone after Friends, 9 words short to long: え,
+  ゆき, はれ, かぜ, らくだ, がっこう, ひしがた, だいけい, ろっかっけい. に and
+  あめ on the same newsletter were already in the game; なな is not (Numbers
+  has しち) and stays out: a second spelling for seven would confuse (Liz,
+  Dec 31). A small っ rides on the tile of the kana before it (Liz, Dec 31):
+  ろっかっけい is ろっ かっ け い, がっこう is がっ こ う, and in Fall はっぱ is
+  はっ ぱ and ねっこ is ねっ こ. `isTile` allows a kana + っ tile in newsletter
+  words only. Such a tile is wide (Liz, Dec 31: smaller letters on it were
+  confusing): `WIDE_TILE` 1.45 tile widths, class `wide` on the tile, letters
+  drawn at full size with a set gap (`kanaSvg`, `SOKUON_ASPECT`, `SOKUON_GAP`
+  in ui/dom.ts). Empty slots are all square, so their shape gives nothing
+  away; a slot gets `wide` when its wide tile lands, as a blank takes its
+  card's size in the sentence games (Liz, Dec 31). It counts as 1.45 tiles in `--n`, so winter's
+  tiles are 47 px on a 360 px phone, like Body's. Wide tiles have kana clips
+  (`JOINED_FILE`: gaxtsu, roxtsu, kaxtsu, haxtsu, nextsu; the engine says the
+  kana cut short). The extra tile is never a wide tile, nor the kana a wide
+  tile in the word starts with (`extraKana`); for stages without a っ tile
+  the pool is what it was. The validator counts a hand-set accent in sounds,
+  not tiles (ねっこ: 2 tiles, accent 3). Two earlier tries were dropped the
+  same day: ろっかっけい as 7 small tiles sized on their own, then joined
+  tiles with both letters squeezed onto a square tile. Pictures
+  cut from Liz's 3 x 3 sheet (`ROWS` in cut-vocab-art.py; `HOLES` clears the
+  gap between the camel's legs and keeps the snow white, `SEAL` closes the
+  snow mound's outline; the flood fill now copies its mask, which newer
+  Pillow needs). 8 clips made with VOICEVOX engine 0.26.2 (Linux build, same
+  script; a remade たぬき matched the shipped raw clip to one sample level).
+  Pitch set by hand for ゆき (the engine said high-low), ひしがた (it split
+  the word and dropped after し) and ろっかっけい (falls after か). The work
+  was done on a checkout three commits behind main (before the small-kana
+  sounds of Dec 28) and moved onto main for the push: no file overlapped, and
+  a wide tile plays its own clip, not the silent っ. The whole suite ran on
+  that: unit and matcher tests, type check, build, budget, and every e2e test
+  on tablet, phone and the built app (the precache count of kana clips went
+  from 73 to 78).

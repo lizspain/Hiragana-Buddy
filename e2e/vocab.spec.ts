@@ -442,12 +442,12 @@ test("reduced motion: a finished word glows and fades instead of bouncing and sp
   expect(await page.evaluate(() => (window as unknown as { bursts: number }).bursts)).toBe(0);
 });
 
-test("every word has its picture: all 112 files load at 512 px", async ({ page }) => {
+test("every word has its picture: all 121 files load at 512 px", async ({ page }) => {
   await startGame(page);
   const files = JSON.parse(readFileSync(fileURLToPath(new URL("../data/vocab-words.json", import.meta.url)), "utf8")).words.flatMap(
     (w: { senses: { picture: string }[] }) => w.senses.map((s) => s.picture),
   ) as string[];
-  expect(files).toHaveLength(112); // 33 class pictures, 16 shapes and animals, 9 colour splats, 10 number blocks, 44 newsletter pictures
+  expect(files).toHaveLength(121); // 33 class pictures, 16 shapes and animals, 9 colour splats, 10 number blocks, 53 newsletter pictures
   const sizes = await page.evaluate(
     (fs) =>
       Promise.all(
@@ -593,6 +593,104 @@ test("newsletter stages: Body opens after 2B, a 5-kana word shows 6 tiles that a
   throw new Error("たこ never came up");
 });
 
+test("winter stage: opens after Friends; ろっかっけい is 4 slots and 5 tiles, each small っ on its kana's tile; its golden stone plays it", async ({ page }) => {
+  test.setTimeout(150_000);
+  const before = [...CLASS_DONE, result("2B", 3), ...["body", "food", "sizes", "fall"].map((id) => result(id, 3))];
+  await home(page, { vocabPracticeDone: true }, [...before, result("friends", 1)]);
+  await page.getByTestId("go-vocab").click();
+  await expect(stone(page, "friends")).toHaveAttribute("data-open", "true");
+  await expect(stone(page, "winter")).toBeHidden();
+
+  await home(page, { vocabPracticeDone: true }, [...before, result("friends", 2)]);
+  await page.getByTestId("go-vocab").click();
+  await expect(stone(page, "winter")).toHaveAttribute("data-open", "true");
+  await expect(stone(page, "winter").locator("img.stone-picture")).toHaveAttribute("src", "vocab/e.webp");
+  await expect(goldStone(page, "winter")).toBeHidden();
+  await stone(page, "winter").click({ force: true });
+  await expect(game(page)).toBeVisible();
+  const widths: number[] = [];
+  const seen: Record<string, string[]> = {};
+  for (let i = 0; i < 9; i++) {
+    const word = await ready(page, i);
+    const ts = await wordTiles(page);
+    seen[word] = ts;
+    const plain = (await tiles(page).locator(".match-tile:not(.wide)").first().boundingBox())!;
+    widths.push(plain.width);
+    if (word === "ろっかっけい") {
+      await expect(page.locator(".vocab-slot")).toHaveCount(4);
+      await expect(tiles(page).locator(".match-tile:not(.gone)")).toHaveCount(5);
+      for (const t of await tiles(page).locator(".match-tile").all()) await expect(t).toBeInViewport({ ratio: 1 });
+      for (let k = 0; k < 4; k++) await expect(slot(page, k)).toBeInViewport({ ratio: 1 });
+      // A kana with its small っ is a wide tile: as tall as the others, 1.45 times as wide, and its
+      // letters the size of theirs (ろ and っ have one stroke each).
+      const wide = (await tile(page, "ろっ").boundingBox())!;
+      expect(wide.height).toBeCloseTo(plain.height, 0);
+      expect(wide.width / plain.width).toBeCloseTo(1.45, 1);
+      expect(await tile(page, "ろっ").locator("svg path").count()).toBe(2);
+      const letter = (t: string, i: number) => tile(page, t).locator("svg path").nth(i).evaluate((p) => p.getBoundingClientRect().height / (p as SVGGraphicsElement).getBBox().height);
+      expect(await letter("ろっ", 0)).toBeCloseTo(await letter("け", 0), 1); // screen px per stroke-data unit
+      // … and the two letters don't touch.
+      const gap = await tile(page, "かっ").locator("svg path").evaluateAll((ps) => {
+        const r = ps.map((p) => p.getBoundingClientRect());
+        return r[r.length - 1].left - Math.max(...r.slice(0, -1).map((x) => x.right));
+      });
+      expect(gap).toBeGreaterThan(plain.width * 0.06);
+      // Empty slots are all square, so their shape never shows which tile goes where (Liz, Dec 31 2026) …
+      await expect(page.locator(".vocab-slot.wide")).toHaveCount(0);
+      const slotW = await page.locator(".vocab-slot").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
+      expect(Math.max(...slotW) - Math.min(...slotW)).toBeLessThan(1);
+      expect(slotW[0]).toBeCloseTo(plain.width, 0);
+      // … and a slot turns wide only when its wide tile lands.
+      await tile(page, "ろっ").click();
+      await expect(page.locator(".vocab-slot.wide")).toHaveCount(1);
+      await expect(slot(page, 0)).toHaveClass(/wide/);
+      expect((await slot(page, 0).boundingBox())!.width).toBeCloseTo(wide.width, 0);
+      for (const k of ts.slice(1)) await tile(page, k).click();
+      await expect(page.locator(".vocab-slot.wide")).toHaveCount(2);
+      await expect.poll(() => said(page), { timeout: 10_000 }).toEqual(expect.arrayContaining(["ろっ", "かっ", "け", "い"]));
+    } else for (const k of ts) await tile(page, k).click();
+  }
+  expect(seen["ろっかっけい"]).toEqual(["ろっ", "かっ", "け", "い"]);
+  expect(seen["がっこう"]).toEqual(["がっ", "こ", "う"]);
+  // Every word of the stage shares one plain-tile size.
+  expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
+  await expect(game(page)).toHaveAttribute("data-stars", "3", { timeout: 20_000 });
+
+  // Its golden stone comes out at 3 stars and plays the same words from memory.
+  await home(page, { vocabPracticeDone: true }, [...before, result("friends", 3), result("winter", 3)]);
+  await page.getByTestId("go-vocab").click();
+  await goldStone(page, "winter").click();
+  await expect(game(page)).toHaveAttribute("data-gold", "true");
+  await expect(game(page)).toHaveAttribute("data-stage", "winter");
+  await ready(page, 0);
+  await expect(page.getByTestId("speaker")).toHaveCount(0);
+  for (const k of await wordTiles(page)) await tile(page, k).click();
+  await expect.poll(async () => Object.keys(((await readStore(page, "inProgress")) ?? {}) as object)).toContain("p1:vocab:gold:winter");
+});
+
+test("Fall: はっぱ and ねっこ carry their small っ on a wide tile, and spell in 2 tiles", async ({ page }) => {
+  test.setTimeout(150_000);
+  await home(page, { vocabPracticeDone: true, vocabUnlockPath: true });
+  await page.getByTestId("go-vocab").click();
+  await stone(page, "fall").click({ force: true });
+  const seen: Record<string, string[]> = {};
+  for (let i = 0; i < 8; i++) {
+    const word = await ready(page, i);
+    const ts = await wordTiles(page);
+    seen[word] = ts;
+    if (word === "はっぱ" || word === "ねっこ") {
+      await expect(page.locator(".vocab-slot")).toHaveCount(2);
+      await expect(tiles(page).locator(".match-tile.wide")).toHaveCount(1); // the extra is never wide
+      await expect(page.locator(".vocab-slot.wide")).toHaveCount(0); // both empty slots are square
+      for (const t of await tiles(page).locator(".match-tile").all()) await expect(t).toBeInViewport({ ratio: 1 });
+    }
+    for (const k of ts) await tile(page, k).click();
+  }
+  expect(seen["はっぱ"]).toEqual(["はっ", "ぱ"]);
+  expect(seen["ねっこ"]).toEqual(["ねっ", "こ"]);
+  await expect(game(page)).toHaveAttribute("data-stars", "3", { timeout: 20_000 });
+});
+
 test("Android-sized fingertips tap tiles, and a thumb resting on a tile doesn't block the next tap", async ({ page }) => {
   await startGame(page);
   let i = 0;
@@ -706,7 +804,7 @@ test("2 stars on a golden stone: no wreath yet; the Unlock whole path switch bri
 });
 
 test("wreathed golden stones overlap nothing and stay on screen, the mascot included", async ({ page }) => {
-  const ids = ["1A", "1B", "2A", "2B", "colours", "shapes", "animals", "numbers", "body", "food", "sizes", "fall", "friends"];
+  const ids = ["1A", "1B", "2A", "2B", "colours", "shapes", "animals", "numbers", "body", "food", "sizes", "fall", "friends", "winter"];
   // Every golden stone wreathed; 2B unplayed so the mascot stands beside a golden stone (whole path unlocked).
   await home(page, { vocabPracticeDone: true, vocabUnlockPath: true }, ids.flatMap((id) => (id === "2B" ? [result(`gold:${id}`, 3)] : [result(id, 3), result(`gold:${id}`, 3)])));
   await page.getByTestId("go-vocab").click();

@@ -17,14 +17,14 @@ describe("the word list", () => {
     expect(validateWords(VOCAB_WORDS)).toEqual([]);
   });
 
-  it("has four class stages, four theme stages and five newsletter stages, in path order, in worksheet order", () => {
-    expect(VOCAB_STAGES.map((s) => s.id)).toEqual(["1A", "1B", "2A", "2B", "colours", "shapes", "animals", "numbers", "body", "food", "sizes", "fall", "friends"]);
+  it("has four class stages, four theme stages and six newsletter stages, in path order, in worksheet order", () => {
+    expect(VOCAB_STAGES.map((s) => s.id)).toEqual(["1A", "1B", "2A", "2B", "colours", "shapes", "animals", "numbers", "body", "food", "sizes", "fall", "friends", "winter"]);
     expect(VOCAB_STAGES.map((s) => s.kind)).toEqual([
       ...["class", "class", "class", "class"],
       ...["theme", "theme", "theme", "theme"],
-      ...["newsletter", "newsletter", "newsletter", "newsletter", "newsletter"],
+      ...["newsletter", "newsletter", "newsletter", "newsletter", "newsletter", "newsletter"],
     ]);
-    expect(VOCAB_STAGES.map((s) => s.words.length)).toEqual([8, 8, 8, 8, 9, 8, 8, 10, 8, 10, 8, 8, 9]);
+    expect(VOCAB_STAGES.map((s) => s.words.length)).toEqual([8, 8, 8, 8, 9, 8, 8, 10, 8, 10, 8, 8, 9, 9]);
     expect(VOCAB_STAGES[0].words.map((w) => w.kana.join(""))).toEqual(["て", "き", "め", "か", "くつ", "つき", "かた", "たつ"]);
     expect(VOCAB_STAGES[1].words.map((w) => w.kana.join(""))).toEqual(["みみ", "つみき", "かみ", "かき", "かめ", "みて", "つきみ", "つめ"]);
     expect(VOCAB_STAGES[2].words.map((w) => w.kana.join(""))).toEqual(["は", "あし", "さめ", "うし", "うま", "くま", "うた", "あめ"]);
@@ -41,6 +41,14 @@ describe("the word list", () => {
     expect(word("sizes")).toEqual(["おおきい", "ちいさい", "おもい", "かるい", "ながしかく", "まえ", "うしろ", "うえ"]);
     expect(word("fall")).toEqual(["あき", "はっぱ", "えだ", "みき", "ねっこ", "どんぐり", "だんご", "みず"]);
     expect(word("friends")).toEqual(["たぬき", "きつね", "たこ", "おに", "ちず", "のり", "すき", "きらい", "いたい"]);
+    // The winter newsletter (Dec 31 2026), short words first. なな, に and あめ are on it too but already in the game (seven is しち here).
+    expect(word("winter")).toEqual(["え", "ゆき", "はれ", "かぜ", "らくだ", "がっこう", "ひしがた", "だいけい", "ろっかっけい"]);
+    // A small っ rides on the tile of the kana before it (Liz, Dec 31 2026): ろっかっけい is 4 tiles, not 6.
+    expect(stageById("winter")!.words.find((w) => w.id === "rokkakkei")!.kana).toEqual(["ろっ", "かっ", "け", "い"]);
+    expect(stageById("winter")!.words.find((w) => w.id === "gakkou")!.kana).toEqual(["がっ", "こ", "う"]);
+    // The Fall stage's っ words follow (Liz, Dec 31 2026).
+    expect(stageById("fall")!.words.find((w) => w.id === "happa")!.kana).toEqual(["はっ", "ぱ"]);
+    expect(stageById("fall")!.words.find((w) => w.id === "nekko")!.kana).toEqual(["ねっ", "こ"]);
     // Small kana are their own tiles here, as in ちゃいろ: あかちゃん shows 6 tiles.
     expect(stageById("body")!.words.find((w) => w.id === "akachan")!.kana).toEqual(["あ", "か", "ち", "ゃ", "ん"]);
   });
@@ -52,12 +60,12 @@ describe("the word list", () => {
 
   it("opens the newsletter stages one after another along the main path, from 2B", () => {
     const after = (id: string) => opensAfter(VOCAB_STAGES, id);
-    expect(["body", "food", "sizes", "fall", "friends"].map(after)).toEqual(["2B", "body", "food", "sizes", "fall"]);
+    expect(["body", "food", "sizes", "fall", "friends", "winter"].map(after)).toEqual(["2B", "body", "food", "sizes", "fall", "friends"]);
     expect(after("2A")).toBe("1B");
     expect(after("numbers")).toBe("2B");
   });
 
-  it("gives はし and たこ two pictures and every other word one: 112 in all", () => {
+  it("gives はし and たこ two pictures and every other word one: 121 in all", () => {
     const senses = (id: string) => VOCAB_WORDS.find((w) => w.id === id)!.senses;
     expect(senses("hashi").map((s) => s.picture)).toEqual(["hashi-bridge.webp", "hashi-chopsticks.webp"]);
     expect(senses("tako").map((s) => [s.meaning, s.picture])).toEqual([
@@ -65,7 +73,7 @@ describe("the word list", () => {
       ["kite", "tako-kite.webp"],
     ]);
     expect(VOCAB_WORDS.filter((w) => w.id !== "hashi" && w.id !== "tako").every((w) => w.senses.length === 1)).toBe(true);
-    expect(VOCAB_WORDS.flatMap((w) => w.senses).length).toBe(112); // 33 class + 35 theme + 44 newsletter
+    expect(VOCAB_WORDS.flatMap((w) => w.senses).length).toBe(121); // 33 class + 35 theme + 53 newsletter
   });
 
   it("sets the pitch by hand for the words whose meaning depends on it", () => {
@@ -156,10 +164,18 @@ describe("the validator, newsletter stages", () => {
       senses: [{ picture: `n${i}.webp`, clip: `n${i}.mp3` }],
     }));
 
-  it("allows 5 kana, small kana as their own tiles, any kana, and 8 to 10 words", () => {
+  it("allows 5 tiles, small kana as their own tiles or a small っ on the tile before it, any kana, and 8 to 10 words", () => {
     expect(validateWords(news(8))).toEqual([]);
     expect(validateWords(news(10, [..."じゃがいも"]))).toEqual([]);
     expect(validateWords(news(9, [..."ちゅうくらい"]))).toContain("n0: 6 kana (1 to 5 allowed)");
+    expect(validateWords(news(9, ["ろっ", "かっ", "け", "い"]))).toEqual([]);
+    expect(validateWords(news(8, ["っか"]))).toContain('n0: tile "っか" is not one kana');
+    // The accent counts sounds, not tiles: ねっこ is 2 tiles and 3 sounds.
+    const accented = (accent: number) => news(8, ["ねっ", "こ"]).map((w) => ({ ...w, senses: [{ ...w.senses[0], accent }] }));
+    expect(validateWords(accented(3))).toEqual([]);
+    expect(validateWords(accented(4))).toContain("n0: accent 4 is outside 1 to 3");
+    // Only newsletter words join a っ: a class word may not.
+    expect(validateWords([word({ kana: ["かっ"] })])).toContain('x: tile "かっ" is not one kana');
     expect(validateWords(news(11))).toContain("stage body: 11 words (8 to 10 needed)");
     expect(validateWords(news(8, ["じゃ", "が"]))).toContain('n0: tile "じゃ" is not one kana');
   });
